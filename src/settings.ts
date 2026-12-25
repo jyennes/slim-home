@@ -7,6 +7,8 @@ export interface Settings {
   sounds: boolean;
   clock24: boolean;
   cards: boolean;
+  /** The Media tab. Without it there is nothing to switch between, so Games goes too. */
+  media: boolean;
   /** Library and Store beside the tabs. */
   shortcuts: boolean;
   /** Play and options under the logo. */
@@ -24,6 +26,7 @@ export const DEFAULTS: Settings = {
   sounds: true,
   clock24: false,
   cards: true,
+  media: true,
   shortcuts: true,
   buttons: true,
   hints: true,

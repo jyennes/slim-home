@@ -16,6 +16,8 @@ export interface NavState {
 
 export interface NavContext {
   keys: Record<Tab, string[]>;
+  /** Tabs on screen: both, or none when Media is hidden. */
+  tabs: Tab[];
   /** Tabs come first in the top bar, then its shortcuts and icons. Actions and cards can be 0. */
   topCount: number;
   actionCount: number;
@@ -49,7 +51,7 @@ export function step(state: NavState, button: Button, ctx: NavContext): NavResul
   });
   const stay: NavResult = { state, handled: true };
   const fire = (event: NavEvent): NavResult => ({ state, event, handled: true });
-  const showTab = (tab: Tab) => (tab === state.tab ? stay : to({ tab, zone: "row", action: 0, card: 0 }, "tab"));
+  const showTab = (tab: Tab) => (tab === state.tab || !ctx.tabs.includes(tab) ? stay : to({ tab, zone: "row", action: 0, card: 0 }, "tab"));
   const slide = (field: "top" | "action" | "card", by: number, count: number) => {
     const next = clamp(state[field] + by, count - 1);
     return next === state[field] ? stay : to({ [field]: next });
@@ -66,7 +68,7 @@ export function step(state: NavState, button: Button, ctx: NavContext): NavResul
     case "top":
       if (by) return slide("top", by, ctx.topCount);
       if (button === "down" || button === "b") return to({ zone: "row" });
-      if (button === "a") return state.top < TABS.length ? showTab(TABS[state.top]) : fire("top");
+      if (button === "a") return state.top < ctx.tabs.length ? showTab(ctx.tabs[state.top]) : fire("top");
       return stay;
 
     case "row": {
@@ -76,7 +78,7 @@ export function step(state: NavState, button: Button, ctx: NavContext): NavResul
         const next = clamp(index + by, list.length - 1);
         return next === index ? stay : to({ focus: { ...state.focus, [state.tab]: list[next] }, action: 0, card: 0 });
       }
-      if (button === "up") return to({ zone: "top", top: TABS.indexOf(state.tab) });
+      if (button === "up") return to({ zone: "top", top: Math.max(0, ctx.tabs.indexOf(state.tab)) });
       if (button === "down") return ctx.actionCount ? to({ zone: "actions", action: 0 }) : ctx.cardCount ? to({ zone: "cards", card: 0 }) : stay;
       if (button === "a") return fire("tile");
       return { state, handled: false };

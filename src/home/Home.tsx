@@ -62,6 +62,8 @@ function cardsFor(game: Game): Card[] {
   return cards;
 }
 
+const NO_TABS: Tab[] = [];
+
 // Kept outside the component so focus survives leaving the home and coming back.
 let remembered: NavState = { zone: "row", tab: "games", focus: { games: "", media: "" }, top: 0, action: 0, card: 0 };
 
@@ -78,7 +80,9 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
   const battery = useBattery();
   const library = useLibrary(settings, visible);
 
-  const [nav, setNav] = useState(remembered);
+  const [saved, setNav] = useState(remembered);
+  const nav = settings.media || saved.tab === "games" ? saved : { ...saved, tab: "games" as const };
+  const tabs = settings.media ? TABS : NO_TABS;
   remembered = nav;
 
   // ───── what is on screen ─────
@@ -135,7 +139,8 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
   const topItems = settings.shortcuts ? [...SHORTCUTS, ...TOP_ICONS] : TOP_ICONS;
   const context: NavContext = {
     keys,
-    topCount: TABS.length + topItems.length,
+    tabs,
+    topCount: tabs.length + topItems.length,
     actionCount: !settings.buttons ? 0 : game ? 2 : 1,
     cardCount: cards.length,
   };
@@ -151,7 +156,7 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
     if (result.event === "tile" || result.event === "play") activate(target);
     else if (result.event === "action") current.action === 0 ? activate(target) : options();
     else if (result.event === "card") playSound("select"), cards[current.card]?.open();
-    else if (result.event === "top") playSound("select"), topItems[current.top - TABS.length]?.open();
+    else if (result.event === "top") playSound("select"), topItems[current.top - tabs.length]?.open();
     else if (result.event === "options") options();
     return result.handled;
   };
@@ -208,13 +213,13 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
         <div className="sh-shade" />
 
         <div className="sh-top">
-          {TABS.map((tab, i) => (
+          {tabs.map((tab, i) => (
             <div key={tab} className="sh-tab" data-current={nav.tab === tab} data-focus={nav.zone === "top" && nav.top === i} onClick={() => tap({ tab, zone: "row", action: 0, card: 0 })}>
               {tab === "games" ? "Games" : "Media"}
             </div>
           ))}
           {settings.shortcuts && SHORTCUTS.map(({ icon, label, open }, i) => (
-            <div key={icon} className="sh-tab sh-shortcut" role="button" data-focus={nav.zone === "top" && nav.top === i + TABS.length} onClick={open}>
+            <div key={icon} className="sh-tab sh-shortcut" role="button" data-focus={nav.zone === "top" && nav.top === i + tabs.length} onClick={open}>
               <Icon name={icon} />
               {label}
             </div>

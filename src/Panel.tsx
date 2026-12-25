@@ -1,4 +1,5 @@
 import { ButtonItem, DropdownItem, PanelSection, PanelSectionRow, ToggleField } from "@decky/ui";
+import { useState } from "react";
 import { PALETTES, paletteOf } from "./home/palettes";
 import { lastError } from "./HomeSwitch";
 import { Settings, updateSettings, useSettings } from "./settings";
@@ -31,7 +32,8 @@ function Updates() {
 
 export function Panel() {
   const settings = useSettings();
-  const toggle = (key: "enabled" | "sounds" | "clock24" | "cards" | "shortcuts" | "buttons" | "hints" | "autoUpdate", label: string) => (
+  const [extras, setExtras] = useState(false);
+  const toggle = (key: "enabled" | "sounds" | "clock24" | "cards" | "media" | "shortcuts" | "buttons" | "hints" | "autoUpdate", label: string) => (
     <PanelSectionRow>
       <ToggleField label={label} checked={settings[key]} onChange={(on: boolean) => updateSettings({ [key]: on })} />
     </PanelSectionRow>
@@ -50,19 +52,24 @@ export function Panel() {
       <PanelSectionRow>
         <DropdownItem label="Order" rgOptions={SORTS} selectedOption={settings.sort} onChange={(o) => updateSettings({ sort: o.data })} />
       </PanelSectionRow>
+      <Updates />
+      {/* Opens in place, so the controller's focus stays on this button. */}
+      <PanelSectionRow>
+        <ButtonItem layout="below" onClick={() => setExtras(!extras)}>{extras ? "Hide extras" : "Extras"}</ButtonItem>
+      </PanelSectionRow>
     </PanelSection>
-    <PanelSection title="Show on screen">
+    {extras && <PanelSection title="Show on screen">
+      {toggle("media", "Media tab")}
       {toggle("shortcuts", "Library and Store")}
       {toggle("buttons", "Play and options buttons")}
       {toggle("cards", "Game info cards")}
       {toggle("hints", "Button hints at the bottom")}
-    </PanelSection>
-    <PanelSection title="Other">
+    </PanelSection>}
+    {extras && <PanelSection title="Other">
       {toggle("sounds", "Sounds")}
       {toggle("clock24", "24-hour clock")}
       {toggle("autoUpdate", "Offer updates automatically")}
-      <Updates />
-    </PanelSection>
+    </PanelSection>}
     </>
   );
 }

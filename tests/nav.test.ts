@@ -4,7 +4,7 @@ import { type Button, focusedIndex, type NavContext, type NavState, step } from 
 
 const ctx: NavContext = {
   keys: { games: ["1", "2", "3", "library"], media: ["screenshots", "downloads"] },
-  topCount: 5, actionCount: 2, cardCount: 3,
+  tabs: ["games", "media"], topCount: 5, actionCount: 2, cardCount: 3,
 };
 const start: NavState = { zone: "row", tab: "games", focus: { games: "", media: "" }, top: 0, action: 0, card: 0 };
 const run = (buttons: Button[], from = start, c = ctx) => buttons.reduce((s, b) => step(s, b, c).state, from);
@@ -47,6 +47,13 @@ test("bumpers switch tabs and each tab keeps its place", () => {
   const state = run(["right", "r1", "right", "l1"]);
   assert.equal(state.tab, "games");
   assert.deepEqual(state.focus, { games: "2", media: "downloads" });
+});
+test("without Media there are no tabs to land on or switch to", () => {
+  const single = { ...ctx, tabs: [], topCount: 3 };
+  assert.equal(run(["r1"], start, single).tab, "games");
+  const top = run(["up"], start, single);
+  assert.deepEqual([top.zone, top.top], ["top", 0]);
+  assert.equal(step(top, "a", single).event, "top");
 });
 test("buttons report what to do", () => {
   assert.equal(step(start, "a", ctx).event, "tile");
