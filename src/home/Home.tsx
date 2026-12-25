@@ -5,13 +5,15 @@ import { go, play, playSound } from "../steam/actions";
 import { openGameMenu, openMenu } from "../steam/gameMenu";
 import { useBattery, useClock, useLibrary } from "../steam/hooks";
 import { achievementsOf, Game } from "../steam/library";
+import { useProfile } from "../steam/profile";
 import { onHomePage, useHiddenFooter, useHiddenTopBar, useSideMenuOpen, useVisible } from "../steam/shell";
 import * as format from "./format";
-import { Icon, IconName } from "./icons";
-import { Button, focusedIndex, NavContext, NavState, step, Tab, TABS } from "./nav";
-import { Backdrop, Logo, Tile, TileItem } from "./parts";
-import { paletteOf, paletteVars } from "./palettes";
+import { Icon } from "./icons";
+import { Button, focusedIndex, NavContext, NavState, scrollRow, step, Tab, TABS } from "./nav";
+import { Backdrop, Logo, ps5Spot, Tile, TileItem, TopItem } from "./parts";
+import { paletteKey, paletteOf, paletteVars } from "./palettes";
 import { CSS } from "./styles";
+import { SHOWN, XBOX_CSS, xboxSpot, XboxTop } from "./xbox";
 
 const BUTTONS: Partial<Record<GamepadButton, Button>> = {
   [GamepadButton.DIR_UP]: "up",
@@ -23,12 +25,6 @@ const BUTTONS: Partial<Record<GamepadButton, Button>> = {
   [GamepadButton.BUMPER_RIGHT]: "r1",
 };
 
-interface TopItem {
-  icon: IconName;
-  label: string;
-  open: () => void;
-}
-
 const SHORTCUTS: TopItem[] = [
   { icon: "library", label: "Library", open: go.library },
   { icon: "store", label: "Store", open: go.store },
@@ -37,6 +33,15 @@ const TOP_ICONS: TopItem[] = [
   { icon: "search", label: "Search", open: go.search },
   { icon: "settings", label: "Settings", open: go.settings },
   { icon: "power", label: "Power", open: go.power },
+];
+
+/** The Xbox look has no tabs, so its top bar holds what is in Steam's own menu. */
+const XBOX_TOP: TopItem[] = [
+  ...SHORTCUTS,
+  { icon: "friends", label: "Friends", open: go.friends },
+  { icon: "screenshots", label: "Media", open: go.screenshots },
+  { icon: "downloads", label: "Downloads", open: go.downloads },
+  ...TOP_ICONS,
 ];
 
 interface Card {
@@ -63,12 +68,15 @@ function cardsFor(game: Game): Card[] {
 }
 
 const ONLY_GAMES: Tab[] = ["games"];
+const NO_TABS: Tab[] = [];
 
 // Kept outside the component so focus survives leaving the home and coming back.
 let remembered: NavState = { zone: "row", tab: "games", focus: { games: "", media: "" }, top: 0, action: 0, card: 0 };
+let firstShown = 0;
 
 export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
   const settings = useSettings();
+  const xbox = settings.look === "xbox";
   const root = useRef<HTMLDivElement>(null);
   const [doc, setDoc] = useState<Document | null>(null);
   useEffect(() => setDoc(root.current?.ownerDocument ?? null), []);
@@ -80,10 +88,19 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
   const now = useClock(visible);
   const battery = useBattery();
   const library = useLibrary(settings, visible);
+  const profile = useProfile(xbox && visible);
 
   const [saved, setNav] = useState(remembered);
-  const nav = settings.media || saved.tab === "games" ? saved : { ...saved, tab: "games" as const };
-  const tabs = settings.media ? TABS : ONLY_GAMES;
+  const tabs = xbox ? NO_TABS : settings.media ? TABS : ONLY_GAMES;
+  const topItems = xbox ? XBOX_TOP : settings.shortcuts ? [...SHORTCUTS, ...TOP_ICONS] : TOP_ICONS;
+  const topCount = tabs.length + topItems.length;
+  // Settings can take away the part of the screen that was selected.
+  const nav: NavState = {
+    ...saved,
+    tab: tabs.includes(saved.tab) ? saved.tab : "games",
+    zone: xbox && saved.zone !== "top" ? "row" : saved.zone,
+    top: Math.min(saved.top, topCount - 1),
+  };
   remembered = nav;
 
   // ───── what is on screen ─────
@@ -92,8 +109,9 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
     return {
       games: [
         ...(library?.games ?? []).map(tile),
+        ...(xbox ? library?.apps ?? [] : []).map(tile),
         // Always leaves something to select, and a way to the library when the shortcuts are hidden.
-        ...(library?.games.length && settings.shortcuts ? [] : [{ key: "library", label: "Game Library", icon: "library" as const, open: go.library }]),
+        ...(library?.games.length && (xbox || settings.shortcuts) ? [] : [{ key: "library", label: "Game Library", icon: "library" as const, open: go.library }]),
       ],
       media: [
         { key: "screenshots", label: "Screenshots", icon: "screenshots", open: go.screenshots },
@@ -102,14 +120,15 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
         ...(library?.apps ?? []).map(tile),
       ],
     };
-  }, [library, settings.shortcuts]);
+  }, [library, settings.shortcuts, xbox]);
   const keys = useMemo(() => ({ games: rows.games.map((t) => t.key), media: rows.media.map((t) => t.key) }), [rows]);
 
   const tiles = rows[nav.tab];
   const selected = focusedIndex(nav, keys);
   const item = tiles[selected];
+  if (xbox) firstShown = scrollRow(firstShown, selected, tiles.length, SHOWN);
   const game = item.game;
-  const cards = useMemo(() => (game && settings.cards ? cardsFor(game) : []), [game, settings.cards]);
+  const cards = useMemo(() => (game && settings.cards && !xbox ? cardsFor(game) : []), [game, settings.cards, xbox]);
 
   // ───── what buttons do ─────
   const [starting, setStarting] = useState<number>();
@@ -137,12 +156,11 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
     openGameMenu(game, { label: game.installed ? "Play" : "Install", run: () => activate(item) }, [...extra, steamHome], anchor);
   };
 
-  const topItems = settings.shortcuts ? [...SHORTCUTS, ...TOP_ICONS] : TOP_ICONS;
   const context: NavContext = {
     keys,
     tabs,
-    topCount: tabs.length + topItems.length,
-    actionCount: !settings.buttons ? 0 : game ? 2 : 1,
+    topCount,
+    actionCount: xbox || !settings.buttons ? 0 : game ? 2 : 1,
     cardCount: cards.length,
   };
 
@@ -196,9 +214,18 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
   const tapTile = useCallback((key: string) => latestTap.current(key), []);
 
   const verb = !game ? "Open" : starting === game.appid ? "Starting…" : game.installed ? "Play" : "Install";
+  const status = (
+    <div className="sh-status">
+      {battery && <span className="sh-battery">{battery.charging ? "⚡ " : ""}{battery.percent}%</span>}
+      <span>{format.clock(now, settings.clock24)}</span>
+    </div>
+  );
+  const empty = library && !library.games.length && nav.tab === "games" ? "No games to show. Change which games appear in Quick Access → Slim Home." : "";
+  // Only tiles near the selection exist, however large the library is.
+  const [from, to] = xbox ? [firstShown - 2, firstShown + SHOWN + 1] : [selected - 2, selected + 13];
   return (
-    <div className="sh-root" data-slim-home="" ref={root} style={paletteVars(paletteOf(settings.palette))}>
-      <style>{CSS}</style>
+    <div className="sh-root" data-slim-home="" ref={root} style={paletteVars(paletteOf(settings[paletteKey(settings.look)]))}>
+      <style>{xbox ? CSS + XBOX_CSS : CSS}</style>
       <Focusable
         {...handlers}
         autoFocus
@@ -212,7 +239,7 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
         <Backdrop game={game} />
         <div className="sh-shade" />
 
-        <div className="sh-top">
+        {xbox ? <XboxTop profile={profile} items={XBOX_TOP} focused={nav.zone === "top" ? nav.top : -1}>{status}</XboxTop> : <div className="sh-top">
           {tabs.map((tab, i) => (
             <div key={tab} className="sh-tab" data-current={nav.tab === tab} data-focus={nav.zone === "top" && nav.top === i} onClick={() => tap({ tab, zone: "row", action: 0, card: 0 })}>
               {tab === "games" ? "Games" : "Media"}
@@ -226,32 +253,37 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
           ))}
           <div className="sh-space" />
           {TOP_ICONS.map(({ icon, label, open }, i) => (
-            <div key={icon} className="sh-icon" role="button" aria-label={label} data-focus={nav.zone === "top" && nav.top === i + context.topCount - TOP_ICONS.length} onClick={open}>
+            <div key={icon} className="sh-icon" role="button" aria-label={label} data-focus={nav.zone === "top" && nav.top === i + topCount - TOP_ICONS.length} onClick={open}>
               <Icon name={icon} />
             </div>
           ))}
-          <div className="sh-status">
-            {battery && <span className="sh-battery">{battery.charging ? "⚡ " : ""}{battery.percent}%</span>}
-            <span>{format.clock(now, settings.clock24)}</span>
-          </div>
-        </div>
+          {status}
+        </div>}
 
-        {/* Only tiles near the selection exist, however large the library is. */}
         <div className="sh-row" data-away={nav.zone === "actions" || nav.zone === "cards"}>
         {library && tiles.map((tile, i) =>
-          i < selected - 2 || i > selected + 13 ? null : (
-            <Tile key={`${nav.tab}:${tile.key}`} item={tile} offset={i - selected} focused={i === selected && nav.zone === "row"} onPress={tapTile} />
+          i < from || i > to ? null : (
+            <Tile
+              key={`${nav.tab}:${tile.key}`}
+              item={tile}
+              {...(xbox ? xboxSpot(i, selected, firstShown) : ps5Spot(i, selected))}
+              selected={i === selected}
+              caption={xbox && i === selected ? (game && starting === game.appid ? "Starting…" : tile.label) : undefined}
+              focused={i === selected && nav.zone === "row"}
+              onPress={tapTile}
+            />
           ),
         )}
-        {library && <div className="sh-label">{item.label}</div>}
+        {library && !xbox && <div className="sh-label">{item.label}</div>}
         </div>
 
-        {library && <div className="sh-hub">
+        {xbox && empty && <div className="xb-note">{empty}</div>}
+        {library && !xbox && <div className="sh-hub">
           <div className="sh-logo">{game ? <Logo key={game.appid} game={game} /> : <div className="sh-title">{item.label}</div>}</div>
           <div className="sh-meta">
             {game
               ? [format.lastPlayed(game.lastPlayed), game.installed && game.sizeOnDisk ? format.gigabytes(game.sizeOnDisk) : ""].filter(Boolean).join("  ·  ")
-              : !library.games.length && nav.tab === "games" ? "No games to show. Change which games appear in Quick Access → Slim Home." : ""}
+              : empty}
           </div>
           {settings.buttons && <div className="sh-actions">
             <div className="sh-button" role="button" data-main="true" data-focus={nav.zone === "actions" && nav.action === 0} onClick={() => activate(item)}>{verb}</div>

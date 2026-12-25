@@ -2,7 +2,7 @@
 // layout fits the Deck and a docked TV. Colours come from palettes.ts. Movement uses transform and opacity only, which the GPU can animate cheaply.
 
 export const TILE = { big: 128, small: 92, gap: 14, left: 72 };
-const u = (n: number) => `calc(var(--u) * ${n})`;
+export const u = (n: number) => `calc(var(--u) * ${n})`;
 
 export const CSS = `
 .sh-root {

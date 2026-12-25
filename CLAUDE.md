@@ -1,6 +1,6 @@
 # Slim Home
 
-A Decky Loader plugin that replaces Steam's Home on a Steam Deck with a small PS5-style screen, and restyles Steam's game page to match. Speed and simplicity come first: no feature that slows the home, no bundled console logos, sounds or fonts.
+A Decky Loader plugin that replaces Steam's Home on a Steam Deck with a small console-style screen (PS5 or Xbox look), and restyles Steam's game page to match. Speed and simplicity come first: no feature that slows the home, no bundled console logos, sounds or fonts.
 
 ## Commands
 - `npm run preview`: the real plugin code in a browser at http://127.0.0.1:5178 with a pretend Steam (`preview/`). Options: `?games=2000`, `?games=0`, `?broken`, `?update`, `?offline`, `?steammenu`, `?menucrash`, `?renamed`. In the console, `sideMenu(1)`, `sideMenu(2)` and `sideMenu(0)` open and close Steam's menus.
@@ -11,7 +11,8 @@ A Decky Loader plugin that replaces Steam's Home on a Steam Deck with a small PS
 - `src/steam/`: everything that touches Steam. These are undocumented globals that any Steam update can change, so guard every read (`attempt`) and keep Steam access out of other folders.
 - `src/home/nav.ts`: controller navigation as a pure function. Change it together with `tests/nav.test.ts`.
 - `src/home/Home.tsx`, `styles.ts`: layout. Sizes are in `u()` units, 1/1280 of the screen width.
-- `src/home/palettes.ts`: colour sets. Tests enforce contrast.
+- `src/home/xbox.tsx`: the Xbox look's layout and styles, added after `styles.ts`. Both looks share `Home.tsx` and `nav.ts`.
+- `src/home/palettes.ts`: colour sets. Each look remembers its own. Tests enforce contrast.
 - `src/gamepage/`: CSS only, over Steam's own game page, using Decky's list of Steam class names. If any name is missing it does nothing. Never rebuild that page.
 - `src/update/`: finds GitHub releases and opens Decky's update prompt.
 - `src/handover.ts`: lets a new version take over the screen straight after an update. The route patch is added once and never removed, because Steam can redraw between the old version stopping and the new one starting. Keep the registry shape.

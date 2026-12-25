@@ -36,6 +36,7 @@ g.appStore = {
   GetCustomLogoImageURLs: (a: any) => a.i === 4 || a.i === 12 ? [] : [logo(a.display_name)],
 };
 g.appAchievementProgressCache = { m_achievementProgress: { mapCache: new Map(apps.filter((a) => a.i % 5 !== 4).map((a) => [a.appid, { unlocked: 31 - (a.i % 14) * 2, total: 42 }])) } };
+g.friendStore = { currentUserSteamID: 1, GetFriendState: () => ({ persona: { m_strPlayerName: "DeckPlayer", avatar_url_medium: scene(9, 64, 64) } }) };
 g.SteamClient = {
   Apps: { RunGame: async (id: string) => log(`RunGame ${id}`) },
   System: { RegisterForBatteryStateChanges: (f: any) => (f({ bHasBattery: true, flLevel: 0.82, eACState: 1 }), { unregister() {} }) },

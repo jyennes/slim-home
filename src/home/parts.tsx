@@ -12,6 +12,18 @@ export interface TileItem {
   open?: () => void;
 }
 
+export interface TopItem {
+  icon: IconName;
+  label: string;
+  open: () => void;
+}
+
+/** Where a tile goes: units from the left edge, and its size as a share of the selected tile's. */
+export interface TileSpot {
+  x: number;
+  scale: number;
+}
+
 function Cover({ game }: { game: Game }) {
   const { cover } = artworkOf(game);
   const [attempt, setAttempt] = useState(0);
@@ -19,28 +31,39 @@ function Cover({ game }: { game: Game }) {
   return <img src={cover[attempt]} alt="" decoding="async" onError={() => setAttempt(attempt + 1)} />;
 }
 
-interface TileProps {
+/** The PS5 look keeps the selected tile at the left and moves the row. */
+export function ps5Spot(index: number, selected: number): TileSpot {
+  const offset = index - selected;
+  const pitch = TILE.small + TILE.gap;
+  return {
+    x: TILE.left + (offset <= 0 ? offset * pitch : TILE.big + TILE.gap + 4 + (offset - 1) * pitch),
+    scale: offset === 0 ? 1 : TILE.small / TILE.big,
+  };
+}
+
+interface TileProps extends TileSpot {
   item: TileItem;
-  /** Position relative to the selected tile: 0 is selected. */
-  offset: number;
+  selected: boolean;
+  /** Shown over the bottom of the tile. */
+  caption?: string;
   focused: boolean;
   onPress: (key: string) => void;
 }
 
-export const Tile = memo(function Tile({ item, offset, focused, onPress }: TileProps) {
-  const pitch = TILE.small + TILE.gap;
-  const x = TILE.left + (offset <= 0 ? offset * pitch : TILE.big + TILE.gap + 4 + (offset - 1) * pitch);
-  const scale = offset === 0 ? 1 : TILE.small / TILE.big;
+export const Tile = memo(function Tile({ item, x, scale, selected, caption, focused, onPress }: TileProps) {
   return (
     <div
       className="sh-tile"
       data-key={item.key}
-      data-selected={offset === 0}
+      data-selected={selected}
       data-focus={focused}
       style={{ transform: `translate3d(calc(var(--u) * ${x}), 0, 0) scale(${scale})` }}
       onClick={() => onPress(item.key)}
     >
-      <div className="sh-art">{item.game ? <Cover key={item.game.appid} game={item.game} /> : <Icon name={item.icon ?? "library"} />}</div>
+      <div className="sh-art">
+        {item.game ? <Cover key={item.game.appid} game={item.game} /> : <Icon name={item.icon ?? "library"} />}
+        {caption && <div className="sh-caption"><b>{caption}</b></div>}
+      </div>
     </div>
   );
 });

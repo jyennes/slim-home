@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { type Button, focusedIndex, type NavContext, type NavState, step } from "../src/home/nav.ts";
+import { type Button, focusedIndex, type NavContext, type NavState, scrollRow, step } from "../src/home/nav.ts";
 
 const ctx: NavContext = {
   keys: { games: ["1", "2", "3", "library"], media: ["screenshots", "downloads"] },
@@ -67,4 +67,20 @@ test("buttons report what to do", () => {
 test("only B on the row is left to Steam", () => {
   assert.equal(step(start, "b", ctx).handled, false);
   assert.equal(step(run(["down"]), "b", ctx).handled, true);
+});
+test("with no tabs, buttons or cards there is only the row and the top bar", () => {
+  const plain: NavContext = { ...ctx, tabs: [], topCount: 8, actionCount: 0, cardCount: 0 };
+  assert.equal(run(["down"], start, plain).zone, "row");
+  assert.equal(run(["r1"], start, plain).tab, "games");
+  const top = run(["up"], start, plain);
+  assert.deepEqual([top.zone, top.top], ["top", 0]);
+  assert.equal(step(top, "a", plain).event, "top");
+  assert.equal(run(["down"], top, plain).zone, "row");
+});
+test("a still row scrolls only when the selection would leave it", () => {
+  assert.equal(scrollRow(0, 7, 20, 8), 0);
+  assert.equal(scrollRow(0, 8, 20, 8), 1);
+  assert.equal(scrollRow(5, 5, 20, 8), 5);
+  assert.equal(scrollRow(5, 4, 20, 8), 4);
+  assert.equal(scrollRow(12, 2, 3, 8), 0);
 });

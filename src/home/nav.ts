@@ -43,6 +43,11 @@ export function focusedIndex(state: NavState, keys: Record<Tab, string[]>): numb
   return Math.max(0, list.indexOf(state.focus[state.tab])); // the first tile when it is gone
 }
 
+/** For a row that stands still: the first tile to show, moved only as far as it takes to fit the selected one. */
+export function scrollRow(first: number, selected: number, count: number, shown: number): number {
+  return clamp(Math.min(Math.max(first, selected - shown + 1), selected), count - shown);
+}
+
 export function step(state: NavState, button: Button, ctx: NavContext): NavResult {
   const to = (patch: Partial<NavState>, sound: NavSound = "move"): NavResult => ({
     state: { ...state, ...patch },

@@ -9,6 +9,7 @@ export const steam = {
   get collections(): Loose { return root.collectionStore; },
   get apps(): Loose { return root.appStore; },
   get ui(): Loose { return root.SteamUIStore; },
+  get friends(): Loose { return root.friendStore; },
   get achievements(): Loose { return root.appAchievementProgressCache; },
 };
 

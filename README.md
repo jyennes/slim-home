@@ -1,6 +1,6 @@
 # Slim Home
 
-A fast, minimal console-style home screen for Steam Deck. It is a [Decky Loader](https://decky.xyz) plugin that replaces Steam's Home and gives Steam's game page full-screen art. Everything else opens Steam's own pages.
+A fast, minimal console-style home screen for Steam Deck. It is a [Decky Loader](https://decky.xyz) plugin that replaces Steam's Home and gives Steam's game page full-screen art. Choose between a PS5 look and an Xbox look in Quick Access. Everything else opens Steam's own pages.
 
 ## Install
 
@@ -21,7 +21,7 @@ Slim Home asks GitHub for a newer release every 6 hours and shows Decky's update
 | D-pad / stick | Move |
 | A | Play or open |
 | Y or Menu | Steam's game menu, plus Game page and Show Steam's home |
-| L1 / R1 | Games / Media, unless Media is hidden in PS5 extras |
+| L1 / R1 | Games / Media, in the PS5 look, unless Media is hidden in PS5 extras |
 
 ## Develop
 
@@ -32,9 +32,9 @@ Slim Home asks GitHub for a newer release every 6 hours and shows Decky's update
 | Folder | What is in it |
 |---|---|
 | `src/steam/` | Everything that touches Steam. If a Steam update breaks something, look here. |
-| `src/home/` | The screen. Layout is in `Home.tsx` and `styles.ts`; colour sets are in `palettes.ts`. |
+| `src/home/` | The screen. Layout is in `Home.tsx` and `styles.ts`; the Xbox look is in `xbox.tsx`; colour sets are in `palettes.ts`. |
 | `src/home/nav.ts` | Controller navigation, separate from drawing. |
 
 To release, raise the version in `package.json` and push to `main`.
 
-It uses Steam's own sounds and your library's artwork. No PlayStation logos, sounds or fonts are included. Not affiliated with Valve or Sony.
+It uses Steam's own sounds and your library's artwork. No PlayStation or Xbox logos, sounds or fonts are included. Not affiliated with Valve, Sony or Microsoft.

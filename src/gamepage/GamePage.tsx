@@ -1,12 +1,14 @@
 import { appActionButtonClasses, appDetailsClasses, appDetailsHeaderClasses, basicAppDetailsSectionStylerClasses, playSectionClasses } from "@decky/ui";
 import { useMemo } from "react";
-import { paletteOf } from "../home/palettes";
+import { paletteKey, paletteOf } from "../home/palettes";
 import { useSettings } from "../settings";
 import { gamePageCSS, SteamClasses } from "./css";
 
 /** Only styles, so there is nothing here that can break Steam's page. Decky keeps it in Steam's window. */
 export function GamePageStyle() {
-  const { enabled, gamePage, palette } = useSettings();
+  const settings = useSettings();
+  const { enabled, gamePage } = settings;
+  const palette = settings[paletteKey(settings.look)];
   const css = useMemo(
     () =>
       gamePageCSS(
