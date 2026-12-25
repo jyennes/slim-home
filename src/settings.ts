@@ -2,7 +2,7 @@ import { useSyncExternalStore } from "react";
 
 export interface Settings {
   enabled: boolean;
-  look: "ps5" | "xbox";
+  look: "ps5" | "xbox" | "showcase";
   source: "installed" | "all" | "favorites";
   sort: "recent" | "name" | "playtime";
   /** Choosing a game starts it. Off opens its page first. */
@@ -26,6 +26,7 @@ export interface Settings {
   /** Colour of the PS5 look. The name is from before there were others. */
   palette: string;
   xboxPalette: string;
+  showcasePalette: string;
   autoUpdate: boolean;
 }
 
@@ -46,6 +47,7 @@ export const DEFAULTS: Settings = {
   gamePage: true,
   palette: "midnight",
   xboxPalette: "green",
+  showcasePalette: "amber",
   autoUpdate: true,
 };
 

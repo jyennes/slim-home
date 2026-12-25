@@ -20,6 +20,7 @@ const SORTS: { data: Settings["sort"]; label: string }[] = [
 const LOOKS: { data: Settings["look"]; label: string }[] = [
   { data: "ps5", label: "PS5" },
   { data: "xbox", label: "Xbox" },
+  { data: "showcase", label: "Showcase" },
 ];
 
 const COLOURS = PALETTES.map(({ id, name }) => ({ data: id, label: name }));
@@ -66,11 +67,11 @@ export function Panel() {
         <DropdownItem label="Colour" rgOptions={COLOURS} selectedOption={paletteOf(settings[colour]).id} onChange={(o) => updateSettings({ [colour]: o.data })} />
       </PanelSectionRow>
       {/* Options for this look only. Opens in place, so the
-          controller's focus stays on this button. */}
-      <PanelSectionRow>
+          controller's focus stays on this button. Showcase has none. */}
+      {settings.look !== "showcase" && <PanelSectionRow>
         <ButtonItem layout="below" onClick={() => setOptions(!options)}>{options ? `Hide ${optionsName}` : optionsName}</ButtonItem>
-      </PanelSectionRow>
-      {options && <>
+      </PanelSectionRow>}
+      {options && settings.look !== "showcase" && <>
         {ps5 && toggle("media", "Media tab")}
         {ps5 && toggle("shortcuts", "Library and Store buttons")}
         {ps5 && toggle("buttons", "Play and options buttons")}

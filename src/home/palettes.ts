@@ -1,6 +1,8 @@
 // Colour sets for the home. Text over game art stays white in all of them, because game logos are
 // usually white and need a dark backdrop. Values are "r, g, b" so the stylesheet can set opacity.
 
+import type { Settings } from "../settings.ts";
+
 export interface Palette {
   id: string;
   name: string;
@@ -26,12 +28,13 @@ export const PALETTES: Palette[] = [
   { id: "ice", name: "Ice", shade: "4, 13, 23", glow: "26, 88, 130", panel: "16, 50, 78", accent: "146, 212, 255", onAccent: "4, 20, 34", ...dark },
   { id: "violet", name: "Violet", shade: "12, 6, 25", glow: "78, 48, 146", panel: "48, 29, 88", accent: "200, 174, 255", onAccent: "20, 7, 46", ...dark },
   { id: "green", name: "Green", shade: "4, 11, 6", glow: "22, 84, 34", panel: "14, 50, 22", accent: "84, 198, 84", onAccent: "3, 18, 5", ...dark },
+  { id: "amber", name: "Amber", shade: "12, 9, 4", glow: "104, 72, 20", panel: "58, 41, 14", accent: "240, 178, 50", onAccent: "28, 18, 2", ...dark },
 ];
 
 export const paletteOf = (id: string): Palette => PALETTES.find((p) => p.id === id) ?? PALETTES[0];
 
 /** Each look remembers its own colour. */
-export const paletteKey = (look: "ps5" | "xbox") => (look === "xbox" ? "xboxPalette" : "palette");
+export const paletteKey = (look: Settings["look"]) => (({ ps5: "palette", xbox: "xboxPalette", showcase: "showcasePalette" }) as const)[look] ?? "palette";
 
 export const paletteVars = (p: Palette) =>
   ({

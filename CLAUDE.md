@@ -1,6 +1,6 @@
 # Slim Home
 
-A Decky Loader plugin that replaces Steam's Home on a Steam Deck with a small console-style screen (PS5 or Xbox look), and restyles Steam's game page to match. Speed and simplicity come first: no feature that slows the home, no bundled console logos, sounds or fonts.
+A Decky Loader plugin that replaces Steam's Home on a Steam Deck with a small console-style screen (PS5, Xbox or Showcase look), and restyles Steam's game page to match. Speed and simplicity come first: no feature that slows the home, no bundled console logos, sounds or fonts.
 
 ## Commands
 - `npm run preview`: the real plugin code in a browser at http://127.0.0.1:5178 with a pretend Steam (`preview/`). Options: `?games=2000`, `?games=0`, `?broken`, `?update`, `?offline`, `?steammenu`, `?menucrash`, `?renamed`. In the console, `sideMenu(1)`, `sideMenu(2)` and `sideMenu(0)` open and close Steam's menus.
@@ -11,7 +11,8 @@ A Decky Loader plugin that replaces Steam's Home on a Steam Deck with a small co
 - `src/steam/`: everything that touches Steam. These are undocumented globals that any Steam update can change, so guard every read (`attempt`) and keep Steam access out of other folders.
 - `src/home/nav.ts`: controller navigation as a pure function. Change it together with `tests/nav.test.ts`.
 - `src/home/Home.tsx`, `styles.ts`: layout. Sizes are in `u()` units, 1/1280 of the screen width.
-- `src/home/xbox.tsx`: the Xbox look's layout and styles, added after `styles.ts`. Both looks share `Home.tsx` and `nav.ts`.
+- `src/home/xbox.tsx`: the Xbox look's layout and styles, added after `styles.ts`. All looks share `Home.tsx` and `nav.ts`.
+- `src/home/showcase.tsx`: the Showcase look. The selected game is the background and the next ones are cards. A card grows into the background with nested boxes that slide apart, so only `transform` moves. `layers.ts` decides what grows, shrinks or fades; change it together with `tests/layers.test.ts`.
 - `src/home/palettes.ts`: colour sets. Each look remembers its own. Tests enforce contrast.
 - `src/gamepage/`: CSS and L1 / R1 to switch games, over Steam's own game page, using Decky's list of Steam class names. If any name is missing it does nothing. Never rebuild that page.
 - `src/update/`: finds GitHub releases and opens Decky's update prompt.
@@ -22,7 +23,7 @@ A Decky Loader plugin that replaces Steam's Home on a Steam Deck with a small co
 - Steam's window is 854x534 CSS pixels there, so its button bar covers the bottom 60 units. Check 1280x800 and 1280x720.
 - Steam keeps the home mounted under other pages; use `useVisible` / `onHomePage` before doing work or handling input.
 - Animate only `transform` and `opacity`, and draw only tiles near the selection.
-- Settings: titled sections, no tabs. Colour sits under Look, and each look keeps its own. Toggles for one look only go in that look's options; anything both looks share goes in Games or Display.
+- Settings: titled sections, no tabs. Colour sits under Look, and each look keeps its own. Toggles for one look only go in that look's options; anything the looks share goes in Games or Display.
 - Steam no longer uses webpack, so older plugin lookups fail. `src/steam/gameMenu.tsx` finds the game menu with Decky's `findVar`.
 - Steam's footer bar is `#Footer` in Steam's window; hide it with `visibility` so Steam's keyboard can still measure it.
 - Steam sizes the Steam menu and Quick Access to fit between its top bar and footer, so show both while either menu is open (`useSideMenuOpen`).
@@ -30,3 +31,5 @@ A Decky Loader plugin that replaces Steam's Home on a Steam Deck with a small co
 
 ## Releasing
 Raise `version` in `package.json` (and run `npm install --package-lock-only`), then push to `main`. GitHub Actions tests, builds and publishes the release. The Deck checks every 6 hours and offers it once, only on Home with no game running. The zip name, `SlimHome-v<version>.zip`, and GitHub's checksum are required by `src/update/release.ts`; do not change them separately. Each release also carries the same file as `SlimHome.zip`, which the install link in the README uses.
+
+Test versions: on the `beta` branch, set `version` to `<next>-beta.<n>` and push. That publishes a GitHub pre-release, which Decks are never offered and the README link skips. Install it by URL from its release page. To finish, set the plain version and merge into `main`; Decks on the beta are then offered it.

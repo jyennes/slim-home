@@ -13,7 +13,8 @@ import { Button, focusedIndex, NavContext, NavState, scrollRow, step, Tab, TABS 
 import { Backdrop, Logo, ps5Spot, Tile, TileItem, TopItem } from "./parts";
 import { paletteKey, paletteOf, paletteVars } from "./palettes";
 import { CSS } from "./styles";
-import { SHOWN, TileStats, XBOX_CSS, xboxSpot, XboxTop } from "./xbox";
+import { SHOWCASE_CSS, ShowcaseBackdrop, ShowcaseInfo, ShowcaseProgress, showcaseRange, showcaseSpot } from "./showcase";
+import { SHOWN, TileStats, TOP_CSS, XBOX_CSS, xboxSpot, XboxTop } from "./xbox";
 
 const BUTTONS: Partial<Record<GamepadButton, Button>> = {
   [GamepadButton.DIR_UP]: "up",
@@ -35,8 +36,8 @@ const TOP_ICONS: TopItem[] = [
   { icon: "power", label: "Power", open: go.power },
 ];
 
-/** The Xbox look has no tabs, so its top bar holds what is in Steam's own menu. */
-const XBOX_TOP: TopItem[] = [
+/** The Xbox and Showcase looks have no tabs, so their top bar holds what is in Steam's own menu. */
+const FULL_TOP: TopItem[] = [
   ...SHORTCUTS,
   { icon: "friends", label: "Friends", open: go.friends },
   { icon: "screenshots", label: "Media", open: go.screenshots },
@@ -79,7 +80,9 @@ let firstShown = 0;
 export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
   const settings = useSettings();
   const xbox = settings.look === "xbox";
-  const showCards = xbox ? settings.xboxCards : settings.cards;
+  const showcase = settings.look === "showcase";
+  const ps5 = !xbox && !showcase;
+  const showCards = xbox ? settings.xboxCards : ps5 && settings.cards;
   const showStats = xbox && settings.tileStats && !showCards;
   const root = useRef<HTMLDivElement>(null);
   const [doc, setDoc] = useState<Document | null>(null);
@@ -92,17 +95,17 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
   const now = useClock(visible);
   const battery = useBattery();
   const library = useLibrary(settings, visible);
-  const profile = useProfile(xbox && visible);
+  const profile = useProfile(!ps5 && visible);
 
   const [saved, setNav] = useState(remembered);
-  const tabs = xbox ? NO_TABS : settings.media ? TABS : ONLY_GAMES;
-  const topItems = xbox ? XBOX_TOP : settings.shortcuts ? [...SHORTCUTS, ...TOP_ICONS] : TOP_ICONS;
+  const tabs = !ps5 ? NO_TABS : settings.media ? TABS : ONLY_GAMES;
+  const topItems = !ps5 ? FULL_TOP : settings.shortcuts ? [...SHORTCUTS, ...TOP_ICONS] : TOP_ICONS;
   const topCount = tabs.length + topItems.length;
   // Settings can take away the part of the screen that was selected.
   const nav: NavState = {
     ...saved,
     tab: tabs.includes(saved.tab) ? saved.tab : "games",
-    zone: xbox && saved.zone === "actions" ? "row" : saved.zone,
+    zone: (!ps5 && saved.zone === "actions") || (showcase && saved.zone === "cards") ? "row" : saved.zone,
     top: Math.min(saved.top, topCount - 1),
   };
   remembered = nav;
@@ -113,9 +116,9 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
     return {
       games: [
         ...(library?.games ?? []).map(tile),
-        ...(xbox ? library?.apps ?? [] : []).map(tile),
+        ...(!ps5 ? library?.apps ?? [] : []).map(tile),
         // Always leaves something to select, and a way to the library when the shortcuts are hidden.
-        ...(library?.games.length && (xbox || settings.shortcuts) ? [] : [{ key: "library", label: "Game Library", icon: "library" as const, open: go.library }]),
+        ...(library?.games.length && (!ps5 || settings.shortcuts) ? [] : [{ key: "library", label: "Game Library", icon: "library" as const, open: go.library }]),
       ],
       media: [
         { key: "screenshots", label: "Screenshots", icon: "screenshots", open: go.screenshots },
@@ -124,7 +127,7 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
         ...(library?.apps ?? []).map(tile),
       ],
     };
-  }, [library, settings.shortcuts, xbox]);
+  }, [library, settings.shortcuts, ps5]);
   const keys = useMemo(() => ({ games: rows.games.map((t) => t.key), media: rows.media.map((t) => t.key) }), [rows]);
 
   const tiles = rows[nav.tab];
@@ -169,7 +172,7 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
     keys,
     tabs,
     topCount,
-    actionCount: xbox || !settings.buttons ? 0 : game ? 2 : 1,
+    actionCount: !ps5 || !settings.buttons ? 0 : game ? 2 : 1,
     cardCount: cards.length,
   };
 
@@ -239,10 +242,10 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
   ));
   const empty = library && !library.games.length && nav.tab === "games" ? "No games to show. Change which games appear in Quick Access → Slim Home." : "";
   // Only tiles near the selection exist, however large the library is.
-  const [from, to] = xbox ? [firstShown - 2, firstShown + SHOWN + 1] : [selected - 2, selected + 13];
+  const [from, to] = showcase ? showcaseRange(selected) : xbox ? [firstShown - 2, firstShown + SHOWN + 1] : [selected - 2, selected + 13];
   return (
     <div className="sh-root" data-slim-home="" ref={root} style={paletteVars(paletteOf(settings[paletteKey(settings.look)]))}>
-      <style>{xbox ? CSS + XBOX_CSS : CSS}</style>
+      <style>{showcase ? CSS + TOP_CSS + SHOWCASE_CSS : xbox ? CSS + XBOX_CSS : CSS}</style>
       <Focusable
         {...handlers}
         autoFocus
@@ -255,10 +258,10 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
         onOKActionDescription={nav.zone === "row" ? verb : "Select"}
         onOptionsActionDescription="Options"
       >
-        <Backdrop game={game} />
+        {showcase ? <ShowcaseBackdrop game={game} index={selected} next={tiles[selected + 1]?.game} /> : <Backdrop game={game} />}
         <div className="sh-shade" />
 
-        {xbox ? <XboxTop profile={profile} items={XBOX_TOP} focused={nav.zone === "top" ? nav.top : -1}>{status}</XboxTop> : <div className="sh-top">
+        {!ps5 ? <XboxTop profile={profile} items={FULL_TOP} focused={nav.zone === "top" ? nav.top : -1}>{status}</XboxTop> : <div className="sh-top">
           {tabs.map((tab, i) => (
             <div key={tab} className="sh-tab" data-current={nav.tab === tab} data-focus={nav.zone === "top" && nav.top === i} onClick={() => tap({ tab, zone: "row", action: 0, card: 0 })}>
               {tab === "games" ? "Games" : "Media"}
@@ -285,7 +288,7 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
             <Tile
               key={`${nav.tab}:${tile.key}`}
               item={tile}
-              {...(xbox ? xboxSpot(i, selected, firstShown) : ps5Spot(i, selected))}
+              {...(showcase ? showcaseSpot(i, selected) : xbox ? xboxSpot(i, selected, firstShown) : ps5Spot(i, selected))}
               selected={i === selected}
               caption={xbox && i === selected ? (game && starting === game.appid ? "Starting…" : tile.label) : undefined}
               focused={i === selected && nav.zone === "row"}
@@ -296,12 +299,17 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
         {library && showStats && tiles.map((tile, i) =>
           i < from || i > to || !tile.game ? null : <TileStats key={tile.key} game={tile.game} x={xboxSpot(i, selected, firstShown).x} selected={i === selected} />,
         )}
-        {library && !xbox && <div className="sh-label">{item.label}</div>}
+        {library && ps5 && <div className="sh-label">{item.label}</div>}
         </div>
 
         {xbox && cards.length > 0 && <div className="sh-cards">{cardList}</div>}
         {xbox && empty && <div className="xb-note">{empty}</div>}
-        {library && !xbox && <div className="sh-hub">
+        {library && showcase && <>
+          {empty && <div className="sc-note">{empty}</div>}
+          <ShowcaseInfo game={game} title={item.label} verb={verb} focused={nav.zone === "row"} onPlay={() => activate(item)} />
+          {tiles.length > 1 && <ShowcaseProgress index={selected} count={tiles.length} onMove={(by) => tiles[selected + by] && tapTile(tiles[selected + by].key)} />}
+        </>}
+        {library && ps5 && <div className="sh-hub">
           <div className="sh-logo">{game ? <Logo key={game.appid} game={game} /> : <div className="sh-title">{item.label}</div>}</div>
           <div className="sh-meta">
             {game

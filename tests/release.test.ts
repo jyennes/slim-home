@@ -15,6 +15,13 @@ test("versions compare as numbers", () => {
   assert.ok(!isNewer("1.2.3", "1.3.0"));
   assert.ok(!isNewer("latest", "0.1.0"));
 });
+test("test versions are never offered, and lead to the finished version", () => {
+  assert.ok(!isNewer("1.2.0-beta.1", "1.1.0"));
+  assert.ok(!isNewer("1.2.0-beta.2", "1.2.0-beta.1"));
+  assert.ok(isNewer("1.2.0", "1.2.0-beta.1"));
+  assert.ok(isNewer("1.2.1", "1.2.0-beta.1"));
+  assert.ok(!isNewer("1.1.9", "1.2.0-beta.1"));
+});
 test("a newer release is offered with its checksum", () => {
   const update = updateFrom(release(), "1.9.0");
   assert.equal(update?.version, "1.10.0");

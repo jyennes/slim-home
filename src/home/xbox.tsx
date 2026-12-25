@@ -59,9 +59,8 @@ export function TileStats({ game, x, selected }: { game: Game; x: number; select
   );
 }
 
-export const XBOX_CSS = `
-.sh-shade { background: linear-gradient(180deg, rgba(var(--sh-shade), .78), transparent 26%, transparent 48%, rgba(var(--sh-shade), .82)); }
-
+/** Also used by the Showcase look. */
+export const TOP_CSS = `
 .sh-top { top: ${u(36)}; left: ${u(TILE.left)}; right: ${u(TILE.left)}; height: ${u(48)}; }
 .xb-side { flex: 1 1 0; min-width: 0; display: flex; align-items: center; gap: ${u(12)}; }
 .xb-side[data-end=true] { justify-content: flex-end; }
@@ -71,7 +70,12 @@ export const XBOX_CSS = `
 .xb-button svg { width: ${u(25)}; height: ${u(25)}; }
 .xb-button span { position: absolute; top: ${u(56)}; left: 50%; transform: translateX(-50%); font-size: ${u(18)}; line-height: ${u(22)}; white-space: nowrap; text-shadow: 0 ${u(1)} ${u(4)} #000; opacity: 0; }
 .xb-button[data-focus=true] { box-shadow: 0 0 0 ${u(3)} var(--sh-focus), 0 0 ${u(14)} rgba(var(--sh-accent), .6); }
-.xb-button[data-focus=true] span { opacity: 1; }
+.xb-button[data-focus=true] span { opacity: 1; }`;
+
+export const XBOX_CSS = `
+.sh-shade { background: linear-gradient(180deg, rgba(var(--sh-shade), .78), transparent 26%, transparent 48%, rgba(var(--sh-shade), .82)); }
+
+${TOP_CSS}
 
 /* Steam's footer covers the bottom 60 units. Tiles grow up from a shared bottom edge. */
 .sh-tile { top: auto; bottom: ${u(96)}; width: ${u(TILE.big)}; height: ${u(TILE.big)}; border-radius: ${u(9)}; transform-origin: 0 100%; }

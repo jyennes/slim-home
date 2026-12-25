@@ -1,9 +1,10 @@
 # Tests every push. When the version in package.json is new, also publishes it as a release,
 # which Slim Home on the Deck then finds and offers as an update.
+# The beta branch only publishes test versions (1.2.0-beta.1), as pre-releases that are never offered.
 name: Test and release
 on:
   push:
-    branches: [main]
+    branches: [main, beta]
   pull_request:
 permissions:
   contents: read
@@ -34,10 +35,22 @@ jobs:
       - name: Publish if this version is new
         run: |
           version="v$(node -p "require('./package.json').version")"
+          test_version=false
+          [[ "$version" =~ -beta\.[0-9]+$ ]] && test_version=true
+          if [[ "$GITHUB_REF_NAME" == beta && "$test_version" == false ]]; then
+            echo "::error::The beta branch needs a version like 1.2.0-beta.1, not $version"
+            exit 1
+          fi
           if gh release view "$version" >/dev/null 2>&1; then
             echo "$version is already released"
           else
             # The same file under a fixed name, for the install link in the README.
             cp "out/SlimHome-$version.zip" out/SlimHome.zip
-            gh release create "$version" "out/SlimHome-$version.zip" out/SlimHome.zip --target "$GITHUB_SHA" --title "Slim Home $version" --generate-notes
+            options=(--target "$GITHUB_SHA" --title "Slim Home $version" --generate-notes)
+            if [[ "$test_version" == true ]]; then
+              options+=(--prerelease --latest=false --notes "**Test version.** It may have bugs, and is not offered as an update. The finished version will be offered to you when it is out.
+
+          Install from URL: \`github.com/$GITHUB_REPOSITORY/releases/download/$version/SlimHome.zip\`")
+            fi
+            gh release create "$version" "out/SlimHome-$version.zip" out/SlimHome.zip "${options[@]}"
           fi

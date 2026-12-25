@@ -10,9 +10,12 @@ const shapes: Record<string, ReactNode> = {
   settings: <><path d="M4 7h9m5 0h2M4 17h2m5 0h9" /><circle cx="15.5" cy="7" r="2.5" /><circle cx="8.5" cy="17" r="2.5" /></>,
   power: <><path d="M12 4v8" /><path d="M7.5 6.8a7 7 0 1 0 9 0" /></>,
   trophy: <><path d="M8 4h8v6a4 4 0 0 1-8 0V4Z" /><path d="M8 6H4.5c0 3 1.2 4.7 3.7 5M16 6h3.5c0 3-1.2 4.7-3.7 5M12 14v5.5M8.5 19.5h7" /></>,
+  play: <path d="M8 5.5v13l10.5-6.5L8 5.5Z" fill="currentColor" />,
+  previous: <path d="m14.5 6-6 6 6 6" />,
+  next: <path d="m9.5 6 6 6-6 6" />,
   more: <g fill="currentColor" stroke="none"><circle cx="5.5" cy="12" r="1.9" /><circle cx="12" cy="12" r="1.9" /><circle cx="18.5" cy="12" r="1.9" /></g>,
 };
-export type IconName = "store" | "library" | "screenshots" | "downloads" | "friends" | "search" | "settings" | "power" | "trophy" | "more";
+export type IconName = "store" | "library" | "screenshots" | "downloads" | "friends" | "search" | "settings" | "power" | "trophy" | "play" | "previous" | "next" | "more";
 
 export const Icon = ({ name }: { name: IconName }) => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

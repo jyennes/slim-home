@@ -10,12 +10,14 @@ export interface Update {
 
 const parse = (version: string) => /^v?(\d+)\.(\d+)\.(\d+)$/.exec(version)?.slice(1).map(Number);
 
+/** Test versions (1.2.0-beta.1) are never offered, but someone using one is offered the finished 1.2.0. */
 export function isNewer(candidate: string, current: string): boolean {
+  const finished = current.replace(/-beta\.\d+$/, "");
   const a = parse(candidate);
-  const b = parse(current);
+  const b = parse(finished);
   if (!a || !b) return false;
   const i = a.findIndex((n, at) => n !== b[at]);
-  return i >= 0 && a[i] > b[i];
+  return i >= 0 ? a[i] > b[i] : finished !== current;
 }
 
 /** The update in a release, or undefined. Anything without a checksum, or hosted elsewhere, is refused. */
