@@ -5,7 +5,7 @@ import { go, play, playSound } from "../steam/actions";
 import { openGameMenu, openMenu } from "../steam/gameMenu";
 import { useBattery, useClock, useLibrary } from "../steam/hooks";
 import { achievementsOf, Game } from "../steam/library";
-import { onHomePage, useHiddenHints, useHiddenTopBar, useVisible } from "../steam/shell";
+import { onHomePage, useHiddenFooter, useHiddenTopBar, useVisible } from "../steam/shell";
 import * as format from "./format";
 import { Icon, IconName } from "./icons";
 import { Button, focusedIndex, NavContext, NavState, step, Tab, TABS } from "./nav";
@@ -62,7 +62,7 @@ function cardsFor(game: Game): Card[] {
   return cards;
 }
 
-const NO_TABS: Tab[] = [];
+const ONLY_GAMES: Tab[] = ["games"];
 
 // Kept outside the component so focus survives leaving the home and coming back.
 let remembered: NavState = { zone: "row", tab: "games", focus: { games: "", media: "" }, top: 0, action: 0, card: 0 };
@@ -75,14 +75,14 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
 
   const visible = useVisible(doc);
   useHiddenTopBar(doc, visible);
-  useHiddenHints(doc, visible && !settings.hints);
+  useHiddenFooter(doc, visible && !settings.footer);
   const now = useClock(visible);
   const battery = useBattery();
   const library = useLibrary(settings, visible);
 
   const [saved, setNav] = useState(remembered);
   const nav = settings.media || saved.tab === "games" ? saved : { ...saved, tab: "games" as const };
-  const tabs = settings.media ? TABS : NO_TABS;
+  const tabs = settings.media ? TABS : ONLY_GAMES;
   remembered = nav;
 
   // ───── what is on screen ─────
@@ -204,7 +204,7 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
         autoFocus
         noFocusRing
         className="sh-stage"
-        data-hints={settings.hints}
+        data-footer={settings.footer}
         style={{ outline: "none" }}
         onOKActionDescription={nav.zone === "row" ? verb : "Select"}
         onOptionsActionDescription="Options"

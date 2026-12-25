@@ -7,14 +7,14 @@ export interface Settings {
   sounds: boolean;
   clock24: boolean;
   cards: boolean;
-  /** The Media tab. Without it there is nothing to switch between, so Games goes too. */
+  /** The Media tab. Games always stays. */
   media: boolean;
   /** Library and Store beside the tabs. */
   shortcuts: boolean;
   /** Play and options under the logo. */
   buttons: boolean;
-  /** Steam's bar of button hints along the bottom. */
-  hints: boolean;
+  /** Steam's footer bar, with its button prompts. */
+  footer: boolean;
   palette: string;
   autoUpdate: boolean;
 }
@@ -29,7 +29,7 @@ export const DEFAULTS: Settings = {
   media: true,
   shortcuts: true,
   buttons: true,
-  hints: true,
+  footer: true,
   palette: "midnight",
   autoUpdate: true,
 };
@@ -40,7 +40,9 @@ let current: Settings = read();
 
 function read(): Settings {
   try {
-    return { ...DEFAULTS, ...JSON.parse(localStorage.getItem(KEY) ?? "{}") };
+    const { hints, ...saved } = JSON.parse(localStorage.getItem(KEY) ?? "{}");
+    // 0.4.0 called the footer setting "hints".
+    return { ...DEFAULTS, ...(typeof hints === "boolean" && { footer: hints }), ...saved };
   } catch {
     return { ...DEFAULTS };
   }

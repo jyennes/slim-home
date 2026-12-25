@@ -33,7 +33,7 @@ function Updates() {
 export function Panel() {
   const settings = useSettings();
   const [extras, setExtras] = useState(false);
-  const toggle = (key: "enabled" | "sounds" | "clock24" | "cards" | "media" | "shortcuts" | "buttons" | "hints" | "autoUpdate", label: string) => (
+  const toggle = (key: "enabled" | "sounds" | "clock24" | "cards" | "media" | "shortcuts" | "buttons" | "footer" | "autoUpdate", label: string) => (
     <PanelSectionRow>
       <ToggleField label={label} checked={settings[key]} onChange={(on: boolean) => updateSettings({ [key]: on })} />
     </PanelSectionRow>
@@ -52,24 +52,25 @@ export function Panel() {
       <PanelSectionRow>
         <DropdownItem label="Order" rgOptions={SORTS} selectedOption={settings.sort} onChange={(o) => updateSettings({ sort: o.data })} />
       </PanelSectionRow>
-      <Updates />
-      {/* Opens in place, so the controller's focus stays on this button. */}
+      {toggle("footer", "Steam footer")}
+      {toggle("sounds", "Sounds")}
+      {toggle("clock24", "24-hour clock")}
+      {/* Options for this look only, so another theme can bring its own. Opens in place, so the
+          controller's focus stays on this button. */}
       <PanelSectionRow>
-        <ButtonItem layout="below" onClick={() => setExtras(!extras)}>{extras ? "Hide extras" : "Extras"}</ButtonItem>
+        <ButtonItem layout="below" onClick={() => setExtras(!extras)}>{extras ? "Hide PS5 extras" : "PS5 extras"}</ButtonItem>
       </PanelSectionRow>
     </PanelSection>
-    {extras && <PanelSection title="Show on screen">
+    {extras && <PanelSection title="PS5 extras">
       {toggle("media", "Media tab")}
       {toggle("shortcuts", "Library and Store")}
       {toggle("buttons", "Play and options buttons")}
       {toggle("cards", "Game info cards")}
-      {toggle("hints", "Button hints at the bottom")}
     </PanelSection>}
-    {extras && <PanelSection title="Other">
-      {toggle("sounds", "Sounds")}
-      {toggle("clock24", "24-hour clock")}
+    <PanelSection title="Updates">
       {toggle("autoUpdate", "Offer updates automatically")}
-    </PanelSection>}
+      <Updates />
+    </PanelSection>
     </>
   );
 }

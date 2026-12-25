@@ -16,7 +16,7 @@ export interface NavState {
 
 export interface NavContext {
   keys: Record<Tab, string[]>;
-  /** Tabs on screen: both, or none when Media is hidden. */
+  /** Tabs on screen. Media can be hidden. */
   tabs: Tab[];
   /** Tabs come first in the top bar, then its shortcuts and icons. Actions and cards can be 0. */
   topCount: number;

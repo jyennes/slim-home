@@ -13,15 +13,16 @@ A Decky Loader plugin that replaces only Steam's Home on a Steam Deck with a sma
 - `src/home/Home.tsx`, `styles.ts`: layout. Sizes are in `u()` units, 1/1280 of the screen width.
 - `src/home/palettes.ts`: colour sets. Tests enforce contrast.
 - `src/update/`: finds GitHub releases and opens Decky's update prompt.
-- `src/handover.tsx`: lets a new version take over the screen straight after an update. Keep its registry shape.
+- `src/handover.ts`: lets a new version take over the screen straight after an update. The route patch is added once and never removed, because Steam can redraw between the old version stopping and the new one starting. Keep the registry shape.
 - `src/HomeSwitch.tsx`: falls back to Steam's own home if ours fails. Keep that working.
 
 ## Rules learned on a real Deck
 - Steam's window is 854x534 CSS pixels there, so its button bar covers the bottom 60 units. Check 1280x800 and 1280x720.
 - Steam keeps the home mounted under other pages; use `useVisible` / `onHomePage` before doing work or handling input.
 - Animate only `transform` and `opacity`, and draw only tiles near the selection.
+- Settings: what applies to any look goes in the main list; what is specific to the PS5 look goes in PS5 extras.
 - Steam no longer uses webpack, so older plugin lookups fail. `src/steam/gameMenu.tsx` finds the game menu with Decky's `findVar`.
-- The hint bar is `#Footer` in Steam's window; hide it with `visibility` so Steam's keyboard can still measure it.
+- Steam's footer bar is `#Footer` in Steam's window; hide it with `visibility` so Steam's keyboard can still measure it.
 - Steam's `Focusable` can keep its first handlers, so pass stable ones that read a ref.
 
 ## Releasing

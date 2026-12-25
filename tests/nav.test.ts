@@ -48,12 +48,13 @@ test("bumpers switch tabs and each tab keeps its place", () => {
   assert.equal(state.tab, "games");
   assert.deepEqual(state.focus, { games: "2", media: "downloads" });
 });
-test("without Media there are no tabs to land on or switch to", () => {
-  const single = { ...ctx, tabs: [], topCount: 3 };
+test("with Media hidden, Games stays and there is nothing to switch to", () => {
+  const single = { ...ctx, tabs: ["games"], topCount: 4 } satisfies NavContext;
   assert.equal(run(["r1"], start, single).tab, "games");
   const top = run(["up"], start, single);
   assert.deepEqual([top.zone, top.top], ["top", 0]);
-  assert.equal(step(top, "a", single).event, "top");
+  assert.equal(step(top, "a", single).event, undefined);
+  assert.equal(step(run(["right"], top, single), "a", single).event, "top");
 });
 test("buttons report what to do", () => {
   assert.equal(step(start, "a", ctx).event, "tile");

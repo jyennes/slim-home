@@ -1,6 +1,6 @@
 {
   "name": "slim-home",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "A fast, minimal console-style home screen for Steam Deck.",
   "type": "module",
   "private": true,

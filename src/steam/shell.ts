@@ -48,8 +48,8 @@ function findTopBars(doc: Document): HTMLElement[] {
   return bars;
 }
 
-/** The bar with STEAM, A, B and other hints. Quick Access has one with the same id, so check its shape. */
-function findHintBar(doc: Document): HTMLElement[] {
+/** Steam's footer: the bar with STEAM, A, B and other button prompts. Quick Access has one with the same id, so check its shape. */
+function findFooter(doc: Document): HTMLElement[] {
   const { innerWidth = 1280, innerHeight = 800 } = doc.defaultView ?? {};
   return Array.from(doc.querySelectorAll<HTMLElement>('[id="Footer"]')).filter((el) => {
     const box = el.getBoundingClientRect();
@@ -85,4 +85,4 @@ function useHiddenBar(doc: Document | null, hide: boolean, find: (doc: Document)
 }
 
 export const useHiddenTopBar = (doc: Document | null, hide: boolean) => useHiddenBar(doc, hide, findTopBars);
-export const useHiddenHints = (doc: Document | null, hide: boolean) => useHiddenBar(doc, hide, findHintBar);
+export const useHiddenFooter = (doc: Document | null, hide: boolean) => useHiddenBar(doc, hide, findFooter);

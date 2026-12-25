@@ -12,7 +12,7 @@ To go back, turn off **Use Slim Home** in Quick Access. If the plugin fails, Ste
 
 ## Updates
 
-Slim Home asks GitHub for a newer release every 6 hours and shows Decky's update prompt once per version, only on Home with no game running. Turn this off with **Extras → Offer updates automatically**, or use **Check for updates** in Quick Access.
+Slim Home asks GitHub for a newer release every 6 hours and shows Decky's update prompt once per version, only on Home with no game running. Turn this off with **Offer updates automatically**, or use **Check for updates** in Quick Access.
 
 ## Controls
 
@@ -22,7 +22,7 @@ Slim Home asks GitHub for a newer release every 6 hours and shows Decky's update
 | A | Play or open |
 | X | Play the selected game |
 | Y or Menu | Steam's game menu, plus Game page and Show Steam's home |
-| L1 / R1 | Games / Media, unless Media is hidden in Extras |
+| L1 / R1 | Games / Media, unless Media is hidden in PS5 extras |
 
 ## Develop
 

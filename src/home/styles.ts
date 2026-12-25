@@ -53,7 +53,7 @@ export const CSS = `
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 ${u(1)} ${u(5)} rgba(0,0,0,.8); }
 
 .sh-hub { position: absolute; left: ${u(TILE.left)}; right: ${u(60)}; bottom: ${u(80)}; }
-.sh-stage[data-hints=false] .sh-hub { bottom: ${u(48)}; }
+.sh-stage[data-footer=false] .sh-hub { bottom: ${u(48)}; }
 .sh-logo { height: ${u(150)}; width: ${u(470)}; display: flex; align-items: flex-end; }
 .sh-logo img { max-width: 100%; max-height: 100%; object-fit: contain; object-position: 0 100%; filter: drop-shadow(0 ${u(3)} ${u(10)} rgba(0,0,0,.65)); animation: sh-in .25s ease-out both; }
 .sh-title { font-size: ${u(42)}; line-height: 1.12; font-weight: 600; text-shadow: 0 ${u(2)} ${u(10)} rgba(0,0,0,.8); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }

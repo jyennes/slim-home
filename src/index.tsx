@@ -1,5 +1,5 @@
 import { definePlugin, routerHook } from "@decky/api";
-import { Slot, takeOver } from "./handover";
+import { takeOver } from "./handover";
 import { Icon } from "./home/icons";
 import { HomeSwitch } from "./HomeSwitch";
 import { Panel } from "./Panel";
@@ -8,11 +8,7 @@ import { startUpdates } from "./update/updater";
 const HOME_ROUTE = "/library/home";
 
 export default definePlugin(() => {
-  const patch = routerHook.addPatch(HOME_ROUTE, (route: any) => {
-    if (route.children) route.children = <Slot original={route.children} />;
-    return route;
-  });
-  const giveBack = takeOver(HomeSwitch);
+  const giveBack = takeOver(routerHook, HOME_ROUTE, HomeSwitch);
   const stopUpdates = startUpdates();
   return {
     name: "Slim Home",
@@ -22,7 +18,6 @@ export default definePlugin(() => {
     onDismount() {
       stopUpdates();
       giveBack();
-      routerHook.removePatch(HOME_ROUTE, patch);
     },
   };
 });

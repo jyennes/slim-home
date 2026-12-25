@@ -6,13 +6,15 @@ import { patches } from "./decky-api";
 import { navigate, onNavigate, page } from "./steam";
 
 let instance = (plugin as any)();
-// What Decky does for an update: stop the old plugin, start the new one, and redraw nothing.
+// What Decky does for an update: stop the old plugin, then start the new one. Steam may or may not
+// redraw in between, so call redraw() there to try both.
 (globalThis as any).stopPlugin = () => instance.onDismount();
 (globalThis as any).startPlugin = () => void (instance = (plugin as any)());
 const steamHome = <div className="native">Steam's own home</div>;
 
 function Steam() {
   const [, render] = useReducer((n: number) => n + 1, 0);
+  (globalThis as any).redraw = render;
   useEffect(() => onNavigate(render), []);
   const route = patches.reduce((r, patch) => patch(r), { children: steamHome } as any);
   return (
