@@ -39,7 +39,7 @@ You need [Decky Loader](https://decky.xyz) on your Steam Deck.
 1. Press the **•••** button, open **Decky**, then its settings, and turn on **Developer mode**.
 2. In the **Developer** tab, find **Install Plugin from URL** and enter:
    ```
-   github.com/jyennes/slim-home/releases/download/v0.7.3/SlimHome-v0.7.3.zip
+   github.com/jyennes/slim-home/releases/latest/download/SlimHome.zip
    ```
 3. Choose **Install**. Decky warns about any plugin from outside its store, so confirm to continue.
 

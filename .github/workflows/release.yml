@@ -37,5 +37,7 @@ jobs:
           if gh release view "$version" >/dev/null 2>&1; then
             echo "$version is already released"
           else
-            gh release create "$version" "out/SlimHome-$version.zip" --target "$GITHUB_SHA" --title "Slim Home $version" --generate-notes
+            # The same file under a fixed name, for the install link in the README.
+            cp "out/SlimHome-$version.zip" out/SlimHome.zip
+            gh release create "$version" "out/SlimHome-$version.zip" out/SlimHome.zip --target "$GITHUB_SHA" --title "Slim Home $version" --generate-notes
           fi

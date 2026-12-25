@@ -29,4 +29,4 @@ A Decky Loader plugin that replaces Steam's Home on a Steam Deck with a small co
 - Steam's `Focusable` can keep its first handlers, so pass stable ones that read a ref.
 
 ## Releasing
-Raise `version` in `package.json` (and run `npm install --package-lock-only`), then push to `main`. GitHub Actions tests, builds and publishes the release. The Deck checks every 6 hours and offers it once, only on Home with no game running. The zip name, `SlimHome-v<version>.zip`, and GitHub's checksum are required by `src/update/release.ts`; do not change them separately.
+Raise `version` in `package.json` (and run `npm install --package-lock-only`), then push to `main`. GitHub Actions tests, builds and publishes the release. The Deck checks every 6 hours and offers it once, only on Home with no game running. The zip name, `SlimHome-v<version>.zip`, and GitHub's checksum are required by `src/update/release.ts`; do not change them separately. Each release also carries the same file as `SlimHome.zip`, which the install link in the README uses.
