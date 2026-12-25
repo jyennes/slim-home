@@ -1,19 +1,22 @@
 import { appActionButtonClasses, appDetailsClasses, appDetailsHeaderClasses, basicAppDetailsSectionStylerClasses, playSectionClasses } from "@decky/ui";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { paletteOf } from "../home/palettes";
 import { useSettings } from "../settings";
-import { gamePageCSS, SteamClasses } from "./css";
+import { useOnGamePage, useSideMenuOpen } from "../steam/shell";
+import { useBumpers } from "./bumpers";
+import { footerCSS, gamePageCSS, SteamClasses } from "./css";
 
-/** Only styles, so there is nothing here that can break Steam's page. Decky keeps it in Steam's window. */
+const classes = { page: appDetailsClasses, header: appDetailsHeaderClasses, play: playSectionClasses, basic: basicAppDetailsSectionStylerClasses, action: appActionButtonClasses } as unknown as SteamClasses;
+
+/** Styles and two buttons over Steam's own page. Decky keeps this in Steam's window. */
 export function GamePageStyle() {
   const { enabled, gamePage, palette } = useSettings();
-  const css = useMemo(
-    () =>
-      gamePageCSS(
-        { page: appDetailsClasses, header: appDetailsHeaderClasses, play: playSectionClasses, basic: basicAppDetailsSectionStylerClasses, action: appActionButtonClasses } as unknown as SteamClasses,
-        paletteOf(palette),
-      ),
-    [palette],
-  );
-  return enabled && gamePage && css ? <style data-slim-home-game-page="">{css}</style> : null;
+  const css = useMemo(() => gamePageCSS(classes, paletteOf(palette)), [palette]);
+  // Steam may keep a game page around under others, and its side menus need the footer.
+  const onGamePage = useOnGamePage();
+  const menuOpen = useSideMenuOpen();
+  const [style, setStyle] = useState<HTMLStyleElement | null>(null);
+  useBumpers(style?.ownerDocument ?? null, onGamePage, classes);
+  if (!enabled || !gamePage || !css) return null;
+  return <style data-slim-home-game-page="" ref={setStyle}>{onGamePage && !menuOpen ? css + footerCSS(classes) : css}</style>;
 }

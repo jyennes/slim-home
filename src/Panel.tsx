@@ -44,9 +44,6 @@ export function Panel() {
       {toggle("enabled", "Use Slim Home")}
       {lastError && <PanelSectionRow><div style={{ fontSize: 12, color: "#ffb4a8" }}>Showing Steam's home because Slim Home failed: {lastError}</div></PanelSectionRow>}
       <PanelSectionRow>
-        <DropdownItem label="Colour" rgOptions={COLOURS} selectedOption={paletteOf(settings.palette).id} onChange={(o) => updateSettings({ palette: o.data })} />
-      </PanelSectionRow>
-      <PanelSectionRow>
         <DropdownItem label="Games shown" rgOptions={SOURCES} selectedOption={settings.source} onChange={(o) => updateSettings({ source: o.data })} />
       </PanelSectionRow>
       <PanelSectionRow>
@@ -63,6 +60,9 @@ export function Panel() {
       </PanelSectionRow>
     </PanelSection>
     {extras && <PanelSection title="PS5 extras">
+      <PanelSectionRow>
+        <DropdownItem label="Colour" rgOptions={COLOURS} selectedOption={paletteOf(settings.palette).id} onChange={(o) => updateSettings({ palette: o.data })} />
+      </PanelSectionRow>
       {toggle("gamePage", "Full-art game page")}
       {toggle("media", "Media tab")}
       {toggle("shortcuts", "Library and Store")}

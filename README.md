@@ -22,6 +22,7 @@ Slim Home asks GitHub for a newer release every 6 hours and shows Decky's update
 | A | Play or open. Turn off **Launch games instantly** to see the game page first |
 | Y or Menu | Steam's game menu, plus Game page and Show Steam's home |
 | L1 / R1 | Games / Media, unless Media is hidden in PS5 extras |
+| L1 / R1 on a game page | Previous or next game, in the same order as Home |
 
 ## Develop
 

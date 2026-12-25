@@ -2,6 +2,7 @@ import { Navigation } from "@decky/ui";
 import { getSettings } from "../settings";
 import { attempt, steam } from "./globals";
 import type { Game } from "./library";
+import { replacePage } from "./shell";
 
 export const go = {
   store: () => Navigation.NavigateToSteamWeb("https://store.steampowered.com/"),
@@ -15,6 +16,15 @@ export const go = {
   game: (game: Game) => Navigation.Navigate(`/library/app/${game.appid}`),
   achievements: (game: Game) => Navigation.Navigate(`/library/app/${game.appid}/achievements/my/individual`),
 };
+
+/** From one game page to another, so B still leads back to where the user came from. */
+export function showGameInstead(game: Game) {
+  try {
+    replacePage(`/library/app/${game.appid}`);
+  } catch {
+    go.game(game);
+  }
+}
 
 /** Start the game, or Steam's install dialog if it is not installed. */
 export async function play(game: Game) {
