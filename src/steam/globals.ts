@@ -1,0 +1,22 @@
+// Steam's UI keeps its data in global objects that are not a public API and can change in any
+// Steam update. All of them are reached through here and every read is guarded.
+
+export type Loose = any;
+const root = globalThis as Loose;
+
+export const steam = {
+  get client(): Loose { return root.SteamClient; },
+  get collections(): Loose { return root.collectionStore; },
+  get apps(): Loose { return root.appStore; },
+  get ui(): Loose { return root.SteamUIStore; },
+  get achievements(): Loose { return root.appAchievementProgressCache; },
+};
+
+/** Run a read that may throw because Steam changed, returning undefined instead. */
+export function attempt<T>(read: () => T): T | undefined {
+  try {
+    return read();
+  } catch {
+    return undefined;
+  }
+}

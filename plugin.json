@@ -1,0 +1,11 @@
+{
+  "name": "Slim Home",
+  "author": "Slim Home",
+  "flags": [],
+  "api_version": 1,
+  "publish": {
+    "tags": ["home", "ui", "launcher"],
+    "description": "A fast, minimal console-style home screen.",
+    "image": ""
+  }
+}

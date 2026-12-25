@@ -1,0 +1,25 @@
+# Slim Home
+
+A Decky Loader plugin that replaces only Steam's Home on a Steam Deck with a small PS5-style screen. Speed and simplicity come first: no feature that slows the home, no bundled console logos, sounds or fonts.
+
+## Commands
+- `npm run preview`: the real plugin code in a browser at http://127.0.0.1:5178 with a pretend Steam (`preview/`). Options: `?games=2000`, `?games=0`, `?broken`, `?update`, `?offline`.
+- `npm test`, `npm run typecheck`
+- `npm run package`: checks, builds and zips to `out/`.
+
+## Where things are
+- `src/steam/`: everything that touches Steam. These are undocumented globals that any Steam update can change, so guard every read (`attempt`) and keep Steam access out of other folders.
+- `src/home/nav.ts`: controller navigation as a pure function. Change it together with `tests/nav.test.ts`.
+- `src/home/Home.tsx`, `styles.ts`: layout. Sizes are in `u()` units, 1/1280 of the screen width.
+- `src/home/palettes.ts`: colour sets. Tests enforce contrast.
+- `src/update/`: finds GitHub releases and opens Decky's update prompt.
+- `src/HomeSwitch.tsx`: falls back to Steam's own home if ours fails. Keep that working.
+
+## Rules learned on a real Deck
+- Steam's window is 854x534 CSS pixels there, so its button bar covers the bottom 60 units. Check 1280x800 and 1280x720.
+- Steam keeps the home mounted under other pages; use `useVisible` / `onHomePage` before doing work or handling input.
+- Animate only `transform` and `opacity`, and draw only tiles near the selection.
+- Steam's `Focusable` can keep its first handlers, so pass stable ones that read a ref.
+
+## Releasing
+Raise `version` in `package.json` (and run `npm install --package-lock-only`), then push to `main`. GitHub Actions tests, builds and publishes the release. The Deck checks every 6 hours and offers it once, only on Home with no game running. The zip name, `SlimHome-v<version>.zip`, and GitHub's checksum are required by `src/update/release.ts`; do not change them separately.

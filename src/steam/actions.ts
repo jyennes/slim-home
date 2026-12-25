@@ -1,0 +1,44 @@
+import { Navigation } from "@decky/ui";
+import { getSettings } from "../settings";
+import { attempt, steam } from "./globals";
+import type { Game } from "./library";
+
+export const go = {
+  store: () => Navigation.NavigateToSteamWeb("https://store.steampowered.com/"),
+  library: () => Navigation.NavigateToLibraryTab(),
+  screenshots: () => Navigation.Navigate("/media"),
+  downloads: () => Navigation.Navigate("/downloads"),
+  friends: () => Navigation.NavigateToChat(),
+  search: () => Navigation.Navigate("/search"),
+  settings: () => Navigation.Navigate("/settings"),
+  power: () => Navigation.OpenPowerMenu(),
+  game: (game: Game) => Navigation.Navigate(`/library/app/${game.appid}`),
+  achievements: (game: Game) => Navigation.Navigate(`/library/app/${game.appid}/achievements/my/individual`),
+};
+
+/** Start the game, or Steam's install dialog if it is not installed. */
+export async function play(game: Game) {
+  try {
+    const { Apps } = steam.client;
+    await Apps.RunGame(game.gameid, "", -1, 100);
+  } catch (error) {
+    console.error("[Slim Home] could not start the game, opening its page", error);
+    go.game(game);
+  }
+}
+
+const SOUNDS = {
+  move: "deck_ui_navigation.wav",
+  tab: "deck_ui_tab_transition_01.wav",
+  select: "deck_ui_default_activation.wav",
+  launch: "deck_ui_launch_game.wav",
+};
+
+/** Steam's own interface sounds; nothing is bundled. */
+export function playSound(name: keyof typeof SOUNDS) {
+  if (!getSettings().sounds) return;
+  attempt(() => {
+    const result = steam.ui?.m_GamepadUIAudioStore?.PlayAudioURL?.(`/sounds/${SOUNDS[name]}`);
+    void Promise.resolve(result).catch(() => {});
+  });
+}

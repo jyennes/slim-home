@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>Slim Home preview</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #000; color: #ddd; font: 14px "Motiva Sans", "Segoe UI", Arial, sans-serif; overflow: hidden; }
+  .steam-top { position: fixed; z-index: 5; top: 0; left: 0; right: 0; height: 40px; background: #171d25; padding: 10px; box-sizing: border-box; }
+  .steam-foot { position: fixed; z-index: 5; bottom: 0; left: 0; right: 0; height: 60px; background: #0e141b; padding: 10px 20px; box-sizing: border-box; white-space: pre; }
+  .native, .page { position: fixed; inset: 0; display: grid; place-content: center; font-size: 24px; background: #1b2838; }
+  .page { z-index: 4; }
+  .menu-back { position: fixed; inset: 0; z-index: 9; background: #0008; display: grid; place-items: center; }
+  .menu { width: 300px; background: #23262e; padding: 12px; display: grid; gap: 4px; }
+  .menu button { padding: 12px; text-align: left; font: inherit; color: #fff; background: none; border: 0; } .menu button:focus { background: #fff; color: #000; outline: 0; }
+  #side { display: none; position: fixed; z-index: 8; top: 0; right: 0; width: 280px; height: 100%; padding: 16px; background: #23262e; box-sizing: border-box; }
+  #side.open { display: block; } .row { margin: 12px 0; } .row label { display: flex; justify-content: space-between; }
+  #toggle { position: fixed; z-index: 9; right: 8px; bottom: 7px; }
+  #log { position: fixed; z-index: 6; right: 130px; bottom: 12px; color: #8b98a8; }
+</style>
+<div id="screen"></div><div id="side"><div id="panel"></div>
+<p>Arrows move, Enter = A, Esc = B, X, Y, M = menu, Q/E = L1/R1.</p></div>
+<div id="log"></div><button id="toggle" onclick="side.classList.toggle('open')">Settings</button>
+<script src="/build/main.js"></script></html>

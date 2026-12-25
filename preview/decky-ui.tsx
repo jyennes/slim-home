@@ -1,0 +1,62 @@
+// Stand-ins for Steam's components, driven by the keyboard. Only used by the browser preview.
+import { createRoot } from "react-dom/client";
+import { useEffect, useRef } from "react";
+import { log, navigate } from "./steam";
+
+export const GamepadButton = { OK: 1, CANCEL: 2, SECONDARY: 3, OPTIONS: 4, BUMPER_LEFT: 5, BUMPER_RIGHT: 6, DIR_UP: 9, DIR_DOWN: 10, DIR_LEFT: 11, DIR_RIGHT: 12, START: 14 };
+const KEYS: Record<string, [string, number]> = {
+  ArrowUp: ["onGamepadDirection", 9], ArrowDown: ["onGamepadDirection", 10], ArrowLeft: ["onGamepadDirection", 11], ArrowRight: ["onGamepadDirection", 12],
+  Enter: ["onOKButton", 1], Escape: ["onButtonDown", 2], q: ["onButtonDown", 5], e: ["onButtonDown", 6],
+  x: ["onSecondaryButton", 3], y: ["onOptionsButton", 4], m: ["onMenuButton", 14],
+};
+
+export function Focusable({ children, autoFocus, noFocusRing, onGamepadDirection, onButtonDown, onOKButton, onSecondaryButton, onOptionsButton, onMenuButton, onOKActionDescription, onOptionsActionDescription, ...rest }: any) {
+  const el = useRef<HTMLDivElement>(null);
+  // Like Steam, keep the first render's handlers.
+  const first = useRef<any>({ onGamepadDirection, onButtonDown, onOKButton, onSecondaryButton, onOptionsButton, onMenuButton });
+  useEffect(() => { if (autoFocus) el.current?.focus(); }, []);
+  useEffect(() => { document.querySelector("#hints")!.textContent = `Ⓐ ${onOKActionDescription}   Ⓨ ${onOptionsActionDescription}`; });
+  return (
+    <div {...rest} ref={el} tabIndex={0} onKeyDown={(e) => {
+      const [name, button] = KEYS[e.key] ?? [];
+      if (!name || e.metaKey || e.ctrlKey) return;
+      let handled = false;
+      first.current[name]?.({ detail: { button }, preventDefault: () => (handled = true), stopPropagation() {} });
+      if (handled) e.preventDefault();
+      else log(`Steam handles button ${button}`);
+    }}>{children}</div>
+  );
+}
+
+export const Navigation = {
+  Navigate: navigate,
+  NavigateToLibraryTab: () => navigate("/library"),
+  NavigateToSteamWeb: (url: string) => navigate(url),
+  NavigateToChat: () => navigate("/chat"),
+  OpenPowerMenu: () => log("power menu"),
+};
+
+export const Menu = ({ label, children }: any) => <div className="menu"><b>{label}</b>{children}</div>;
+export const MenuItem = ({ onClick, children }: any) => <button onClick={onClick}>{children}</button>;
+export function showContextMenu(menu: any) {
+  const host = document.body.appendChild(document.createElement("div"));
+  const root = createRoot(host);
+  const back = document.activeElement as HTMLElement;
+  const close = () => { root.unmount(); host.remove(); if (back?.isConnected) back.focus(); };
+  root.render(<div className="menu-back" onClick={() => setTimeout(close)} onKeyDown={(e) => {
+    const all = [...host.querySelectorAll("button")];
+    const by = e.key === "ArrowDown" ? 1 : e.key === "ArrowUp" ? -1 : 0;
+    if (by) all[(all.indexOf(document.activeElement as any) + by + all.length) % all.length].focus();
+    if (e.key === "Escape") close();
+  }}>{menu}</div>);
+  setTimeout(() => host.querySelector("button")?.focus(), 30);
+}
+
+export const Router = { get MainRunningApp() { return (globalThis as any).runningGame; } };
+export const ButtonItem = ({ description, disabled, onClick, children }: any) => <div><button disabled={disabled} onClick={onClick}>{children}</button><p>{description}</p></div>;
+export const PanelSection = ({ children }: any) => <section>{children}</section>;
+export const PanelSectionRow = ({ children }: any) => <div className="row">{children}</div>;
+export const ToggleField = ({ label, checked, onChange }: any) => <label>{label}<input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} /></label>;
+export const DropdownItem = ({ label, rgOptions, selectedOption, onChange }: any) => (
+  <label>{label}<select value={selectedOption} onChange={(e) => onChange(rgOptions.find((o: any) => o.data === e.target.value))}>{rgOptions.map((o: any) => <option key={o.data} value={o.data}>{o.label}</option>)}</select></label>
+);

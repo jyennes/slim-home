@@ -1,0 +1,6 @@
+node_modules/
+dist/
+out/
+preview/build/
+deck-screenshot*.jpg
+.DS_Store

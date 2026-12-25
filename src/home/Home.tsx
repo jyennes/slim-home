@@ -1,0 +1,256 @@
+import { Focusable, GamepadButton, Menu, MenuItem, showContextMenu } from "@decky/ui";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useSettings } from "../settings";
+import { go, play, playSound } from "../steam/actions";
+import { useBattery, useClock, useLibrary } from "../steam/hooks";
+import { achievementsOf, Game } from "../steam/library";
+import { onHomePage, useHiddenTopBar, useVisible } from "../steam/shell";
+import * as format from "./format";
+import { Icon, IconName } from "./icons";
+import { Button, focusedIndex, NavContext, NavState, step, Tab, TABS } from "./nav";
+import { Backdrop, Logo, Tile, TileItem } from "./parts";
+import { paletteOf, paletteVars } from "./palettes";
+import { CSS } from "./styles";
+
+const BUTTONS: Partial<Record<GamepadButton, Button>> = {
+  [GamepadButton.DIR_UP]: "up",
+  [GamepadButton.DIR_DOWN]: "down",
+  [GamepadButton.DIR_LEFT]: "left",
+  [GamepadButton.DIR_RIGHT]: "right",
+  [GamepadButton.CANCEL]: "b",
+  [GamepadButton.BUMPER_LEFT]: "l1",
+  [GamepadButton.BUMPER_RIGHT]: "r1",
+};
+
+const TOP_ICONS: { icon: IconName; label: string; open: () => void }[] = [
+  { icon: "search", label: "Search", open: go.search },
+  { icon: "settings", label: "Settings", open: go.settings },
+  { icon: "power", label: "Power", open: go.power },
+];
+
+interface Card {
+  label: string;
+  title: string;
+  detail: string;
+  progress?: number;
+  open: () => void;
+}
+
+function cardsFor(game: Game): Card[] {
+  const earned = achievementsOf(game);
+  const page = () => go.game(game);
+  const cards: Card[] = [
+    { label: "Time played", title: format.playtime(game.playtime), detail: game.recentPlaytime ? `${format.playtime(game.recentPlaytime)} in the last 2 weeks` : "In total", open: page },
+  ];
+  if (earned) {
+    const progress = earned.unlocked / earned.total;
+    cards.push({ label: "Achievements", title: `${earned.unlocked} of ${earned.total}`, detail: `${Math.floor(progress * 100)}% complete`, progress, open: () => go.achievements(game) });
+  }
+  if (game.reviewPercent) cards.push({ label: "Steam reviews", title: `${game.reviewPercent}% positive`, detail: "See game page", open: page });
+  else cards.push({ label: "Game page", title: game.shortcut ? "Non-Steam game" : "Details", detail: "Controls and settings", open: page });
+  return cards;
+}
+
+// Kept outside the component so focus survives leaving the home and coming back.
+let remembered: NavState = { zone: "row", tab: "games", focus: { games: "", media: "" }, top: 0, action: 0, card: 0 };
+
+export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
+  const settings = useSettings();
+  const root = useRef<HTMLDivElement>(null);
+  const [doc, setDoc] = useState<Document | null>(null);
+  useEffect(() => setDoc(root.current?.ownerDocument ?? null), []);
+
+  const visible = useVisible(doc);
+  useHiddenTopBar(doc, visible);
+  const now = useClock(visible);
+  const battery = useBattery();
+  const library = useLibrary(settings, visible);
+
+  const [nav, setNav] = useState(remembered);
+  remembered = nav;
+
+  // ───── what is on screen ─────
+  const rows = useMemo((): Record<Tab, TileItem[]> => {
+    const tile = (game: Game): TileItem => ({ key: String(game.appid), label: game.name, game });
+    return {
+      games: [
+        { key: "store", label: "Steam Store", icon: "store", open: go.store },
+        ...(library?.games ?? []).map(tile),
+        { key: "library", label: "Game Library", icon: "library", open: go.library },
+      ],
+      media: [
+        { key: "screenshots", label: "Screenshots", icon: "screenshots", open: go.screenshots },
+        { key: "downloads", label: "Downloads", icon: "downloads", open: go.downloads },
+        { key: "friends", label: "Friends", icon: "friends", open: go.friends },
+        ...(library?.apps ?? []).map(tile),
+      ],
+    };
+  }, [library]);
+  const keys = useMemo(() => ({ games: rows.games.map((t) => t.key), media: rows.media.map((t) => t.key) }), [rows]);
+
+  const tiles = rows[nav.tab];
+  const selected = focusedIndex(nav, keys);
+  const item = tiles[selected];
+  const game = item.game;
+  const cards = useMemo(() => (game && settings.cards ? cardsFor(game) : []), [game, settings.cards]);
+
+  // ───── what buttons do ─────
+  const [starting, setStarting] = useState<number>();
+  useEffect(() => {
+    if (starting === undefined) return;
+    const timer = setTimeout(() => setStarting(undefined), 5000);
+    return () => clearTimeout(timer);
+  }, [starting]);
+
+  const activate = (target: TileItem) => {
+    if (!target.game) return playSound("select"), target.open?.();
+    if (starting === target.game.appid) return; // already on its way
+    setStarting(target.game.appid);
+    playSound("launch");
+    void play(target.game);
+  };
+
+  const options = () => {
+    playSound("select");
+    showContextMenu(
+      <Menu label={game?.name ?? "Slim Home"}>
+        {game && <MenuItem onClick={() => activate(item)}>{game.installed ? "Play" : "Install"}</MenuItem>}
+        {game && <MenuItem onClick={() => go.game(game)}>Game page</MenuItem>}
+        {game && !game.shortcut && <MenuItem onClick={() => go.achievements(game)}>Achievements</MenuItem>}
+        <MenuItem onClick={onShowSteamHome}>Show Steam's home</MenuItem>
+      </Menu>,
+      root.current ?? undefined,
+    );
+  };
+
+  const context: NavContext = {
+    keys,
+    topCount: TABS.length + TOP_ICONS.length,
+    actionCount: game ? 2 : 1,
+    cardCount: cards.length,
+  };
+
+  const press = (button: Button): boolean => {
+    if (!library || !onHomePage()) return false;
+    const current = remembered; // newest state even if two presses arrive before a render
+    const result = step(current, button, context);
+    remembered = result.state;
+    setNav(result.state);
+    if (result.sound) playSound(result.sound);
+    const target = tiles[focusedIndex(result.state, keys)] ?? item;
+    if (result.event === "tile" || result.event === "play") activate(target);
+    else if (result.event === "action") current.action === 0 ? activate(target) : options();
+    else if (result.event === "card") playSound("select"), cards[current.card]?.open();
+    else if (result.event === "top") playSound("select"), TOP_ICONS[current.top - TABS.length]?.open();
+    else if (result.event === "options") options();
+    return result.handled;
+  };
+
+  // Steam's Focusable may hold on to its first handlers, so give it ones that never change.
+  const latest = useRef(press);
+  latest.current = press;
+  const handlers = useMemo(() => {
+    const on = (find: (event: any) => Button | undefined) => (event: any) => {
+      const button = find(event);
+      if (!button || !latest.current(button)) return;
+      event?.preventDefault?.();
+      event?.stopPropagation?.();
+    };
+    const mapped = on((event) => BUTTONS[event?.detail?.button as GamepadButton]);
+    return {
+      onGamepadDirection: mapped,
+      onButtonDown: mapped,
+      onOKButton: on(() => "a"),
+      onSecondaryButton: on(() => "x"),
+      onOptionsButton: on(() => "y"),
+      onMenuButton: on(() => "menu"),
+    };
+  }, []);
+
+  // ───── touch ─────
+  const tap = (patch: Partial<NavState>) => {
+    remembered = { ...remembered, ...patch };
+    setNav(remembered);
+  };
+  const latestTap = useRef<(key: string) => void>(() => {});
+  latestTap.current = (key) => {
+    if (key === item.key) return activate(item);
+    playSound("move");
+    tap({ zone: "row", focus: { ...nav.focus, [nav.tab]: key }, action: 0, card: 0 });
+  };
+  const tapTile = useCallback((key: string) => latestTap.current(key), []);
+
+  const verb = !game ? "Open" : starting === game.appid ? "Starting…" : game.installed ? "Play" : "Install";
+  return (
+    <div className="sh-root" data-slim-home="" ref={root} style={paletteVars(paletteOf(settings.palette))}>
+      <style>{CSS}</style>
+      <Focusable
+        {...handlers}
+        autoFocus
+        noFocusRing
+        className="sh-stage"
+        style={{ outline: "none" }}
+        onOKActionDescription={nav.zone === "row" ? verb : "Select"}
+        onOptionsActionDescription="Options"
+      >
+        <Backdrop game={game} />
+        <div className="sh-shade" />
+
+        <div className="sh-top">
+          {TABS.map((tab, i) => (
+            <div key={tab} className="sh-tab" data-current={nav.tab === tab} data-focus={nav.zone === "top" && nav.top === i} onClick={() => tap({ tab, zone: "row", action: 0, card: 0 })}>
+              {tab === "games" ? "Games" : "Media"}
+            </div>
+          ))}
+          <div className="sh-space" />
+          {TOP_ICONS.map(({ icon, label, open }, i) => (
+            <div key={icon} className="sh-icon" role="button" aria-label={label} data-focus={nav.zone === "top" && nav.top === i + TABS.length} onClick={open}>
+              <Icon name={icon} />
+            </div>
+          ))}
+          <div className="sh-status">
+            {battery && <span className="sh-battery">{battery.charging ? "⚡ " : ""}{battery.percent}%</span>}
+            <span>{format.clock(now, settings.clock24)}</span>
+          </div>
+        </div>
+
+        {/* Only tiles near the selection exist, however large the library is. */}
+        <div className="sh-row" data-away={nav.zone === "actions" || nav.zone === "cards"}>
+        {library && tiles.map((tile, i) =>
+          i < selected - 2 || i > selected + 13 ? null : (
+            <Tile key={`${nav.tab}:${tile.key}`} item={tile} offset={i - selected} focused={i === selected && nav.zone === "row"} onPress={tapTile} />
+          ),
+        )}
+        {library && <div className="sh-label">{item.label}</div>}
+        </div>
+
+        {library && <div className="sh-hub">
+          <div className="sh-logo">{game ? <Logo key={game.appid} game={game} /> : <div className="sh-title">{item.label}</div>}</div>
+          <div className="sh-meta">
+            {game
+              ? [format.lastPlayed(game.lastPlayed), game.installed && game.sizeOnDisk ? format.gigabytes(game.sizeOnDisk) : ""].filter(Boolean).join("  ·  ")
+              : !library.games.length && nav.tab === "games" ? "No games to show. Change which games appear in Quick Access → Slim Home." : ""}
+          </div>
+          <div className="sh-actions">
+            <div className="sh-button" role="button" data-main="true" data-focus={nav.zone === "actions" && nav.action === 0} onClick={() => activate(item)}>{verb}</div>
+            {game && (
+              <div className="sh-button" role="button" aria-label="Options" data-round="true" data-focus={nav.zone === "actions" && nav.action === 1} onClick={options}>
+                <Icon name="more" />
+              </div>
+            )}
+          </div>
+          <div className="sh-cards">
+            {cards.map((card, i) => (
+              <div key={card.label} className="sh-card" role="button" data-focus={nav.zone === "cards" && nav.card === i} onClick={card.open}>
+                <small>{card.label}</small>
+                <strong>{card.title}</strong>
+                <small>{card.detail}</small>
+                {card.progress !== undefined && <div className="sh-bar"><i style={{ transform: `scaleX(${card.progress})` }} /></div>}
+              </div>
+            ))}
+          </div>
+        </div>}
+      </Focusable>
+    </div>
+  );
+}

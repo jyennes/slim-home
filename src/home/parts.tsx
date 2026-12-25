@@ -1,0 +1,84 @@
+import { memo, useEffect, useState } from "react";
+import { artworkOf, firstLoadable } from "../steam/artwork";
+import type { Game } from "../steam/library";
+import { Icon, IconName } from "./icons";
+import { TILE } from "./styles";
+
+export interface TileItem {
+  key: string;
+  label: string;
+  game?: Game;
+  icon?: IconName;
+  open?: () => void;
+}
+
+function Cover({ game }: { game: Game }) {
+  const { cover } = artworkOf(game);
+  const [attempt, setAttempt] = useState(0);
+  if (attempt >= cover.length) return <span>{game.name}</span>;
+  return <img src={cover[attempt]} alt="" decoding="async" onError={() => setAttempt(attempt + 1)} />;
+}
+
+interface TileProps {
+  item: TileItem;
+  /** Position relative to the selected tile: 0 is selected. */
+  offset: number;
+  focused: boolean;
+  onPress: (key: string) => void;
+}
+
+export const Tile = memo(function Tile({ item, offset, focused, onPress }: TileProps) {
+  const pitch = TILE.small + TILE.gap;
+  const x = TILE.left + (offset <= 0 ? offset * pitch : TILE.big + TILE.gap + 4 + (offset - 1) * pitch);
+  const scale = offset === 0 ? 1 : TILE.small / TILE.big;
+  return (
+    <div
+      className="sh-tile"
+      data-key={item.key}
+      data-selected={offset === 0}
+      data-focus={focused}
+      style={{ transform: `translate3d(calc(var(--u) * ${x}), 0, 0) scale(${scale})` }}
+      onClick={() => onPress(item.key)}
+    >
+      <div className="sh-art">{item.game ? <Cover key={item.game.appid} game={item.game} /> : <Icon name={item.icon ?? "library"} />}</div>
+    </div>
+  );
+});
+
+/** Waits for the selection to settle, then fades the new art over the old once it is decoded. */
+export const Backdrop = memo(function Backdrop({ game }: { game?: Game }) {
+  const [layers, setLayers] = useState<{ id: number; url: string }[]>([]);
+  const id = game?.appid;
+  useEffect(() => {
+    let cancelled = false;
+    let cleanup: ReturnType<typeof setTimeout>;
+    const settle = setTimeout(async () => {
+      const url = game && (await firstLoadable(artworkOf(game).hero));
+      if (cancelled) return;
+      if (!url || id === undefined) return setLayers([]);
+      setLayers((old) => (old[old.length - 1]?.id === id ? old : [...old.slice(-1), { id, url }]));
+      cleanup = setTimeout(() => setLayers((old) => old.slice(-1)), 600);
+    }, 220);
+    return () => {
+      cancelled = true;
+      clearTimeout(settle);
+      clearTimeout(cleanup);
+    };
+  }, [id]);
+  return (
+    <div className="sh-back">
+      {layers.map((layer) => <img key={layer.id} src={layer.url} alt="" />)}
+    </div>
+  );
+});
+
+export function Logo({ game }: { game: Game }) {
+  const [url, setUrl] = useState<string | null>();
+  useEffect(() => {
+    let cancelled = false;
+    void firstLoadable(artworkOf(game).logo).then((found) => !cancelled && setUrl(found ?? null));
+    return () => void (cancelled = true);
+  }, [game.appid]);
+  if (url) return <img src={url} alt={game.name} />;
+  return url === null ? <div className="sh-title">{game.name}</div> : null;
+}

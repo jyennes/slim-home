@@ -1,0 +1,41 @@
+# Tests every push. When the version in package.json is new, also publishes it as a release,
+# which Slim Home on the Deck then finds and offers as an update.
+name: Test and release
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+concurrency: release-${{ github.ref }}
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npm run package
+      - uses: actions/upload-artifact@v4
+        with: { name: plugin, path: out/*.zip, if-no-files-found: error }
+  release:
+    needs: test
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: plugin, path: out }
+      - name: Publish if this version is new
+        run: |
+          version="v$(node -p "require('./package.json').version")"
+          if gh release view "$version" >/dev/null 2>&1; then
+            echo "$version is already released"
+          else
+            gh release create "$version" "out/SlimHome-$version.zip" --target "$GITHUB_SHA" --title "Slim Home $version" --generate-notes
+          fi

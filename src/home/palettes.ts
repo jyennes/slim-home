@@ -1,0 +1,41 @@
+// Colour sets for the home. Text over game art stays white in all of them, because game logos are
+// usually white and need a dark backdrop. Values are "r, g, b" so the stylesheet can set opacity.
+
+export interface Palette {
+  id: string;
+  name: string;
+  /** Darkens the game art behind text. */
+  shade: string;
+  /** Shown when there is no game art. */
+  glow: string;
+  panel: string;
+  panelText: string;
+  panelDim: string;
+  /** Focus rings and the main button. */
+  accent: string;
+  onAccent: string;
+}
+
+const dark = { panelText: "255, 255, 255", panelDim: "205, 212, 224" };
+
+export const PALETTES: Palette[] = [
+  { id: "midnight", name: "Midnight", shade: "5, 7, 12", glow: "39, 50, 74", panel: "28, 32, 41", accent: "255, 255, 255", onAccent: "11, 13, 18", ...dark },
+  { id: "white", name: "White", shade: "9, 12, 18", glow: "84, 98, 122", panel: "242, 245, 250", panelText: "16, 20, 28", panelDim: "70, 80, 97", accent: "106, 178, 255", onAccent: "4, 16, 32" },
+  { id: "crimson", name: "Crimson", shade: "20, 4, 8", glow: "116, 20, 36", panel: "72, 14, 26", accent: "255, 112, 126", onAccent: "32, 3, 8", ...dark },
+  { id: "rose", name: "Rose", shade: "22, 5, 16", glow: "132, 34, 92", panel: "84, 22, 60", accent: "255, 160, 206", onAccent: "38, 4, 26", ...dark },
+  { id: "ice", name: "Ice", shade: "4, 13, 23", glow: "26, 88, 130", panel: "16, 50, 78", accent: "146, 212, 255", onAccent: "4, 20, 34", ...dark },
+  { id: "violet", name: "Violet", shade: "12, 6, 25", glow: "78, 48, 146", panel: "48, 29, 88", accent: "200, 174, 255", onAccent: "20, 7, 46", ...dark },
+];
+
+export const paletteOf = (id: string): Palette => PALETTES.find((p) => p.id === id) ?? PALETTES[0];
+
+export const paletteVars = (p: Palette) =>
+  ({
+    "--sh-shade": p.shade,
+    "--sh-glow": p.glow,
+    "--sh-panel": p.panel,
+    "--sh-panel-text": p.panelText,
+    "--sh-panel-dim": p.panelDim,
+    "--sh-accent": p.accent,
+    "--sh-on-accent": p.onAccent,
+  }) as Record<string, string>;

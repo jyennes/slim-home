@@ -1,0 +1,60 @@
+// A pretend Steam: the same global objects the plugin reads on a Deck, filled with made-up games.
+// ?games=2000 for a big library, ?games=0 for an empty one, ?broken to remove Steam's library.
+const query = new URLSearchParams(location.search);
+const g = globalThis as any;
+const day = 86400, now = Math.floor(Date.now() / 1000);
+
+export const events: string[] = (g.events = []);
+export const log = (text: string) => {
+  events.push(text);
+  const el = document.querySelector("#log");
+  if (el) el.textContent = text;
+};
+
+const titles = ["Ember Hollow", "Tidebreaker", "Neon Courier", "The Long Orchard", "Starfall Garrison", "Paper Kingdoms", "Drift Circuit 88", "Moss & Machine", "Below the Ninth Bell", "Cloudherd", "Iron Lantern", "Saltwind", "A Very Long Game Title: The Definitive Anniversary Collection of Everything", "Glasshouse"];
+const count = Number(query.get("games") ?? titles.length);
+const svg = (w: number, h: number, body: string) => `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">${body}</svg>`)}`;
+const scene = (i: number, w: number, h: number) => {
+  const hue = (i * 47 + 18) % 360, s = Math.min(w, h);
+  return svg(w, h, `<defs><linearGradient id="g" x2="0" y2="1"><stop stop-color="hsl(${hue} 65% 24%)"/><stop offset="1" stop-color="hsl(${(hue + 40) % 360} 75% 58%)"/></linearGradient></defs><rect width="${w}" height="${h}" fill="url(#g)"/><circle cx="${w * 0.68}" cy="${h * 0.36}" r="${s * 0.2}" fill="hsl(${(hue + 50) % 360} 90% 80%)"/><path d="M0 ${h * 0.8}L${w * 0.22} ${h * 0.5}L${w * 0.4} ${h * 0.74}L${w * 0.62} ${h * 0.44}L${w} ${h * 0.82}V${h}H0Z" fill="hsl(${hue} 50% 14%)"/><path d="M0 ${h * 0.92}L${w * 0.3} ${h * 0.72}L${w * 0.7} ${h * 0.88}L${w} ${h * 0.7}V${h}H0Z" fill="hsl(${hue} 55% 8%)"/>`);
+};
+const logo = (name: string) => svg(900, 260, `<text x="0" y="200" font-family="Avenir Next,Arial" font-weight="800" font-size="${Math.min(130, 1150 / name.length)}" fill="#fff" letter-spacing="-2">${name.toUpperCase()}</text>`);
+
+const apps = Array.from({ length: count }, (_, i) => ({
+  appid: 9000001 + i, m_gameid: String(9000001 + i), app_type: i === 5 ? 1073741824 : 1,
+  display_name: titles[i] ?? `Sample Game ${i + 1}`, installed: i % 7 !== 6 || i > titles.length,
+  minutes_playtime_forever: i === 3 ? 0 : 3100 - (i % 14) * 217, rt_last_time_played: i === 3 ? 0 : now - i * i * day,
+  minutes_playtime_last_two_weeks: i < 4 && i !== 3 ? 340 - i * 95 : 0, review_percentage: 96 - (i % 14) * 3, size_on_disk: (6 + (i % 14) * 4.3) * 1024 ** 3, i,
+}));
+const software = { appid: 8000001, app_type: 2, display_name: "Pixel Editor", installed: true, i: 20 };
+if (!query.has("broken")) {
+  g.collectionStore = { GetCollection: (id: string) => id === "type-games" ? { allApps: apps } : id === "favorite" ? { allApps: apps.slice(0, 3) } : undefined, allAppsCollection: { allApps: [...apps, software] } };
+}
+g.appStore = {
+  GetCustomVerticalCapsuleURLs: (a: any) => a.i === 7 ? ["data:image/png;base64,broken"] : [scene(a.i, 600, 900)],
+  GetCustomHeroImageURLs: (a: any) => [scene(a.i, 1920, 620)],
+  GetCustomLogoImageURLs: (a: any) => a.i === 4 || a.i === 12 ? [] : [logo(a.display_name)],
+};
+g.appAchievementProgressCache = { m_achievementProgress: { mapCache: new Map(apps.filter((a) => a.i % 5 !== 4).map((a) => [a.appid, { unlocked: 31 - (a.i % 14) * 2, total: 42 }])) } };
+g.SteamClient = {
+  Apps: { RunGame: async (id: string) => log(`RunGame ${id}`) },
+  System: { RegisterForBatteryStateChanges: (f: any) => (f({ bHasBattery: true, flLevel: 0.82, eACState: 1 }), { unregister() {} }) },
+};
+
+const listeners = new Set<() => void>();
+const history = { location: { pathname: "/library/home" }, listen: (f: () => void) => (listeners.add(f), () => listeners.delete(f)) };
+export function navigate(path: string) {
+  history.location = { pathname: path };
+  log(`page ${path}`);
+  listeners.forEach((f) => f());
+}
+export const onNavigate = (f: () => void) => void listeners.add(f);
+export const page = () => history.location.pathname;
+g.SteamUIStore = { WindowStore: { GamepadUIMainWindowInstance: { m_history: history } }, m_GamepadUIAudioStore: { PlayAudioURL: (url: string) => void (g.sounds ??= []).push(url) } };
+
+// Updates never leave the preview: GitHub is faked, and ?update makes a newer release appear.
+g.fetch = async () => ({ ok: !query.has("offline"), status: 503, json: async () => ({
+  tag_name: query.has("update") ? "v9.0.0" : "v0.0.1",
+  assets: [{ name: "SlimHome-v9.0.0.zip", digest: `sha256:${"a".repeat(64)}`, browser_download_url: "https://github.com/jyennes/slim-home/releases/download/v9.0.0/SlimHome-v9.0.0.zip" }],
+}) });
+g.DeckyBackend = { call: async (...args: unknown[]) => log(`Decky ${args.join(" ")}`) };
