@@ -5,7 +5,10 @@ import plugin from "../src/index";
 import { patches } from "./decky-api";
 import { navigate, onNavigate, page } from "./steam";
 
-const instance = (plugin as any)();
+let instance = (plugin as any)();
+// What Decky does for an update: stop the old plugin, start the new one, and redraw nothing.
+(globalThis as any).stopPlugin = () => instance.onDismount();
+(globalThis as any).startPlugin = () => void (instance = (plugin as any)());
 const steamHome = <div className="native">Steam's own home</div>;
 
 function Steam() {

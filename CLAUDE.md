@@ -13,6 +13,7 @@ A Decky Loader plugin that replaces only Steam's Home on a Steam Deck with a sma
 - `src/home/Home.tsx`, `styles.ts`: layout. Sizes are in `u()` units, 1/1280 of the screen width.
 - `src/home/palettes.ts`: colour sets. Tests enforce contrast.
 - `src/update/`: finds GitHub releases and opens Decky's update prompt.
+- `src/handover.tsx`: lets a new version take over the screen straight after an update. Keep its registry shape.
 - `src/HomeSwitch.tsx`: falls back to Steam's own home if ours fails. Keep that working.
 
 ## Rules learned on a real Deck
