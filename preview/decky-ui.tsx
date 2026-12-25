@@ -32,6 +32,8 @@ export const Navigation = {
   Navigate: navigate,
   NavigateToLibraryTab: () => navigate("/library"),
   NavigateToSteamWeb: (url: string) => navigate(url),
+  NavigateToExternalWeb: (url: string) => navigate(url),
+  CloseSideMenus: () => (globalThis as any).sideMenu(0),
   NavigateToChat: () => navigate("/chat"),
   OpenPowerMenu: () => log("power menu"),
 };

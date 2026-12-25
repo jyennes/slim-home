@@ -24,6 +24,10 @@ Slim Home asks GitHub for a newer release every 6 hours and shows Decky's update
 | L1 / R1 | Games / Media, in the PS5 look, unless Media is hidden in PS5 extras |
 | L1 / R1 on a game page | Previous or next game, in the same order as Home |
 
+## Support
+
+Slim Home is free. If you enjoy it, you can [leave a tip on Ko-fi](https://ko-fi.com/checkpointdb).
+
 ## Develop
 
 - `npm run preview` runs the real plugin code in a browser with a pretend Steam and made-up games.

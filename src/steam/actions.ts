@@ -11,6 +11,11 @@ export const go = {
   friends: () => Navigation.NavigateToChat(),
   search: () => Navigation.Navigate("/search"),
   settings: () => Navigation.Navigate("/settings"),
+  /** Opens in Steam's browser. Quick Access would otherwise stay open over the page. */
+  support: () => {
+    Navigation.CloseSideMenus();
+    Navigation.NavigateToExternalWeb("https://ko-fi.com/checkpointdb");
+  },
   power: () => Navigation.OpenPowerMenu(),
   game: (game: Game) => Navigation.Navigate(`/library/app/${game.appid}`),
   achievements: (game: Game) => Navigation.Navigate(`/library/app/${game.appid}/achievements/my/individual`),
