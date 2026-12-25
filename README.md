@@ -36,10 +36,19 @@
 
 You need [Decky Loader](https://decky.xyz) on your Steam Deck.
 
-1. Download `SlimHome-v….zip` from the [latest release](https://github.com/jyennes/slim-home/releases/latest) onto your Deck.
-2. Press the **•••** button, open **Decky**, then its settings, and turn on **Developer mode**.
-3. In the **Developer** tab, choose **Install plugin from ZIP file** and pick the download.
-4. Turn off any other plugin that replaces Home, such as ThemeHub.
+1. Press the **•••** button, open **Decky**, then its settings, and turn on **Developer mode**.
+2. In the **Developer** tab, find **Install Plugin from URL** and enter:
+   ```
+   github.com/jyennes/slim-home/releases/download/v0.7.3/SlimHome-v0.7.3.zip
+   ```
+3. Choose **Install**. Decky warns about any plugin from outside its store, so confirm to continue.
+
+Slim Home then offers any newer version by itself.
+
+**Prefer a file?** Download the ZIP from the [latest release](https://github.com/jyennes/slim-home/releases/latest) and choose **Install Plugin from ZIP File** instead.
+
+> [!NOTE]
+> Turn off any other plugin that replaces Home. Only one can show at a time.
 
 To go back to Steam's Home, turn off **Use Slim Home**.
 
