@@ -3,6 +3,8 @@ import { attempt, steam } from "./globals";
 import type { Game } from "./library";
 import { replacePage } from "./shell";
 
+export const KOFI = "https://ko-fi.com/checkpointdb";
+
 export const go = {
   store: () => Navigation.NavigateToSteamWeb("https://store.steampowered.com/"),
   library: () => Navigation.NavigateToLibraryTab(),
@@ -14,7 +16,7 @@ export const go = {
   /** Opens in Steam's browser. Quick Access would otherwise stay open over the page. */
   support: () => {
     Navigation.CloseSideMenus();
-    Navigation.NavigateToExternalWeb("https://ko-fi.com/checkpointdb");
+    Navigation.NavigateToExternalWeb(KOFI);
   },
   power: () => Navigation.OpenPowerMenu(),
   game: (game: Game) => Navigation.Navigate(`/library/app/${game.appid}`),

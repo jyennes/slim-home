@@ -3,7 +3,7 @@ import { useState } from "react";
 import { paletteKey, PALETTES, paletteOf } from "./home/palettes";
 import { lastError } from "./HomeSwitch";
 import { Settings, updateSettings, useSettings } from "./settings";
-import { go } from "./steam/actions";
+import { Support } from "./Support";
 import { check, CURRENT, offer, useUpdate } from "./update/updater";
 
 const SOURCES: { data: Settings["source"]; label: string }[] = [
@@ -87,11 +87,7 @@ export function Panel() {
       {toggle("autoUpdate", "Offer updates automatically")}
       <Updates />
     </PanelSection>
-    <PanelSection title="Support">
-      <PanelSectionRow>
-        <ButtonItem layout="below" description="Slim Home is free. Tips help keep it going." onClick={go.support}>Support on Ko-fi</ButtonItem>
-      </PanelSectionRow>
-    </PanelSection>
+    <Support />
     </>
   );
 }
