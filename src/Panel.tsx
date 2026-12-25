@@ -24,7 +24,7 @@ const LOOKS: { data: Settings["look"]; label: string }[] = [
 
 const COLOURS = PALETTES.map(({ id, name }) => ({ data: id, label: name }));
 
-function Updates() {
+function UpdateButton() {
   const { status, update } = useUpdate();
   const note = { idle: "", checking: "Checking…", current: "You have the latest version.", available: "", failed: "Could not reach GitHub. Try again later." }[status];
   return (
@@ -40,8 +40,11 @@ export function Panel() {
   const settings = useSettings();
   const colour = paletteKey(settings.look);
   const ps5 = settings.look === "ps5";
-  const extrasName = ps5 ? "PS5 extras" : "Xbox extras";
-  const [extras, setExtras] = useState(false);
+  const optionsName = ps5 ? "PS5 options" : "Xbox options";
+  const [options, setOptions] = useState(false);
+  // Decided when the panel opens, so the button never moves while the controller is on it.
+  const { update } = useUpdate();
+  const [updateFirst] = useState(!!update);
   const toggle = (key: "enabled" | "instantLaunch" | "xboxCards" | "tileStats" | "clock24" | "cards" | "media" | "shortcuts" | "buttons" | "footer" | "gamePage" | "autoUpdate", label: string) => (
     <PanelSectionRow>
       <ToggleField label={label} checked={settings[key]} onChange={(on: boolean) => updateSettings({ [key]: on })} />
@@ -52,40 +55,47 @@ export function Panel() {
     <PanelSection>
       {toggle("enabled", "Use Slim Home")}
       {lastError && <PanelSectionRow><div style={{ fontSize: 12, color: "#ffb4a8" }}>Showing Steam's home because Slim Home failed: {lastError}</div></PanelSectionRow>}
+      {/* A waiting update is worth seeing first. Otherwise the button is under Updates. */}
+      {updateFirst && <UpdateButton />}
+    </PanelSection>
+    <PanelSection title="Look">
       <PanelSectionRow>
         <DropdownItem label="Look" rgOptions={LOOKS} selectedOption={settings.look} onChange={(o) => updateSettings({ look: o.data })} />
       </PanelSectionRow>
       <PanelSectionRow>
-        <DropdownItem label="Games shown" rgOptions={SOURCES} selectedOption={settings.source} onChange={(o) => updateSettings({ source: o.data })} />
+        <DropdownItem label="Colour" rgOptions={COLOURS} selectedOption={paletteOf(settings[colour]).id} onChange={(o) => updateSettings({ [colour]: o.data })} />
       </PanelSectionRow>
-      <PanelSectionRow>
-        <DropdownItem label="Order" rgOptions={SORTS} selectedOption={settings.sort} onChange={(o) => updateSettings({ sort: o.data })} />
-      </PanelSectionRow>
-      {toggle("instantLaunch", "Launch games instantly")}
-      {toggle("footer", "Steam footer")}
-      {toggle("clock24", "24-hour clock")}
       {/* Options for this look only. Opens in place, so the
           controller's focus stays on this button. */}
       <PanelSectionRow>
-        <ButtonItem layout="below" onClick={() => setExtras(!extras)}>{extras ? `Hide ${extrasName}` : extrasName}</ButtonItem>
+        <ButtonItem layout="below" onClick={() => setOptions(!options)}>{options ? `Hide ${optionsName}` : optionsName}</ButtonItem>
       </PanelSectionRow>
+      {options && <>
+        {ps5 && toggle("media", "Media tab")}
+        {ps5 && toggle("shortcuts", "Library and Store buttons")}
+        {ps5 && toggle("buttons", "Play and options buttons")}
+        {toggle(ps5 ? "cards" : "xboxCards", "Game info cards")}
+        {/* The cards show the same numbers in the same place. */}
+        {!ps5 && !settings.xboxCards && toggle("tileStats", "Stats under games")}
+      </>}
     </PanelSection>
-    {extras && <PanelSection title={extrasName}>
+    <PanelSection title="Games">
       <PanelSectionRow>
-        <DropdownItem label="Colour" rgOptions={COLOURS} selectedOption={paletteOf(settings[colour]).id} onChange={(o) => updateSettings({ [colour]: o.data })} />
+        <DropdownItem label="Games shown" rgOptions={SOURCES} selectedOption={settings.source} onChange={(o) => updateSettings({ source: o.data })} />
       </PanelSectionRow>
+      <PanelSectionRow>
+        <DropdownItem label="Sort by" rgOptions={SORTS} selectedOption={settings.sort} onChange={(o) => updateSettings({ sort: o.data })} />
+      </PanelSectionRow>
+      {toggle("instantLaunch", "Launch games instantly")}
+    </PanelSection>
+    <PanelSection title="Display">
       {toggle("gamePage", "Full-art game page")}
-      {!ps5 && toggle("xboxCards", "Game info cards")}
-      {/* The cards show the same numbers in the same place. */}
-      {!ps5 && !settings.xboxCards && toggle("tileStats", "Stats under games")}
-      {ps5 && toggle("media", "Media tab")}
-      {ps5 && toggle("shortcuts", "Library and Store")}
-      {ps5 && toggle("buttons", "Play and options buttons")}
-      {ps5 && toggle("cards", "Game info cards")}
-    </PanelSection>}
+      {toggle("footer", "Steam footer")}
+      {toggle("clock24", "24-hour clock")}
+    </PanelSection>
     <PanelSection title="Updates">
+      {!updateFirst && <UpdateButton />}
       {toggle("autoUpdate", "Offer updates automatically")}
-      <Updates />
     </PanelSection>
     <Support />
     </>

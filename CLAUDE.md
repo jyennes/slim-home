@@ -22,7 +22,7 @@ A Decky Loader plugin that replaces Steam's Home on a Steam Deck with a small co
 - Steam's window is 854x534 CSS pixels there, so its button bar covers the bottom 60 units. Check 1280x800 and 1280x720.
 - Steam keeps the home mounted under other pages; use `useVisible` / `onHomePage` before doing work or handling input.
 - Animate only `transform` and `opacity`, and draw only tiles near the selection.
-- Settings: what applies to any look goes in the main list; what is specific to one look, and its colour, goes in that look's extras.
+- Settings: titled sections, no tabs. Colour sits under Look, and each look keeps its own. Toggles for one look only go in that look's options; anything both looks share goes in Games or Display.
 - Steam no longer uses webpack, so older plugin lookups fail. `src/steam/gameMenu.tsx` finds the game menu with Decky's `findVar`.
 - Steam's footer bar is `#Footer` in Steam's window; hide it with `visibility` so Steam's keyboard can still measure it.
 - Steam sizes the Steam menu and Quick Access to fit between its top bar and footer, so show both while either menu is open (`useSideMenuOpen`).
