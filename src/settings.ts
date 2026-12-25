@@ -7,7 +7,6 @@ export interface Settings {
   sort: "recent" | "name" | "playtime";
   /** Choosing a game starts it. Off opens its page first. */
   instantLaunch: boolean;
-  sounds: boolean;
   clock24: boolean;
   cards: boolean;
   /** The Media tab. Games always stays. */
@@ -16,6 +15,10 @@ export interface Settings {
   shortcuts: boolean;
   /** Play and options under the logo. */
   buttons: boolean;
+  /** Cards about the selected game, under the row in the Xbox look. */
+  xboxCards: boolean;
+  /** Hours and achievements under each game in the Xbox look. The cards take their place. */
+  tileStats: boolean;
   /** Steam's footer bar, with its button prompts. */
   footer: boolean;
   /** Full-screen art on Steam's game page. */
@@ -32,12 +35,13 @@ export const DEFAULTS: Settings = {
   source: "installed",
   sort: "recent",
   instantLaunch: true,
-  sounds: true,
   clock24: false,
   cards: true,
   media: true,
   shortcuts: true,
   buttons: true,
+  xboxCards: true,
+  tileStats: false,
   footer: true,
   gamePage: true,
   palette: "midnight",

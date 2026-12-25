@@ -84,3 +84,10 @@ test("a still row scrolls only when the selection would leave it", () => {
   assert.equal(scrollRow(5, 4, 20, 8), 4);
   assert.equal(scrollRow(12, 2, 3, 8), 0);
 });
+test("with cards but no buttons, down goes from the row to the cards and back", () => {
+  const cards: NavContext = { ...ctx, tabs: [], topCount: 8, actionCount: 0, cardCount: 4 };
+  const last = run(["down", "right", "right", "right", "right"], start, cards);
+  assert.deepEqual([last.zone, last.card], ["cards", 3]);
+  assert.equal(step(last, "a", cards).event, "card");
+  assert.equal(run(["b"], last, cards).zone, "row");
+});

@@ -41,7 +41,7 @@ export function Panel() {
   const ps5 = settings.look === "ps5";
   const extrasName = ps5 ? "PS5 extras" : "Xbox extras";
   const [extras, setExtras] = useState(false);
-  const toggle = (key: "enabled" | "instantLaunch" | "sounds" | "clock24" | "cards" | "media" | "shortcuts" | "buttons" | "footer" | "gamePage" | "autoUpdate", label: string) => (
+  const toggle = (key: "enabled" | "instantLaunch" | "xboxCards" | "tileStats" | "clock24" | "cards" | "media" | "shortcuts" | "buttons" | "footer" | "gamePage" | "autoUpdate", label: string) => (
     <PanelSectionRow>
       <ToggleField label={label} checked={settings[key]} onChange={(on: boolean) => updateSettings({ [key]: on })} />
     </PanelSectionRow>
@@ -62,7 +62,6 @@ export function Panel() {
       </PanelSectionRow>
       {toggle("instantLaunch", "Launch games instantly")}
       {toggle("footer", "Steam footer")}
-      {toggle("sounds", "Sounds")}
       {toggle("clock24", "24-hour clock")}
       {/* Options for this look only. Opens in place, so the
           controller's focus stays on this button. */}
@@ -75,6 +74,9 @@ export function Panel() {
         <DropdownItem label="Colour" rgOptions={COLOURS} selectedOption={paletteOf(settings[colour]).id} onChange={(o) => updateSettings({ [colour]: o.data })} />
       </PanelSectionRow>
       {toggle("gamePage", "Full-art game page")}
+      {!ps5 && toggle("xboxCards", "Game info cards")}
+      {/* The cards show the same numbers in the same place. */}
+      {!ps5 && !settings.xboxCards && toggle("tileStats", "Stats under games")}
       {ps5 && toggle("media", "Media tab")}
       {ps5 && toggle("shortcuts", "Library and Store")}
       {ps5 && toggle("buttons", "Play and options buttons")}

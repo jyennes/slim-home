@@ -1,5 +1,4 @@
 import { Navigation } from "@decky/ui";
-import { getSettings } from "../settings";
 import { attempt, steam } from "./globals";
 import type { Game } from "./library";
 import { replacePage } from "./shell";
@@ -46,7 +45,6 @@ const SOUNDS = {
 
 /** Steam's own interface sounds; nothing is bundled. */
 export function playSound(name: keyof typeof SOUNDS) {
-  if (!getSettings().sounds) return;
   attempt(() => {
     const result = steam.ui?.m_GamepadUIAudioStore?.PlayAudioURL?.(`/sounds/${SOUNDS[name]}`);
     void Promise.resolve(result).catch(() => {});

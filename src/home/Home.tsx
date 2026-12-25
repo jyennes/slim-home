@@ -13,7 +13,7 @@ import { Button, focusedIndex, NavContext, NavState, scrollRow, step, Tab, TABS 
 import { Backdrop, Logo, ps5Spot, Tile, TileItem, TopItem } from "./parts";
 import { paletteKey, paletteOf, paletteVars } from "./palettes";
 import { CSS } from "./styles";
-import { SHOWN, XBOX_CSS, xboxSpot, XboxTop } from "./xbox";
+import { SHOWN, TileStats, XBOX_CSS, xboxSpot, XboxTop } from "./xbox";
 
 const BUTTONS: Partial<Record<GamepadButton, Button>> = {
   [GamepadButton.DIR_UP]: "up",
@@ -52,7 +52,7 @@ interface Card {
   open: () => void;
 }
 
-function cardsFor(game: Game): Card[] {
+function cardsFor(game: Game, xbox: boolean): Card[] {
   const earned = achievementsOf(game);
   const page = () => go.game(game);
   const cards: Card[] = [
@@ -64,6 +64,8 @@ function cardsFor(game: Game): Card[] {
   }
   // Nothing to add for non-Steam games: Steam only knows how long they were played.
   if (game.reviewPercent) cards.push({ label: "Steam reviews", title: `${game.reviewPercent}% positive`, detail: "See game page", open: page });
+  // The PS5 look says this under the logo.
+  if (xbox) cards.push({ label: "Last played", title: format.lastPlayed(game.lastPlayed).replace(/^Played (.)/, (_, first) => first.toUpperCase()), detail: !game.installed ? "Not installed" : game.sizeOnDisk ? `${format.gigabytes(game.sizeOnDisk)} on this device` : "Installed", open: page });
   return cards;
 }
 
@@ -77,6 +79,8 @@ let firstShown = 0;
 export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
   const settings = useSettings();
   const xbox = settings.look === "xbox";
+  const showCards = xbox ? settings.xboxCards : settings.cards;
+  const showStats = xbox && settings.tileStats && !showCards;
   const root = useRef<HTMLDivElement>(null);
   const [doc, setDoc] = useState<Document | null>(null);
   useEffect(() => setDoc(root.current?.ownerDocument ?? null), []);
@@ -98,7 +102,7 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
   const nav: NavState = {
     ...saved,
     tab: tabs.includes(saved.tab) ? saved.tab : "games",
-    zone: xbox && saved.zone !== "top" ? "row" : saved.zone,
+    zone: xbox && saved.zone === "actions" ? "row" : saved.zone,
     top: Math.min(saved.top, topCount - 1),
   };
   remembered = nav;
@@ -128,7 +132,7 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
   const item = tiles[selected];
   if (xbox) firstShown = scrollRow(firstShown, selected, tiles.length, SHOWN);
   const game = item.game;
-  const cards = useMemo(() => (game && settings.cards && !xbox ? cardsFor(game) : []), [game, settings.cards, xbox]);
+  const cards = useMemo(() => (game && showCards ? cardsFor(game, xbox) : []), [game, showCards, xbox]);
 
   // ───── what buttons do ─────
   const [starting, setStarting] = useState<number>();
@@ -225,6 +229,14 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
       <span>{format.clock(now, settings.clock24)}</span>
     </div>
   );
+  const cardList = cards.map((card, i) => (
+    <div key={card.label} className="sh-card" role="button" data-focus={nav.zone === "cards" && nav.card === i} onClick={card.open}>
+      <small>{card.label}</small>
+      <strong>{card.title}</strong>
+      <small>{card.detail}</small>
+      {card.progress !== undefined && <div className="sh-bar"><i style={{ transform: `scaleX(${card.progress})` }} /></div>}
+    </div>
+  ));
   const empty = library && !library.games.length && nav.tab === "games" ? "No games to show. Change which games appear in Quick Access → Slim Home." : "";
   // Only tiles near the selection exist, however large the library is.
   const [from, to] = xbox ? [firstShown - 2, firstShown + SHOWN + 1] : [selected - 2, selected + 13];
@@ -237,6 +249,8 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
         noFocusRing
         className="sh-stage"
         data-footer={settings.footer}
+        data-stats={showStats}
+        data-cards={xbox && showCards}
         style={{ outline: "none" }}
         onOKActionDescription={nav.zone === "row" ? verb : "Select"}
         onOptionsActionDescription="Options"
@@ -279,9 +293,13 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
             />
           ),
         )}
+        {library && showStats && tiles.map((tile, i) =>
+          i < from || i > to || !tile.game ? null : <TileStats key={tile.key} game={tile.game} x={xboxSpot(i, selected, firstShown).x} selected={i === selected} />,
+        )}
         {library && !xbox && <div className="sh-label">{item.label}</div>}
         </div>
 
+        {xbox && cards.length > 0 && <div className="sh-cards">{cardList}</div>}
         {xbox && empty && <div className="xb-note">{empty}</div>}
         {library && !xbox && <div className="sh-hub">
           <div className="sh-logo">{game ? <Logo key={game.appid} game={game} /> : <div className="sh-title">{item.label}</div>}</div>
@@ -298,16 +316,7 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
               </div>
             )}
           </div>}
-          {settings.cards && <div className="sh-cards">
-            {cards.map((card, i) => (
-              <div key={card.label} className="sh-card" role="button" data-focus={nav.zone === "cards" && nav.card === i} onClick={card.open}>
-                <small>{card.label}</small>
-                <strong>{card.title}</strong>
-                <small>{card.detail}</small>
-                {card.progress !== undefined && <div className="sh-bar"><i style={{ transform: `scaleX(${card.progress})` }} /></div>}
-              </div>
-            ))}
-          </div>}
+          {settings.cards && <div className="sh-cards">{cardList}</div>}
         </div>}
       </Focusable>
     </div>

@@ -11,9 +11,9 @@ const classes = { page: appDetailsClasses, header: appDetailsHeaderClasses, play
 /** Styles and two buttons over Steam's own page. Decky keeps this in Steam's window. */
 export function GamePageStyle() {
   const settings = useSettings();
-  const { enabled, gamePage } = settings;
-  const palette = settings[paletteKey(settings.look)];
-  const css = useMemo(() => gamePageCSS(classes, paletteOf(palette)), [palette]);
+  const { enabled, gamePage, look } = settings;
+  const palette = settings[paletteKey(look)];
+  const css = useMemo(() => gamePageCSS(classes, paletteOf(palette), look), [palette, look]);
   // Steam may keep a game page around under others, and its side menus need the footer.
   const onGamePage = useOnGamePage();
   const menuOpen = useSideMenuOpen();
