@@ -3,7 +3,7 @@
 A Decky Loader plugin that replaces only Steam's Home on a Steam Deck with a small PS5-style screen. Speed and simplicity come first: no feature that slows the home, no bundled console logos, sounds or fonts.
 
 ## Commands
-- `npm run preview`: the real plugin code in a browser at http://127.0.0.1:5178 with a pretend Steam (`preview/`). Options: `?games=2000`, `?games=0`, `?broken`, `?update`, `?offline`.
+- `npm run preview`: the real plugin code in a browser at http://127.0.0.1:5178 with a pretend Steam (`preview/`). Options: `?games=2000`, `?games=0`, `?broken`, `?update`, `?offline`, `?steammenu`, `?menucrash`.
 - `npm test`, `npm run typecheck`
 - `npm run package`: checks, builds and zips to `out/`.
 
@@ -20,6 +20,8 @@ A Decky Loader plugin that replaces only Steam's Home on a Steam Deck with a sma
 - Steam's window is 854x534 CSS pixels there, so its button bar covers the bottom 60 units. Check 1280x800 and 1280x720.
 - Steam keeps the home mounted under other pages; use `useVisible` / `onHomePage` before doing work or handling input.
 - Animate only `transform` and `opacity`, and draw only tiles near the selection.
+- Steam no longer uses webpack, so older plugin lookups fail. `src/steam/gameMenu.tsx` finds the game menu with Decky's `findVar`.
+- The hint bar is `#Footer` in Steam's window; hide it with `visibility` so Steam's keyboard can still measure it.
 - Steam's `Focusable` can keep its first handlers, so pass stable ones that read a ref.
 
 ## Releasing

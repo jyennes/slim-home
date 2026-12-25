@@ -52,9 +52,18 @@ export function showContextMenu(menu: any) {
   setTimeout(() => host.querySelector("button")?.focus(), 30);
 }
 
+// ?steammenu stands in for Steam's full game menu, ?menucrash for one that breaks after a Steam update.
+const mode = new URLSearchParams(location.search);
+class LibraryContextMenu { AddToFavorites() {} AddToNewCollection() {} BuildManageSubmenu() {} }
+function FullMenu({ overview, additionalActions }: any) {
+  if (mode.has("menucrash")) throw new Error("menu changed");
+  return <Menu label={overview.display_name}><MenuItem>Play</MenuItem>{additionalActions}<MenuItem>Add to Favorites</MenuItem><MenuItem>Add to</MenuItem><MenuItem>Manage</MenuItem><MenuItem>Properties…</MenuItem></Menu>;
+}
+const SteamMenu = (props: any) => <FullMenu {...{ navigator: 0, instance: 0, ...props }} />;
+export const findVar = (test: any) => mode.has("steammenu") || mode.has("menucrash") ? [LibraryContextMenu, SteamMenu].find(test) : undefined;
 export const Router = { get MainRunningApp() { return (globalThis as any).runningGame; } };
 export const ButtonItem = ({ description, disabled, onClick, children }: any) => <div><button disabled={disabled} onClick={onClick}>{children}</button><p>{description}</p></div>;
-export const PanelSection = ({ children }: any) => <section>{children}</section>;
+export const PanelSection = ({ title, children }: any) => <section><h4>{title}</h4>{children}</section>;
 export const PanelSectionRow = ({ children }: any) => <div className="row">{children}</div>;
 export const ToggleField = ({ label, checked, onChange }: any) => <label>{label}<input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} /></label>;
 export const DropdownItem = ({ label, rgOptions, selectedOption, onChange }: any) => (

@@ -21,7 +21,7 @@ Slim Home asks GitHub for a newer release every 6 hours and shows Decky's update
 | D-pad / stick | Move |
 | A | Play or open |
 | X | Play the selected game |
-| Y or Menu | Options, including Show Steam's home |
+| Y or Menu | Steam's game menu, plus Game page and Show Steam's home |
 | L1 / R1 | Games / Media |
 
 ## Develop

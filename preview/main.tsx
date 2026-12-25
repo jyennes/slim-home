@@ -20,7 +20,7 @@ function Steam() {
       <div className="steam-top">Steam's top bar</div>
       <main>{route.children}</main>
       {page() !== "/library/home" && <div className="page"><h2>{page()}</h2><button autoFocus onClick={() => { navigate("/library/home"); setTimeout(() => document.querySelector<HTMLElement>(".sh-stage")?.focus()); }}>Back to home</button></div>}
-      <div className="steam-foot"><b>STEAM</b> Menu <span id="hints" /></div>
+      <div id="Footer"><b>STEAM</b> Menu <span id="hints" /></div>
     </>
   );
 }

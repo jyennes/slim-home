@@ -31,12 +31,13 @@ function Updates() {
 
 export function Panel() {
   const settings = useSettings();
-  const toggle = (key: "enabled" | "sounds" | "clock24" | "cards" | "autoUpdate", label: string) => (
+  const toggle = (key: "enabled" | "sounds" | "clock24" | "cards" | "shortcuts" | "buttons" | "hints" | "autoUpdate", label: string) => (
     <PanelSectionRow>
       <ToggleField label={label} checked={settings[key]} onChange={(on: boolean) => updateSettings({ [key]: on })} />
     </PanelSectionRow>
   );
   return (
+    <>
     <PanelSection>
       {toggle("enabled", "Use Slim Home")}
       {lastError && <PanelSectionRow><div style={{ fontSize: 12, color: "#ffb4a8" }}>Showing Steam's home because Slim Home failed: {lastError}</div></PanelSectionRow>}
@@ -49,11 +50,19 @@ export function Panel() {
       <PanelSectionRow>
         <DropdownItem label="Order" rgOptions={SORTS} selectedOption={settings.sort} onChange={(o) => updateSettings({ sort: o.data })} />
       </PanelSectionRow>
+    </PanelSection>
+    <PanelSection title="Show on screen">
+      {toggle("shortcuts", "Library and Store")}
+      {toggle("buttons", "Play and options buttons")}
       {toggle("cards", "Game info cards")}
+      {toggle("hints", "Button hints at the bottom")}
+    </PanelSection>
+    <PanelSection title="Other">
       {toggle("sounds", "Sounds")}
       {toggle("clock24", "24-hour clock")}
       {toggle("autoUpdate", "Offer updates automatically")}
       <Updates />
     </PanelSection>
+    </>
   );
 }

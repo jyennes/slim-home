@@ -7,6 +7,12 @@ export interface Settings {
   sounds: boolean;
   clock24: boolean;
   cards: boolean;
+  /** Library and Store beside the tabs. */
+  shortcuts: boolean;
+  /** Play and options under the logo. */
+  buttons: boolean;
+  /** Steam's bar of button hints along the bottom. */
+  hints: boolean;
   palette: string;
   autoUpdate: boolean;
 }
@@ -18,6 +24,9 @@ export const DEFAULTS: Settings = {
   sounds: true,
   clock24: false,
   cards: true,
+  shortcuts: true,
+  buttons: true,
+  hints: true,
   palette: "midnight",
   autoUpdate: true,
 };

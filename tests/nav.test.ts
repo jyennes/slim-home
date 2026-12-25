@@ -3,18 +3,17 @@ import test from "node:test";
 import { type Button, focusedIndex, type NavContext, type NavState, step } from "../src/home/nav.ts";
 
 const ctx: NavContext = {
-  keys: { games: ["store", "1", "2", "3", "library"], media: ["screenshots", "downloads"] },
+  keys: { games: ["1", "2", "3", "library"], media: ["screenshots", "downloads"] },
   topCount: 5, actionCount: 2, cardCount: 3,
 };
 const start: NavState = { zone: "row", tab: "games", focus: { games: "", media: "" }, top: 0, action: 0, card: 0 };
 const run = (buttons: Button[], from = start, c = ctx) => buttons.reduce((s, b) => step(s, b, c).state, from);
 
-test("starts on the first game, not the store", () => {
-  assert.equal(focusedIndex(start, ctx.keys), 1);
-  assert.equal(focusedIndex(start, { games: ["store"], media: [] }), 0);
+test("starts on the first game", () => {
+  assert.equal(focusedIndex(start, ctx.keys), 0);
 });
 test("the row stops at both ends", () => {
-  assert.equal(run(["left", "left", "left"]).focus.games, "store");
+  assert.equal(run(["right", "left", "left"]).focus.games, "1");
   const end = run(Array(9).fill("right"));
   assert.equal(end.focus.games, "library");
   assert.equal(step(end, "right", ctx).sound, undefined);
@@ -22,10 +21,10 @@ test("the row stops at both ends", () => {
 test("focus follows a game when the list is re-sorted", () => {
   const state = run(["right", "right"]);
   assert.equal(state.focus.games, "3");
-  assert.equal(focusedIndex(state, { ...ctx.keys, games: ["store", "3", "1", "2"] }), 1);
+  assert.equal(focusedIndex(state, { ...ctx.keys, games: ["2", "3", "1"] }), 1);
 });
 test("a removed game falls back to the first game", () => {
-  assert.equal(focusedIndex(run(["right", "right"]), { ...ctx.keys, games: ["store", "1", "library"] }), 1);
+  assert.equal(focusedIndex(run(["right", "right"]), { ...ctx.keys, games: ["1", "library"] }), 0);
 });
 test("down and up walk through every zone", () => {
   assert.equal(run(["down"]).zone, "actions");
@@ -33,6 +32,13 @@ test("down and up walk through every zone", () => {
   assert.equal(run(["down", "down", "up", "up", "up"]).zone, "top");
   assert.equal(run(["down"], start, { ...ctx, cardCount: 0 }).zone, "actions");
   assert.equal(run(["down", "down"], start, { ...ctx, cardCount: 0 }).zone, "actions");
+});
+test("hidden buttons are skipped in both directions", () => {
+  const bare = { ...ctx, actionCount: 0 };
+  assert.equal(run(["down"], start, bare).zone, "cards");
+  assert.equal(run(["down", "up"], start, bare).zone, "row");
+  assert.equal(run(["down"], start, { ...bare, cardCount: 0 }).zone, "row");
+  assert.equal(step(run(["down"]), "a", bare).state.zone, "row");
 });
 test("cards that vanish do not trap focus", () => {
   assert.equal(step(run(["down", "down"]), "a", { ...ctx, cardCount: 0 }).state.zone, "actions");

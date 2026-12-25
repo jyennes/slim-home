@@ -48,30 +48,41 @@ function findTopBars(doc: Document): HTMLElement[] {
   return bars;
 }
 
-export function restoreTopBar(doc: Document) {
-  for (const el of Array.from(doc.querySelectorAll<HTMLElement>(`[${MARK}]`))) {
-    el.style.visibility = el.getAttribute(MARK) ?? "";
-    el.removeAttribute(MARK);
-  }
+/** The bar with STEAM, A, B and other hints. Quick Access has one with the same id, so check its shape. */
+function findHintBar(doc: Document): HTMLElement[] {
+  const { innerWidth = 1280, innerHeight = 800 } = doc.defaultView ?? {};
+  return Array.from(doc.querySelectorAll<HTMLElement>('[id="Footer"]')).filter((el) => {
+    const box = el.getBoundingClientRect();
+    return box.width >= innerWidth * 0.8 && box.height > 0 && box.height <= 110 && Math.abs(box.bottom - innerHeight) <= 4 && !el.closest("[data-slim-home]");
+  });
 }
 
-export function useHiddenTopBar(doc: Document | null, hide: boolean) {
+/** Hides one of Steam's bars while `hide` is true, and puts it back exactly as it was. */
+function useHiddenBar(doc: Document | null, hide: boolean, find: (doc: Document) => HTMLElement[]) {
   useEffect(() => {
     if (!doc || !hide) return;
+    const hidden: HTMLElement[] = [];
     const run = () =>
       attempt(() => {
-        for (const el of findTopBars(doc)) {
+        for (const el of find(doc)) {
           if (el.hasAttribute(MARK)) continue;
           el.setAttribute(MARK, el.style.visibility);
           el.style.visibility = "hidden";
+          hidden.push(el);
         }
       });
     run();
-    // Steam may draw its bar shortly after the page changes.
+    // Steam may draw its bars shortly after the page changes.
     const retries = [250, 1000, 3000].map((ms) => setTimeout(run, ms));
     return () => {
       retries.forEach(clearTimeout);
-      restoreTopBar(doc);
+      for (const el of hidden) {
+        el.style.visibility = el.getAttribute(MARK) ?? "";
+        el.removeAttribute(MARK);
+      }
     };
-  }, [doc, hide]);
+  }, [doc, hide, find]);
 }
+
+export const useHiddenTopBar = (doc: Document | null, hide: boolean) => useHiddenBar(doc, hide, findTopBars);
+export const useHiddenHints = (doc: Document | null, hide: boolean) => useHiddenBar(doc, hide, findHintBar);

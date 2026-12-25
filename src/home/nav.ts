@@ -16,7 +16,7 @@ export interface NavState {
 
 export interface NavContext {
   keys: Record<Tab, string[]>;
-  /** Tabs come first in the top bar, then its icons. */
+  /** Tabs come first in the top bar, then its shortcuts and icons. Actions and cards can be 0. */
   topCount: number;
   actionCount: number;
   cardCount: number;
@@ -38,10 +38,7 @@ const clamp = (n: number, max: number) => Math.max(0, Math.min(n, max));
 
 export function focusedIndex(state: NavState, keys: Record<Tab, string[]>): number {
   const list = keys[state.tab];
-  const found = list.indexOf(state.focus[state.tab]);
-  if (found >= 0) return found;
-  // Games start on the first game, just after the Store tile.
-  return state.tab === "games" ? clamp(1, list.length - 1) : 0;
+  return Math.max(0, list.indexOf(state.focus[state.tab])); // the first tile when it is gone
 }
 
 export function step(state: NavState, button: Button, ctx: NavContext): NavResult {
@@ -80,21 +77,22 @@ export function step(state: NavState, button: Button, ctx: NavContext): NavResul
         return next === index ? stay : to({ focus: { ...state.focus, [state.tab]: list[next] }, action: 0, card: 0 });
       }
       if (button === "up") return to({ zone: "top", top: TABS.indexOf(state.tab) });
-      if (button === "down") return to({ zone: "actions", action: 0 });
+      if (button === "down") return ctx.actionCount ? to({ zone: "actions", action: 0 }) : ctx.cardCount ? to({ zone: "cards", card: 0 }) : stay;
       if (button === "a") return fire("tile");
       return { state, handled: false };
     }
 
     case "actions":
+      if (!ctx.actionCount) return to({ zone: "row" });
       if (by) return slide("action", by, ctx.actionCount);
       if (button === "up" || button === "b") return to({ zone: "row" });
       if (button === "down") return ctx.cardCount ? to({ zone: "cards", card: 0 }) : stay;
       return fire("action");
 
     case "cards":
-      if (!ctx.cardCount) return to({ zone: "actions" });
+      if (!ctx.cardCount) return to({ zone: ctx.actionCount ? "actions" : "row" });
       if (by) return slide("card", by, ctx.cardCount);
-      if (button === "up" || button === "b") return to({ zone: "actions" });
+      if (button === "up" || button === "b") return to({ zone: ctx.actionCount ? "actions" : "row" });
       if (button === "a") return fire("card");
       return stay;
   }

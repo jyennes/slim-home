@@ -1,10 +1,11 @@
-import { Focusable, GamepadButton, Menu, MenuItem, showContextMenu } from "@decky/ui";
+import { Focusable, GamepadButton } from "@decky/ui";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSettings } from "../settings";
 import { go, play, playSound } from "../steam/actions";
+import { openGameMenu, openMenu } from "../steam/gameMenu";
 import { useBattery, useClock, useLibrary } from "../steam/hooks";
 import { achievementsOf, Game } from "../steam/library";
-import { onHomePage, useHiddenTopBar, useVisible } from "../steam/shell";
+import { onHomePage, useHiddenHints, useHiddenTopBar, useVisible } from "../steam/shell";
 import * as format from "./format";
 import { Icon, IconName } from "./icons";
 import { Button, focusedIndex, NavContext, NavState, step, Tab, TABS } from "./nav";
@@ -22,7 +23,17 @@ const BUTTONS: Partial<Record<GamepadButton, Button>> = {
   [GamepadButton.BUMPER_RIGHT]: "r1",
 };
 
-const TOP_ICONS: { icon: IconName; label: string; open: () => void }[] = [
+interface TopItem {
+  icon: IconName;
+  label: string;
+  open: () => void;
+}
+
+const SHORTCUTS: TopItem[] = [
+  { icon: "library", label: "Library", open: go.library },
+  { icon: "store", label: "Store", open: go.store },
+];
+const TOP_ICONS: TopItem[] = [
   { icon: "search", label: "Search", open: go.search },
   { icon: "settings", label: "Settings", open: go.settings },
   { icon: "power", label: "Power", open: go.power },
@@ -46,8 +57,8 @@ function cardsFor(game: Game): Card[] {
     const progress = earned.unlocked / earned.total;
     cards.push({ label: "Achievements", title: `${earned.unlocked} of ${earned.total}`, detail: `${Math.floor(progress * 100)}% complete`, progress, open: () => go.achievements(game) });
   }
+  // Nothing to add for non-Steam games: Steam only knows how long they were played.
   if (game.reviewPercent) cards.push({ label: "Steam reviews", title: `${game.reviewPercent}% positive`, detail: "See game page", open: page });
-  else cards.push({ label: "Game page", title: game.shortcut ? "Non-Steam game" : "Details", detail: "Controls and settings", open: page });
   return cards;
 }
 
@@ -62,6 +73,7 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
 
   const visible = useVisible(doc);
   useHiddenTopBar(doc, visible);
+  useHiddenHints(doc, visible && !settings.hints);
   const now = useClock(visible);
   const battery = useBattery();
   const library = useLibrary(settings, visible);
@@ -74,9 +86,9 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
     const tile = (game: Game): TileItem => ({ key: String(game.appid), label: game.name, game });
     return {
       games: [
-        { key: "store", label: "Steam Store", icon: "store", open: go.store },
         ...(library?.games ?? []).map(tile),
-        { key: "library", label: "Game Library", icon: "library", open: go.library },
+        // Always leaves something to select, and a way to the library when the shortcuts are hidden.
+        ...(library?.games.length && settings.shortcuts ? [] : [{ key: "library", label: "Game Library", icon: "library" as const, open: go.library }]),
       ],
       media: [
         { key: "screenshots", label: "Screenshots", icon: "screenshots", open: go.screenshots },
@@ -85,7 +97,7 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
         ...(library?.apps ?? []).map(tile),
       ],
     };
-  }, [library]);
+  }, [library, settings.shortcuts]);
   const keys = useMemo(() => ({ games: rows.games.map((t) => t.key), media: rows.media.map((t) => t.key) }), [rows]);
 
   const tiles = rows[nav.tab];
@@ -112,21 +124,19 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
 
   const options = () => {
     playSound("select");
-    showContextMenu(
-      <Menu label={game?.name ?? "Slim Home"}>
-        {game && <MenuItem onClick={() => activate(item)}>{game.installed ? "Play" : "Install"}</MenuItem>}
-        {game && <MenuItem onClick={() => go.game(game)}>Game page</MenuItem>}
-        {game && !game.shortcut && <MenuItem onClick={() => go.achievements(game)}>Achievements</MenuItem>}
-        <MenuItem onClick={onShowSteamHome}>Show Steam's home</MenuItem>
-      </Menu>,
-      root.current ?? undefined,
-    );
+    const anchor = root.current ?? undefined;
+    const steamHome = { label: "Show Steam's home", run: onShowSteamHome };
+    if (!game) return openMenu(item.label, [steamHome], anchor);
+    const extra = [{ label: "Game page", run: () => go.game(game) }];
+    if (achievementsOf(game)) extra.push({ label: "Achievements", run: () => go.achievements(game) });
+    openGameMenu(game, { label: game.installed ? "Play" : "Install", run: () => activate(item) }, [...extra, steamHome], anchor);
   };
 
+  const topItems = settings.shortcuts ? [...SHORTCUTS, ...TOP_ICONS] : TOP_ICONS;
   const context: NavContext = {
     keys,
-    topCount: TABS.length + TOP_ICONS.length,
-    actionCount: game ? 2 : 1,
+    topCount: TABS.length + topItems.length,
+    actionCount: !settings.buttons ? 0 : game ? 2 : 1,
     cardCount: cards.length,
   };
 
@@ -141,7 +151,7 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
     if (result.event === "tile" || result.event === "play") activate(target);
     else if (result.event === "action") current.action === 0 ? activate(target) : options();
     else if (result.event === "card") playSound("select"), cards[current.card]?.open();
-    else if (result.event === "top") playSound("select"), TOP_ICONS[current.top - TABS.length]?.open();
+    else if (result.event === "top") playSound("select"), topItems[current.top - TABS.length]?.open();
     else if (result.event === "options") options();
     return result.handled;
   };
@@ -189,6 +199,7 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
         autoFocus
         noFocusRing
         className="sh-stage"
+        data-hints={settings.hints}
         style={{ outline: "none" }}
         onOKActionDescription={nav.zone === "row" ? verb : "Select"}
         onOptionsActionDescription="Options"
@@ -202,9 +213,15 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
               {tab === "games" ? "Games" : "Media"}
             </div>
           ))}
+          {settings.shortcuts && SHORTCUTS.map(({ icon, label, open }, i) => (
+            <div key={icon} className="sh-tab sh-shortcut" role="button" data-focus={nav.zone === "top" && nav.top === i + TABS.length} onClick={open}>
+              <Icon name={icon} />
+              {label}
+            </div>
+          ))}
           <div className="sh-space" />
           {TOP_ICONS.map(({ icon, label, open }, i) => (
-            <div key={icon} className="sh-icon" role="button" aria-label={label} data-focus={nav.zone === "top" && nav.top === i + TABS.length} onClick={open}>
+            <div key={icon} className="sh-icon" role="button" aria-label={label} data-focus={nav.zone === "top" && nav.top === i + context.topCount - TOP_ICONS.length} onClick={open}>
               <Icon name={icon} />
             </div>
           ))}
@@ -231,15 +248,15 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
               ? [format.lastPlayed(game.lastPlayed), game.installed && game.sizeOnDisk ? format.gigabytes(game.sizeOnDisk) : ""].filter(Boolean).join("  ·  ")
               : !library.games.length && nav.tab === "games" ? "No games to show. Change which games appear in Quick Access → Slim Home." : ""}
           </div>
-          <div className="sh-actions">
+          {settings.buttons && <div className="sh-actions">
             <div className="sh-button" role="button" data-main="true" data-focus={nav.zone === "actions" && nav.action === 0} onClick={() => activate(item)}>{verb}</div>
             {game && (
               <div className="sh-button" role="button" aria-label="Options" data-round="true" data-focus={nav.zone === "actions" && nav.action === 1} onClick={options}>
                 <Icon name="more" />
               </div>
             )}
-          </div>
-          <div className="sh-cards">
+          </div>}
+          {settings.cards && <div className="sh-cards">
             {cards.map((card, i) => (
               <div key={card.label} className="sh-card" role="button" data-focus={nav.zone === "cards" && nav.card === i} onClick={card.open}>
                 <small>{card.label}</small>
@@ -248,7 +265,7 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
                 {card.progress !== undefined && <div className="sh-bar"><i style={{ transform: `scaleX(${card.progress})` }} /></div>}
               </div>
             ))}
-          </div>
+          </div>}
         </div>}
       </Focusable>
     </div>
