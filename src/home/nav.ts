@@ -1,6 +1,6 @@
 // Controller navigation as a pure function: no React, no Steam. Tested in tests/nav.test.ts.
 
-export type Button = "up" | "down" | "left" | "right" | "a" | "b" | "x" | "y" | "menu" | "l1" | "r1";
+export type Button = "up" | "down" | "left" | "right" | "a" | "b" | "y" | "menu" | "l1" | "r1";
 export type Tab = "games" | "media";
 export type Zone = "top" | "row" | "actions" | "cards";
 
@@ -24,7 +24,7 @@ export interface NavContext {
   cardCount: number;
 }
 
-export type NavEvent = "tile" | "play" | "action" | "card" | "top" | "options";
+export type NavEvent = "tile" | "action" | "card" | "top" | "options";
 export type NavSound = "move" | "tab";
 
 export interface NavResult {
@@ -60,7 +60,6 @@ export function step(state: NavState, button: Button, ctx: NavContext): NavResul
   if (button === "l1") return showTab("games");
   if (button === "r1") return showTab("media");
   if (button === "y" || button === "menu") return fire("options");
-  if (button === "x") return state.zone === "top" ? stay : fire("play");
 
   const by = button === "left" ? -1 : button === "right" ? 1 : 0;
 

@@ -154,7 +154,7 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
     setNav(result.state);
     if (result.sound) playSound(result.sound);
     const target = tiles[focusedIndex(result.state, keys)] ?? item;
-    if (result.event === "tile" || result.event === "play") activate(target);
+    if (result.event === "tile") activate(target);
     else if (result.event === "action") current.action === 0 ? activate(target) : options();
     else if (result.event === "card") playSound("select"), cards[current.card]?.open();
     else if (result.event === "top") playSound("select"), topItems[current.top - tabs.length]?.open();
@@ -177,7 +177,6 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
       onGamepadDirection: mapped,
       onButtonDown: mapped,
       onOKButton: on(() => "a"),
-      onSecondaryButton: on(() => "x"),
       onOptionsButton: on(() => "y"),
       onMenuButton: on(() => "menu"),
     };
