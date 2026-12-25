@@ -1,45 +1,63 @@
+<div align="center">
+
 # Slim Home
 
-A fast, minimal console-style home screen for Steam Deck. It is a [Decky Loader](https://decky.xyz) plugin that replaces Steam's Home and gives Steam's game page full-screen art. Choose between a PS5 look and an Xbox look in Quick Access. Everything else opens Steam's own pages.
+**A fast, console-style home screen for Steam Deck.**
 
-## Install
+[![Latest release](https://img.shields.io/github/v/release/jyennes/slim-home?style=for-the-badge&logo=github&label=Download&color=2f81f7)](https://github.com/jyennes/slim-home/releases/latest)
+[![Steam Deck](https://img.shields.io/badge/Steam_Deck-Decky_plugin-1a9fff?style=for-the-badge&logo=steamdeck&logoColor=white)](https://decky.xyz)
+[![Tip on Ko-fi](https://img.shields.io/badge/Tip_on-Ko--fi-ff6433?style=for-the-badge&logo=kofi&logoColor=white)](https://ko-fi.com/checkpointdb)
 
-1. In Quick Access → Decky → settings, turn on **Developer mode**.
-2. In the **Developer** tab, choose **Install plugin from URL** and enter the link to `SlimHome-v….zip` from the [latest release](https://github.com/jyennes/slim-home/releases/latest). You can also download it and choose **Install plugin from ZIP file**.
-3. Turn off other plugins that replace Home, such as ThemeHub. Only one can show at a time.
+<img src="docs/home-ps5.jpg" alt="Slim Home in the PS5 look, with a row of games over full-screen art" width="820">
 
-To go back, turn off **Use Slim Home** in Quick Access. If the plugin fails, Steam's Home appears by itself.
+</div>
 
-## Updates
+## ✨ Features
 
-Slim Home asks GitHub for a newer release every 6 hours and shows Decky's update prompt once per version, only on Home with no game running. Turn this off with **Offer updates automatically**, or use **Check for updates** in Quick Access.
+- 🎮 **Two looks:** PS5 or Xbox, each with its own layout and seven colours.
+- 🖼️ **Full-screen art** on Home and on Steam's game page.
+- ⚡ **Light and quick,** even with a big library.
+- 📊 **Game info at a glance:** time played, achievements, reviews and last played.
+- 🔀 **Your games, your order:** show installed, all or favorites, sorted by recent, name or most played.
+- 🔄 **Updates itself:** offers new versions on Home, never during a game.
+- 🛟 **Safe:** if anything goes wrong, Steam's own Home comes back.
 
-## Controls
+## 📸 Screenshots
 
-| Button | Action |
-|---|---|
-| D-pad / stick | Move |
-| A | Play or open. Turn off **Launch games instantly** to see the game page first |
-| Y or Menu | Steam's game menu, plus Game page and Show Steam's home |
-| L1 / R1 | Games / Media, in the PS5 look, unless Media is hidden in PS5 options |
-| L1 / R1 on a game page | Previous or next game, in the same order as Home |
+| Xbox look | Game page, PS5 look | Game page, Xbox look |
+|:---:|:---:|:---:|
+| <img src="docs/home-xbox.jpg" alt="Home in the Xbox look"> | <img src="docs/game-ps5.jpg" alt="Game page in the PS5 look"> | <img src="docs/game-xbox.jpg" alt="Game page in the Xbox look"> |
 
-## Support
+## 📥 Install
 
-Slim Home is free. If you enjoy it, you can [leave a tip on Ko-fi](https://ko-fi.com/checkpointdb).
+You need [Decky Loader](https://decky.xyz) on your Steam Deck.
 
-## Develop
+1. Download `SlimHome-v….zip` from the [latest release](https://github.com/jyennes/slim-home/releases/latest) onto your Deck.
+2. Press the **•••** button, open **Decky**, then its settings, and turn on **Developer mode**.
+3. In the **Developer** tab, choose **Install plugin from ZIP file** and pick the download.
+4. Turn off any other plugin that replaces Home, such as ThemeHub.
 
-- `npm run preview` runs the real plugin code in a browser with a pretend Steam and made-up games.
-- `npm test` runs the navigation and library tests.
-- `npm run package` checks, builds and makes the ZIP in `out/`.
+To go back to Steam's Home, turn off **Use Slim Home**.
 
-| Folder | What is in it |
-|---|---|
-| `src/steam/` | Everything that touches Steam. If a Steam update breaks something, look here. |
-| `src/home/` | The screen. Layout is in `Home.tsx` and `styles.ts`; the Xbox look is in `xbox.tsx`; colour sets are in `palettes.ts`. |
-| `src/home/nav.ts` | Controller navigation, separate from drawing. |
+## 🕹️ Guide
 
-To release, raise the version in `package.json` and push to `main`.
+**Settings:** press **•••**, open **Decky**, then **Slim Home** to change the look, colour, games and updates.
 
-It uses Steam's own sounds and your library's artwork. No PlayStation or Xbox logos, sounds or fonts are included. Not affiliated with Valve, Sony or Microsoft.
+| Button | What it does |
+|:---:|---|
+| **D-pad / stick** | Move |
+| **A** | Play or open |
+| **Y** or **Menu** | Game options |
+| **L1 / R1** | Switch between Games and Media (PS5 look) |
+| **L1 / R1** on a game page | Previous or next game |
+
+> [!TIP]
+> Want to see a game's page before it starts? Turn off **Launch games instantly**.
+
+## ☕ Support
+
+Slim Home is free. If you enjoy it, a tip helps keep it going. Found a problem? [Open an issue](https://github.com/jyennes/slim-home/issues).
+
+[![Tip on Ko-fi](https://img.shields.io/badge/Tip_on-Ko--fi-ff6433?style=for-the-badge&logo=kofi&logoColor=white)](https://ko-fi.com/checkpointdb)
+
+<sub>Not affiliated with Valve, Sony or Microsoft. Game art belongs to its owners.</sub>
