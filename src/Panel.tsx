@@ -33,7 +33,7 @@ function Updates() {
 export function Panel() {
   const settings = useSettings();
   const [extras, setExtras] = useState(false);
-  const toggle = (key: "enabled" | "sounds" | "clock24" | "cards" | "media" | "shortcuts" | "buttons" | "footer" | "gamePage" | "autoUpdate", label: string) => (
+  const toggle = (key: "enabled" | "instantLaunch" | "sounds" | "clock24" | "cards" | "media" | "shortcuts" | "buttons" | "footer" | "gamePage" | "autoUpdate", label: string) => (
     <PanelSectionRow>
       <ToggleField label={label} checked={settings[key]} onChange={(on: boolean) => updateSettings({ [key]: on })} />
     </PanelSectionRow>
@@ -52,6 +52,7 @@ export function Panel() {
       <PanelSectionRow>
         <DropdownItem label="Order" rgOptions={SORTS} selectedOption={settings.sort} onChange={(o) => updateSettings({ sort: o.data })} />
       </PanelSectionRow>
+      {toggle("instantLaunch", "Launch games instantly")}
       {toggle("footer", "Steam footer")}
       {toggle("sounds", "Sounds")}
       {toggle("clock24", "24-hour clock")}

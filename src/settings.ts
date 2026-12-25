@@ -4,6 +4,8 @@ export interface Settings {
   enabled: boolean;
   source: "installed" | "all" | "favorites";
   sort: "recent" | "name" | "playtime";
+  /** Choosing a game starts it. Off opens its page first. */
+  instantLaunch: boolean;
   sounds: boolean;
   clock24: boolean;
   cards: boolean;
@@ -25,6 +27,7 @@ export const DEFAULTS: Settings = {
   enabled: true,
   source: "installed",
   sort: "recent",
+  instantLaunch: true,
   sounds: true,
   clock24: false,
   cards: true,
