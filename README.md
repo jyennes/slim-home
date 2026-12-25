@@ -73,4 +73,8 @@ Slim Home is free. If you enjoy it, a tip helps keep it going. Found a problem? 
 
 [![Tip on Ko-fi](https://img.shields.io/badge/Tip_on-Ko--fi-ff6433?style=for-the-badge&logo=kofi&logoColor=white)](https://ko-fi.com/checkpointdb)
 
-<sub>Not affiliated with Valve, Sony or Microsoft. Game art belongs to its owners.</sub>
+## 📄 License
+
+Copyright © 2026 jyennes. Slim Home is open source under the [GPL-3.0](LICENSE): use it, change it and share it, as long as versions you share stay open too.
+
+<sub>Not affiliated with Valve, Sony or Microsoft. Game art belongs to its owners and is not covered by the license.</sub>
