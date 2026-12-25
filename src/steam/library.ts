@@ -105,6 +105,12 @@ export function readLibrary({ source, sort }: Pick<Settings, "source" | "sort">)
   };
 }
 
+/** The game before or after this one, or none at the ends. A game not in the list leads to its start or end. */
+export function neighbour(games: Game[], appid: number | undefined, by: 1 | -1): Game | undefined {
+  const index = games.findIndex((game) => game.appid === appid);
+  return index < 0 ? games.at(by > 0 ? 0 : -1) : games[index + by];
+}
+
 /** Changes only when something visible on the home would change. */
 export const librarySignature = (lib: Library) =>
   [...lib.games, ...lib.apps]

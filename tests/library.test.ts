@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test, { beforeEach } from "node:test";
-import { achievementsOf, readLibrary, toGame } from "../src/steam/library.ts";
+import { neighbour, achievementsOf, readLibrary, toGame } from "../src/steam/library.ts";
 import * as format from "../src/home/format.ts";
 
 const g = globalThis as any;
@@ -65,4 +65,14 @@ test("times read naturally", () => {
   assert.equal(format.playtime(120), "2 hr");
   assert.equal(format.clock(new Date(2026, 0, 1, 0, 5), false), "12:05 AM");
   assert.equal(format.clock(new Date(2026, 0, 1, 0, 5), true), "00:05");
+});
+
+test("the next and previous game stop at the ends", () => {
+  const games = [{ appid: 1 }, { appid: 2 }, { appid: 3 }] as any;
+  assert.equal(neighbour(games, 2, 1)?.appid, 3);
+  assert.equal(neighbour(games, 2, -1)?.appid, 1);
+  assert.equal(neighbour(games, 3, 1), undefined);
+  assert.equal(neighbour(games, 1, -1), undefined);
+  assert.equal(neighbour(games, 99, 1)?.appid, 1);
+  assert.equal(neighbour([], 1, 1), undefined);
 });

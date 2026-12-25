@@ -5,6 +5,8 @@ export interface Settings {
   look: "ps5" | "xbox";
   source: "installed" | "all" | "favorites";
   sort: "recent" | "name" | "playtime";
+  /** Choosing a game starts it. Off opens its page first. */
+  instantLaunch: boolean;
   sounds: boolean;
   clock24: boolean;
   cards: boolean;
@@ -29,6 +31,7 @@ export const DEFAULTS: Settings = {
   look: "ps5",
   source: "installed",
   sort: "recent",
+  instantLaunch: true,
   sounds: true,
   clock24: false,
   cards: true,

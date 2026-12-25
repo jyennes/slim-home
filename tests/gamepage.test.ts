@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { gamePageCSS, type SteamClasses } from "../src/gamepage/css.ts";
+import { footerCSS, gamePageCSS, type SteamClasses } from "../src/gamepage/css.ts";
 import { PALETTES } from "../src/home/palettes.ts";
 
 const any = (skip?: string) => new Proxy({}, { get: (_, name) => (name === skip ? undefined : `c-${String(name)}`) }) as Record<string, string>;
@@ -18,4 +18,6 @@ test("Steam's page is left alone if any part was renamed", () => {
   for (const name of ["InnerContainer", "TitleLogo", "PlaySection", "CloudStatusRow", "Green"]) {
     assert.equal(gamePageCSS(classes(name), PALETTES[0]), "");
   }
+  assert.equal(footerCSS(classes("PlaySection")), "");
+  assert.doesNotMatch(footerCSS(classes()), /undefined/);
 });

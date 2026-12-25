@@ -17,6 +17,14 @@ export function watchPage(notify: () => void): () => void {
   return typeof stop === "function" ? stop : () => {};
 }
 
+/** The game whose page is showing, if one is. */
+export const gamePageId = (): number | undefined => {
+  const id = /^\/library\/app\/(\d+)$/.exec(attempt(() => history()?.location?.pathname) ?? "")?.[1];
+  return id ? Number(id) : undefined;
+};
+/** Go to a page without adding to the trail that B follows back. */
+export const replacePage = (path: string) => history().replace(path);
+export const useOnGamePage = () => useSyncExternalStore(watchPage, () => gamePageId() !== undefined);
 export const useOnHomePage = () => useSyncExternalStore(watchPage, onHomePage);
 
 /** True while the home is on screen; false under another page or while the window is hidden. */

@@ -43,7 +43,7 @@ g.SteamClient = {
 };
 
 const listeners = new Set<() => void>();
-const history = { location: { pathname: "/library/home" }, listen: (f: () => void) => (listeners.add(f), () => listeners.delete(f)) };
+const history = { location: { pathname: "/library/home" }, replace: (path: string) => navigate(path), listen: (f: () => void) => (listeners.add(f), () => listeners.delete(f)) };
 export function navigate(path: string) {
   history.location = { pathname: path };
   log(`page ${path}`);
@@ -63,3 +63,6 @@ g.fetch = async () => ({ ok: !query.has("offline"), status: 503, json: async () 
   assets: [{ name: "SlimHome-v9.0.0.zip", digest: `sha256:${"a".repeat(64)}`, browser_download_url: "https://github.com/jyennes/slim-home/releases/download/v9.0.0/SlimHome-v9.0.0.zip" }],
 }) });
 g.DeckyBackend = { call: async (...args: unknown[]) => log(`Decky ${args.join(" ")}`) };
+
+// Like Steam, whose outermost element lets no controller press reach the document.
+document.documentElement.addEventListener("vgp_onbuttondown", (event) => event.stopPropagation());

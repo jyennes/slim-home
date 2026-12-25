@@ -11,8 +11,8 @@ export interface SteamClasses {
   action: Names;
 }
 
-/** Heights of Steam's own footer and play bar, in CSS pixels. */
-const FOOTER = 42;
+/** Space under the play bar, and the bar's height, in CSS pixels. Steam's footer is hidden here. */
+const GAP = 14;
 const BAR = 80;
 
 /** Returns no styles at all if Steam renamed anything used here: its normal page beats half a layout. */
@@ -36,20 +36,24 @@ ${page} ${c("header", "HeaderBackgroundImage")}::after { content: ""; position: 
   linear-gradient(180deg, transparent 45%, rgba(${palette.shade}, .9) 88%, rgb(${palette.shade})); }
 
 /* The logo sits above the play bar, wherever it was placed on the short header. */
-${page} ${c("header", "BoxSizerContainer")} { inset: auto auto ${FOOTER + BAR + 34}px 24px !important; width: 40vw !important; height: 26vh !important; margin: 0 !important; padding: 0 !important; }
+${page} ${c("header", "BoxSizerContainer")} { inset: auto auto ${GAP + BAR + 34}px 24px !important; width: 40vw !important; height: 26vh !important; margin: 0 !important; padding: 0 !important; }
 ${page} ${c("header", "BoxSizerValidRegion")}, ${page} ${c("header", "BoxSizer")}, ${page} ${c("header", "TitleImageContainer")} { position: static !important; width: 100% !important; height: 100% !important; margin: 0 !important; transform: none !important; }
 ${page} ${c("header", "TitleLogo")} { position: absolute !important; inset: auto auto 0 0 !important; width: auto !important; height: auto !important; max-width: 100% !important; max-height: 100% !important; margin: 0 !important; transform: none !important; filter: drop-shadow(0 2px 7px rgba(0, 0, 0, .65)); }
 
-${page} ${c("page", "AppDetailsOverviewPanel")} { position: relative; margin-top: -${FOOTER + BAR + 26}px; }
+${page} ${c("page", "AppDetailsOverviewPanel")} { position: relative; margin-top: -${GAP + BAR + 26}px; }
 ${page} ${c("basic", "AppDetailsRoot")} { position: relative; }
 ${page} :is(${c("page", "AppDetailsOverviewPanel")}, ${c("page", "AppDetailsOverviewPanel")} > div, ${c("basic", "AppDetailsRoot")}) { background: none !important; }
 /* Steam's blurred backdrop would cover the art. */
 ${page} :has(+ ${c("basic", "AppDetailsRoot")}) { display: none !important; }
-${page} ${c("basic", "PlaySection")} { height: ${BAR}px; margin-bottom: ${FOOTER + 26 + 16}px; background: none !important; box-shadow: none !important; }
+${page} ${c("basic", "PlaySection")} { height: ${BAR}px; margin-bottom: ${GAP + 26 + 16}px; background: none !important; box-shadow: none !important; }
 ${page} ${c("play", "CloudStatusRow")} { position: absolute !important; top: ${BAR - 4}px; left: 24px; right: 24px; justify-content: flex-start !important; opacity: .75; }
 /* Steam marks where the controller is with gpfocus classes. After the jump to the details, hide this. */
 ${page} ${c("basic", "PlaySection")}:not(.gpfocuswithin) ~ ${c("play", "CloudStatusRow")} { opacity: 0; }
 ${page} ${c("play", "CloudStatusRow")}::before, ${page} ${c("play", "CloudStatusRow")}::after { display: none !important; }
+
+/* Steam pulses a square behind the focused button. Play has its own ring, so it needs none. */
+${page} ${c("basic", "AppActionButton")} ${c("action", "ButtonChild")}::after { display: none !important; }
+${page} ${c("basic", "AppButtons")} ${c("play", "MenuButton")}::after { border-radius: 50% !important; }
 
 /* Buttons like the ones on Home. Only the plain Play button takes the colour set. */
 ${page} ${c("basic", "AppActionButton")}, ${page} ${c("basic", "AppActionButton")} ${c("action", "ButtonChild")} { border-radius: 24px !important; }
@@ -60,4 +64,12 @@ ${page} ${c("action", "Green")} ${c("action", "PlayButton")}.gpfocus { backgroun
 ${page} ${c("basic", "AppButtons")} ${c("play", "MenuButton")} { border-radius: 50% !important; }
 `;
   return missing ? "" : css;
+}
+
+/** Hides Steam's footer over the art. It comes back once the controller is in the details below. */
+export function footerCSS(classes: SteamClasses): string {
+  const page = classes.page.InnerContainer, root = classes.basic.AppDetailsRoot, bar = classes.basic.PlaySection;
+  if (!page || !root || !bar) return "";
+  const details = `.${root} > :not(.${bar})`;
+  return `body:has(.${page}):not(:has(${details}.gpfocuswithin, ${details} .gpfocuswithin)) [id="Footer"] { visibility: hidden !important; }`;
 }

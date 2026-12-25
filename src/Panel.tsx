@@ -39,8 +39,9 @@ export function Panel() {
   const settings = useSettings();
   const colour = paletteKey(settings.look);
   const ps5 = settings.look === "ps5";
+  const extrasName = ps5 ? "PS5 extras" : "Xbox extras";
   const [extras, setExtras] = useState(false);
-  const toggle = (key: "enabled" | "sounds" | "clock24" | "cards" | "media" | "shortcuts" | "buttons" | "footer" | "gamePage" | "autoUpdate", label: string) => (
+  const toggle = (key: "enabled" | "instantLaunch" | "sounds" | "clock24" | "cards" | "media" | "shortcuts" | "buttons" | "footer" | "gamePage" | "autoUpdate", label: string) => (
     <PanelSectionRow>
       <ToggleField label={label} checked={settings[key]} onChange={(on: boolean) => updateSettings({ [key]: on })} />
     </PanelSectionRow>
@@ -54,29 +55,30 @@ export function Panel() {
         <DropdownItem label="Look" rgOptions={LOOKS} selectedOption={settings.look} onChange={(o) => updateSettings({ look: o.data })} />
       </PanelSectionRow>
       <PanelSectionRow>
-        <DropdownItem label="Colour" rgOptions={COLOURS} selectedOption={paletteOf(settings[colour]).id} onChange={(o) => updateSettings({ [colour]: o.data })} />
-      </PanelSectionRow>
-      <PanelSectionRow>
         <DropdownItem label="Games shown" rgOptions={SOURCES} selectedOption={settings.source} onChange={(o) => updateSettings({ source: o.data })} />
       </PanelSectionRow>
       <PanelSectionRow>
         <DropdownItem label="Order" rgOptions={SORTS} selectedOption={settings.sort} onChange={(o) => updateSettings({ sort: o.data })} />
       </PanelSectionRow>
-      {toggle("gamePage", "Full-art game page")}
+      {toggle("instantLaunch", "Launch games instantly")}
       {toggle("footer", "Steam footer")}
       {toggle("sounds", "Sounds")}
       {toggle("clock24", "24-hour clock")}
       {/* Options for this look only. Opens in place, so the
           controller's focus stays on this button. */}
-      {ps5 && <PanelSectionRow>
-        <ButtonItem layout="below" onClick={() => setExtras(!extras)}>{extras ? "Hide PS5 extras" : "PS5 extras"}</ButtonItem>
-      </PanelSectionRow>}
+      <PanelSectionRow>
+        <ButtonItem layout="below" onClick={() => setExtras(!extras)}>{extras ? `Hide ${extrasName}` : extrasName}</ButtonItem>
+      </PanelSectionRow>
     </PanelSection>
-    {ps5 && extras && <PanelSection title="PS5 extras">
-      {toggle("media", "Media tab")}
-      {toggle("shortcuts", "Library and Store")}
-      {toggle("buttons", "Play and options buttons")}
-      {toggle("cards", "Game info cards")}
+    {extras && <PanelSection title={extrasName}>
+      <PanelSectionRow>
+        <DropdownItem label="Colour" rgOptions={COLOURS} selectedOption={paletteOf(settings[colour]).id} onChange={(o) => updateSettings({ [colour]: o.data })} />
+      </PanelSectionRow>
+      {toggle("gamePage", "Full-art game page")}
+      {ps5 && toggle("media", "Media tab")}
+      {ps5 && toggle("shortcuts", "Library and Store")}
+      {ps5 && toggle("buttons", "Play and options buttons")}
+      {ps5 && toggle("cards", "Game info cards")}
     </PanelSection>}
     <PanelSection title="Updates">
       {toggle("autoUpdate", "Offer updates automatically")}

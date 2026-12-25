@@ -138,12 +138,17 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
     return () => clearTimeout(timer);
   }, [starting]);
 
+  const launch = (target: Game) => {
+    if (starting === target.appid) return; // already on its way
+    setStarting(target.appid);
+    playSound("launch");
+    void play(target);
+  };
+
   const activate = (target: TileItem) => {
     if (!target.game) return playSound("select"), target.open?.();
-    if (starting === target.game.appid) return; // already on its way
-    setStarting(target.game.appid);
-    playSound("launch");
-    void play(target.game);
+    if (!settings.instantLaunch) return playSound("select"), go.game(target.game);
+    launch(target.game);
   };
 
   const options = () => {
@@ -153,7 +158,7 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
     if (!game) return openMenu(item.label, [steamHome], anchor);
     const extra = [{ label: "Game page", run: () => go.game(game) }];
     if (achievementsOf(game)) extra.push({ label: "Achievements", run: () => go.achievements(game) });
-    openGameMenu(game, { label: game.installed ? "Play" : "Install", run: () => activate(item) }, [...extra, steamHome], anchor);
+    openGameMenu(game, { label: game.installed ? "Play" : "Install", run: () => launch(game) }, [...extra, steamHome], anchor);
   };
 
   const context: NavContext = {
@@ -213,7 +218,7 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
   };
   const tapTile = useCallback((key: string) => latestTap.current(key), []);
 
-  const verb = !game ? "Open" : starting === game.appid ? "Starting…" : game.installed ? "Play" : "Install";
+  const verb = !game ? "Open" : starting === game.appid ? "Starting…" : !settings.instantLaunch ? "View game" : game.installed ? "Play" : "Install";
   const status = (
     <div className="sh-status">
       {battery && <span className="sh-battery">{battery.charging ? "⚡ " : ""}{battery.percent}%</span>}

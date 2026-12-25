@@ -13,7 +13,7 @@ A Decky Loader plugin that replaces Steam's Home on a Steam Deck with a small co
 - `src/home/Home.tsx`, `styles.ts`: layout. Sizes are in `u()` units, 1/1280 of the screen width.
 - `src/home/xbox.tsx`: the Xbox look's layout and styles, added after `styles.ts`. Both looks share `Home.tsx` and `nav.ts`.
 - `src/home/palettes.ts`: colour sets. Each look remembers its own. Tests enforce contrast.
-- `src/gamepage/`: CSS only, over Steam's own game page, using Decky's list of Steam class names. If any name is missing it does nothing. Never rebuild that page.
+- `src/gamepage/`: CSS and L1 / R1 to switch games, over Steam's own game page, using Decky's list of Steam class names. If any name is missing it does nothing. Never rebuild that page.
 - `src/update/`: finds GitHub releases and opens Decky's update prompt.
 - `src/handover.ts`: lets a new version take over the screen straight after an update. The route patch is added once and never removed, because Steam can redraw between the old version stopping and the new one starting. Keep the registry shape.
 - `src/HomeSwitch.tsx`: falls back to Steam's own home if ours fails. Keep that working.
@@ -22,7 +22,7 @@ A Decky Loader plugin that replaces Steam's Home on a Steam Deck with a small co
 - Steam's window is 854x534 CSS pixels there, so its button bar covers the bottom 60 units. Check 1280x800 and 1280x720.
 - Steam keeps the home mounted under other pages; use `useVisible` / `onHomePage` before doing work or handling input.
 - Animate only `transform` and `opacity`, and draw only tiles near the selection.
-- Settings: what applies to any look goes in the main list; what is specific to the PS5 look goes in PS5 extras.
+- Settings: what applies to any look goes in the main list; what is specific to one look, and its colour, goes in that look's extras.
 - Steam no longer uses webpack, so older plugin lookups fail. `src/steam/gameMenu.tsx` finds the game menu with Decky's `findVar`.
 - Steam's footer bar is `#Footer` in Steam's window; hide it with `visibility` so Steam's keyboard can still measure it.
 - Steam sizes the Steam menu and Quick Access to fit between its top bar and footer, so show both while either menu is open (`useSideMenuOpen`).
