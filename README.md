@@ -24,9 +24,13 @@
 
 ## 📸 Screenshots
 
-| Xbox look | Game page, PS5 look | Game page, Xbox look |
-|:---:|:---:|:---:|
-| <img src="docs/home-xbox.jpg" alt="Home in the Xbox look"> | <img src="docs/game-ps5.jpg" alt="Game page in the PS5 look"> | <img src="docs/game-xbox.jpg" alt="Game page in the Xbox look"> |
+<table>
+  <tr><td colspan="2" align="center"><img src="docs/home-xbox.jpg" alt="Home in the Xbox look"><br><b>Xbox look</b></td></tr>
+  <tr>
+    <td width="50%" align="center"><img src="docs/game-ps5.jpg" alt="Game page in the PS5 look"><br><b>Game page, PS5 look</b></td>
+    <td width="50%" align="center"><img src="docs/game-xbox.jpg" alt="Game page in the Xbox look"><br><b>Game page, Xbox look</b></td>
+  </tr>
+</table>
 
 ## 📥 Install
 
