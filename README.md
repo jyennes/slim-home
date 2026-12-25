@@ -1,6 +1,6 @@
 # Slim Home
 
-A fast, minimal console-style home screen for Steam Deck. It is a [Decky Loader](https://decky.xyz) plugin that replaces only Steam's Home. Store, Library, Settings and Downloads open Steam's own pages.
+A fast, minimal console-style home screen for Steam Deck. It is a [Decky Loader](https://decky.xyz) plugin that replaces Steam's Home and gives Steam's game page full-screen art. Everything else opens Steam's own pages.
 
 ## Install
 

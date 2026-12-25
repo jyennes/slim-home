@@ -15,6 +15,8 @@ export interface Settings {
   buttons: boolean;
   /** Steam's footer bar, with its button prompts. */
   footer: boolean;
+  /** Full-screen art on Steam's game page. */
+  gamePage: boolean;
   palette: string;
   autoUpdate: boolean;
 }
@@ -30,6 +32,7 @@ export const DEFAULTS: Settings = {
   shortcuts: true,
   buttons: true,
   footer: true,
+  gamePage: true,
   palette: "midnight",
   autoUpdate: true,
 };

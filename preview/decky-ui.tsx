@@ -69,3 +69,11 @@ export const ToggleField = ({ label, checked, onChange }: any) => <label>{label}
 export const DropdownItem = ({ label, rgOptions, selectedOption, onChange }: any) => (
   <label>{label}<select value={selectedOption} onChange={(e) => onChange(rgOptions.find((o: any) => o.data === e.target.value))}>{rgOptions.map((o: any) => <option key={o.data} value={o.data}>{o.label}</option>)}</select></label>
 );
+
+// Steam's generated class names, as Decky lists them. ?renamed drops one, as a Steam update might.
+const names = (prefix: string, ...list: string[]) => Object.fromEntries(list.map((n) => [n, `${prefix}-${n}`]));
+export const appDetailsClasses = names("d", mode.has("renamed") ? "x" : "InnerContainer", "Header", "ScrollContainer", "AppDetailsOverviewPanel");
+export const appDetailsHeaderClasses = names("h", "TopCapsule", "HeaderBackgroundImage", "ImgContainer", "ImgSrc", "ImgBlur", "BoxSizerContainer", "BoxSizerValidRegion", "BoxSizer", "TitleImageContainer", "TitleLogo");
+export const playSectionClasses = names("p", "CloudStatusRow", "MenuButton");
+export const basicAppDetailsSectionStylerClasses = names("b", "AppDetailsRoot", "PlaySection", "AppActionButton", "AppButtons");
+export const appActionButtonClasses = names("a", "ButtonChild", "Green", "PlayButton", "ButtonText");

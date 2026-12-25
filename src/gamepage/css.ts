@@ -1,0 +1,63 @@
+// Restyles Steam's own game page: art fills the first screen with the play bar over it, and the
+// details start one screen down. Steam still builds the page, so everything on it keeps working.
+import { type Palette } from "../home/palettes.ts";
+
+type Names = Record<string, string>;
+export interface SteamClasses {
+  page: Names;
+  header: Names;
+  play: Names;
+  basic: Names;
+  action: Names;
+}
+
+/** Heights of Steam's own footer and play bar, in CSS pixels. */
+const FOOTER = 42;
+const BAR = 80;
+
+/** Returns no styles at all if Steam renamed anything used here: its normal page beats half a layout. */
+export function gamePageCSS(classes: SteamClasses, palette: Palette): string {
+  let missing = false;
+  const c = (group: keyof SteamClasses, name: string) => {
+    const value = classes[group]?.[name];
+    if (!value || /\s/.test(value)) missing = true;
+    return `.${value}`;
+  };
+  const page = c("page", "InnerContainer");
+  const css = `
+/* One colour from the end of the art to the bottom of the details, so there is no edge between them. */
+${page} { background: rgb(${palette.shade}); }
+${page} ${c("page", "Header")} { height: 100vh !important; overflow: hidden; }
+${page} :is(${c("header", "TopCapsule")}, ${c("header", "HeaderBackgroundImage")}, ${c("header", "ImgContainer")}) { height: 100% !important; }
+${page} ${c("header", "ImgContainer")} ${c("header", "ImgSrc")} { width: 100% !important; height: 100% !important; max-height: none !important; object-fit: cover; object-position: 50% 20%; }
+${page} ${c("header", "ImgBlur")} { display: none !important; }
+${page} ${c("header", "HeaderBackgroundImage")}::after { content: ""; position: absolute; inset: 0; background:
+  linear-gradient(90deg, rgba(${palette.shade}, .7), rgba(${palette.shade}, .1) 60%),
+  linear-gradient(180deg, transparent 45%, rgba(${palette.shade}, .9) 88%, rgb(${palette.shade})); }
+
+/* The logo sits above the play bar, wherever it was placed on the short header. */
+${page} ${c("header", "BoxSizerContainer")} { inset: auto auto ${FOOTER + BAR + 34}px 24px !important; width: 40vw !important; height: 26vh !important; margin: 0 !important; padding: 0 !important; }
+${page} ${c("header", "BoxSizerValidRegion")}, ${page} ${c("header", "BoxSizer")}, ${page} ${c("header", "TitleImageContainer")} { position: static !important; width: 100% !important; height: 100% !important; margin: 0 !important; transform: none !important; }
+${page} ${c("header", "TitleLogo")} { position: absolute !important; inset: auto auto 0 0 !important; width: auto !important; height: auto !important; max-width: 100% !important; max-height: 100% !important; margin: 0 !important; transform: none !important; filter: drop-shadow(0 2px 7px rgba(0, 0, 0, .65)); }
+
+${page} ${c("page", "AppDetailsOverviewPanel")} { position: relative; margin-top: -${FOOTER + BAR + 26}px; }
+${page} ${c("basic", "AppDetailsRoot")} { position: relative; }
+${page} :is(${c("page", "AppDetailsOverviewPanel")}, ${c("page", "AppDetailsOverviewPanel")} > div, ${c("basic", "AppDetailsRoot")}) { background: none !important; }
+/* Steam's blurred backdrop would cover the art. */
+${page} :has(+ ${c("basic", "AppDetailsRoot")}) { display: none !important; }
+${page} ${c("basic", "PlaySection")} { height: ${BAR}px; margin-bottom: ${FOOTER + 26 + 16}px; background: none !important; box-shadow: none !important; }
+${page} ${c("play", "CloudStatusRow")} { position: absolute !important; top: ${BAR - 4}px; left: 24px; right: 24px; justify-content: flex-start !important; opacity: .75; }
+/* Steam marks where the controller is with gpfocus classes. After the jump to the details, hide this. */
+${page} ${c("basic", "PlaySection")}:not(.gpfocuswithin) ~ ${c("play", "CloudStatusRow")} { opacity: 0; }
+${page} ${c("play", "CloudStatusRow")}::before, ${page} ${c("play", "CloudStatusRow")}::after { display: none !important; }
+
+/* Buttons like the ones on Home. Only the plain Play button takes the colour set. */
+${page} ${c("basic", "AppActionButton")}, ${page} ${c("basic", "AppActionButton")} ${c("action", "ButtonChild")} { border-radius: 24px !important; }
+${page} ${c("basic", "AppActionButton")} ${c("action", "ButtonChild")}.gpfocus { box-shadow: 0 0 0 3px rgba(255, 255, 255, .5) !important; }
+${page} ${c("action", "Green")} ${c("action", "PlayButton")} { background: rgba(${palette.accent}, .86) !important; }
+${page} ${c("action", "Green")} ${c("action", "PlayButton")}, ${page} ${c("action", "Green")} ${c("action", "PlayButton")} * { color: rgb(${palette.onAccent}) !important; }
+${page} ${c("action", "Green")} ${c("action", "PlayButton")}.gpfocus { background: rgb(${palette.accent}) !important; box-shadow: 0 0 0 3px rgba(${palette.accent}, .38) !important; }
+${page} ${c("basic", "AppButtons")} ${c("play", "MenuButton")} { border-radius: 50% !important; }
+`;
+  return missing ? "" : css;
+}

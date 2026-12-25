@@ -50,7 +50,11 @@ export function navigate(path: string) {
 }
 export const onNavigate = (f: () => void) => void listeners.add(f);
 export const page = () => history.location.pathname;
-g.SteamUIStore = { WindowStore: { GamepadUIMainWindowInstance: { m_history: history } }, m_GamepadUIAudioStore: { PlayAudioURL: (url: string) => void (g.sounds ??= []).push(url) } };
+// Steam's menus. sideMenu(1) opens the Steam menu, sideMenu(2) Quick Access, sideMenu(0) closes them.
+const menuListeners = new Set<() => void>();
+const MenuStore = { m_eOpenSideMenu: 0, [Symbol("mobx administration")]: { observe_: (f: () => void) => (menuListeners.add(f), () => menuListeners.delete(f)) } };
+g.sideMenu = (n: number) => { MenuStore.m_eOpenSideMenu = n; menuListeners.forEach((f) => f()); };
+g.SteamUIStore = { WindowStore: { GamepadUIMainWindowInstance: { m_history: history, MenuStore } }, m_GamepadUIAudioStore: { PlayAudioURL: (url: string) => void (g.sounds ??= []).push(url) } };
 
 // Updates never leave the preview: GitHub is faked, and ?update makes a newer release appear.
 g.fetch = async () => ({ ok: !query.has("offline"), status: 503, json: async () => ({

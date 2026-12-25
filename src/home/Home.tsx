@@ -5,7 +5,7 @@ import { go, play, playSound } from "../steam/actions";
 import { openGameMenu, openMenu } from "../steam/gameMenu";
 import { useBattery, useClock, useLibrary } from "../steam/hooks";
 import { achievementsOf, Game } from "../steam/library";
-import { onHomePage, useHiddenFooter, useHiddenTopBar, useVisible } from "../steam/shell";
+import { onHomePage, useHiddenFooter, useHiddenTopBar, useSideMenuOpen, useVisible } from "../steam/shell";
 import * as format from "./format";
 import { Icon, IconName } from "./icons";
 import { Button, focusedIndex, NavContext, NavState, step, Tab, TABS } from "./nav";
@@ -74,8 +74,9 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
   useEffect(() => setDoc(root.current?.ownerDocument ?? null), []);
 
   const visible = useVisible(doc);
-  useHiddenTopBar(doc, visible);
-  useHiddenFooter(doc, visible && !settings.footer);
+  const menuOpen = useSideMenuOpen();
+  useHiddenTopBar(doc, visible && !menuOpen);
+  useHiddenFooter(doc, visible && !menuOpen && !settings.footer);
   const now = useClock(visible);
   const battery = useBattery();
   const library = useLibrary(settings, visible);

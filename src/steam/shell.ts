@@ -3,7 +3,8 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import { attempt, steam } from "./globals";
 
 const HOME = "/library/home";
-const history = () => attempt(() => steam.ui?.WindowStore?.GamepadUIMainWindowInstance?.m_history);
+const mainWindow = () => attempt(() => steam.ui?.WindowStore?.GamepadUIMainWindowInstance);
+const history = () => attempt(() => mainWindow()?.m_history);
 
 /** Steam keeps the home mounted under other pages, so being mounted does not mean being visible. */
 export function onHomePage(): boolean {
@@ -30,6 +31,33 @@ export function useVisible(doc: Document | null): boolean {
     return () => doc.removeEventListener("visibilitychange", sync);
   }, [doc]);
   return onHome && shown;
+}
+
+const sideMenuOpen = () => attempt(() => mainWindow()?.MenuStore?.m_eOpenSideMenu > 0) ?? false;
+
+/** Steam's menu state is a MobX object, which offers no public way to listen, so use its internals. */
+function watchSideMenus(notify: () => void): () => void {
+  const stop = attempt(() => {
+    const store = mainWindow().MenuStore;
+    const mobx = store[Object.getOwnPropertySymbols(store).find((s) => s.description === "mobx administration")!];
+    return (mobx.observe_ ?? mobx.observe).call(mobx, () => notify());
+  });
+  return typeof stop === "function" ? stop : () => {};
+}
+
+/**
+ * True while the Steam menu or Quick Access is open, and until it has slid away. Steam sizes both to
+ * fit between its own bars, so hiding those then leaves gaps above and below the menu.
+ */
+export function useSideMenuOpen(): boolean {
+  const open = useSyncExternalStore(watchSideMenus, sideMenuOpen);
+  const [shown, setShown] = useState(open);
+  useEffect(() => {
+    if (open) return setShown(true);
+    const timer = setTimeout(() => setShown(false), 300);
+    return () => clearTimeout(timer);
+  }, [open]);
+  return open || shown;
 }
 
 const MARK = "data-slim-home-hidden";

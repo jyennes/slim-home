@@ -33,7 +33,7 @@ function Updates() {
 export function Panel() {
   const settings = useSettings();
   const [extras, setExtras] = useState(false);
-  const toggle = (key: "enabled" | "sounds" | "clock24" | "cards" | "media" | "shortcuts" | "buttons" | "footer" | "autoUpdate", label: string) => (
+  const toggle = (key: "enabled" | "sounds" | "clock24" | "cards" | "media" | "shortcuts" | "buttons" | "footer" | "gamePage" | "autoUpdate", label: string) => (
     <PanelSectionRow>
       <ToggleField label={label} checked={settings[key]} onChange={(on: boolean) => updateSettings({ [key]: on })} />
     </PanelSectionRow>
@@ -62,6 +62,7 @@ export function Panel() {
       </PanelSectionRow>
     </PanelSection>
     {extras && <PanelSection title="PS5 extras">
+      {toggle("gamePage", "Full-art game page")}
       {toggle("media", "Media tab")}
       {toggle("shortcuts", "Library and Store")}
       {toggle("buttons", "Play and options buttons")}
