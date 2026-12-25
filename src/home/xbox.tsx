@@ -79,14 +79,17 @@ export const XBOX_CSS = `
 /* Stats go under the tiles, so the row moves up to make room. */
 .sh-stage[data-stats=true] .sh-tile { bottom: ${u(134)}; }
 .sh-stage[data-stats=true][data-footer=false] .sh-tile { bottom: ${u(96)}; }
-/* Four cards as wide as the row, lined up with it. */
+/* Four cards as wide as the row, lined up with it, in the same colour as the top buttons. */
 .sh-stage[data-cards=true] .sh-tile { bottom: ${u(224)}; }
 .sh-stage[data-cards=true][data-footer=false] .sh-tile { bottom: ${u(188)}; }
 .sh-stage[data-cards=true] .xb-note { bottom: ${u(456)}; }
 .sh-row[data-away=true] { opacity: 1; }
 .sh-cards { position: absolute; left: ${u(TILE.left)}; right: ${u(TILE.left)}; bottom: ${u(84)}; height: ${u(118)}; margin: 0; gap: ${u(TILE.gap)}; }
 .sh-stage[data-footer=false] .sh-cards { bottom: ${u(48)}; }
-.sh-card { width: ${u(272)}; padding: ${u(13)} ${u(16)}; border-radius: ${u(9)}; }
+.sh-card { width: ${u(272)}; padding: ${u(13)} ${u(16)}; border-radius: ${u(9)}; background: rgba(var(--sh-shade), .6); color: var(--sh-text); }
+.sh-card small { color: var(--sh-dim); }
+.sh-bar { background: rgba(255, 255, 255, .2); }
+.sh-bar i { background: var(--sh-text); }
 .sh-card[data-focus=true] { transform: none; box-shadow: 0 0 0 ${u(2)} rgb(var(--sh-shade)), 0 0 0 ${u(6)} var(--sh-focus), 0 0 ${u(14)} ${u(5)} rgba(var(--sh-accent), .6); }
 .xb-stats { position: absolute; left: 0; bottom: ${u(74)}; width: ${u(TILE.small)}; height: ${u(46)}; font-size: ${u(17)}; line-height: ${u(23)}; white-space: nowrap; text-shadow: 0 ${u(1)} ${u(4)} #000; color: var(--sh-dim); transition: transform .2s cubic-bezier(.2,.7,.3,1); }
 .sh-stage[data-footer=false] .xb-stats { bottom: ${u(36)}; }
