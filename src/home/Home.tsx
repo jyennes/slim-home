@@ -11,7 +11,7 @@ import { useButtons, useLaunch, useSwipe } from "./controls";
 import * as format from "./format";
 import { Icon } from "./icons";
 import { type Button, focusedIndex, LOOP_LEAST, NavContext, NavState, placesAround, scrollRow, step, Tab, TABS, turnTo, wrap } from "./nav";
-import { Backdrop, GameFacts, Logo, PS5_PITCH, ps5Spot, Tile, TileItem, TopItem } from "./parts";
+import { Backdrop, GameFacts, Logo, PS5_PITCH, ps5Spot, Starting, Tile, TileItem, TopItem } from "./parts";
 import { paletteKey, paletteOf, paletteVars } from "./palettes";
 import { CSS } from "./styles";
 import { CINEMA_CSS, CinemaInfo, CinemaProgress, CINEMA_PITCH, cinemaRange, cinemaSpot } from "./cinema";
@@ -360,12 +360,12 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
         </>}
         {(xbox || docked || gallery) && launching && game && <div className="xb-launch">
           <div className="sh-logo"><Logo key={game.appid} game={game} /></div>
-          <div className="sh-meta">Starting…</div>
+          <div className="sh-meta"><Starting /></div>
         </div>}
         {library && ps5 && <div className="sh-hub">
           <div className="sh-logo">{game ? <Logo key={game.appid} game={game} /> : <div className="sh-title">{item.label}</div>}</div>
           <div className="sh-meta">
-            {launching ? "Starting…" : game
+            {launching ? <Starting /> : game
               ? [format.lastPlayed(game.lastPlayed), game.installed && game.sizeOnDisk ? format.gigabytes(game.sizeOnDisk) : ""].filter(Boolean).join("  ·  ")
               : empty}
           </div>

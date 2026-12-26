@@ -37,8 +37,8 @@ export function showCover(home: HTMLElement, gameid: string, onPage: () => boole
   cover.dataset.slimHomeCover = "";
   cover.style.zIndex = "2147483000";
   stage.removeAttribute("tabindex");
-  // Only what is new fades in. The rest is already on screen, so draw it at once.
-  cover.querySelectorAll<HTMLElement>("*").forEach((el) => !el.matches(".xb-launch") && el.style?.setProperty("animation", "none"));
+  // Only what is new fades in. The rest is already on screen, so draw it at once. The dots keep moving.
+  cover.querySelectorAll<HTMLElement>("*").forEach((el) => !el.matches(".xb-launch, .sh-dots i") && el.style?.setProperty("animation", "none"));
   cover.querySelectorAll("img").forEach((img) => (img.decoding = "sync"));
   // A copied canvas is empty.
   const drawn = home.querySelectorAll("canvas");

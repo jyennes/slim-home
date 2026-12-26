@@ -147,6 +147,9 @@ export function GameFacts({ game, lastPlayed }: { game: Game; lastPlayed?: boole
   );
 }
 
+/** Under the name while a game starts. The dots show that the Deck has not frozen. */
+export const Starting = () => <>Starting<span className="sh-dots"><i /><i /><i /></span></>;
+
 export function Logo({ game }: { game: Game }) {
   const [url, setUrl] = useState<string | null>();
   useEffect(() => {

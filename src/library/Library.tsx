@@ -5,7 +5,7 @@ import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useButtons, useLaunch, useSwipe } from "../home/controls";
 import * as format from "../home/format";
 import { type Button } from "../home/nav";
-import { Backdrop, Cover, Logo } from "../home/parts";
+import { Backdrop, Cover, Logo, Starting } from "../home/parts";
 import { paletteKey, paletteOf, paletteVars } from "../home/palettes";
 import { CSS, u } from "../home/styles";
 import { type Settings, useSettings } from "../settings";
@@ -207,7 +207,7 @@ export function Library({ onShowSteamLibrary }: { onShowSteamLibrary: () => void
         {library && !games.length && <div className="lb-note">{FILTERS.find(({ id }) => id === filter)!.empty}</div>}
         {launching && game && <div className="xb-launch">
           <div className="sh-logo"><Logo key={game.appid} game={game} /></div>
-          <div className="sh-meta">Starting…</div>
+          <div className="sh-meta"><Starting /></div>
         </div>}
       </Focusable>
     </div>

@@ -3,7 +3,7 @@
 import { achievementsOf, type Game } from "../steam/library";
 import * as format from "./format";
 import { Icon, type IconName } from "./icons";
-import type { TileSpot } from "./parts";
+import { Starting, type TileSpot } from "./parts";
 import { u } from "./styles";
 
 const CARD = { big: 210, small: 176, height: 315, gap: 20, left: 600 };
@@ -48,7 +48,7 @@ export function CinemaInfo({ game, title, icon = "library", short, verb, launchi
       <div key={game?.appid ?? title}>
         {game && <div className="cn-kicker">{format.lastPlayed(game.lastPlayed)}</div>}
         <div className="cn-title" style={{ fontSize: u(format.titleSize(title, TITLE_WIDTH)) }}>{title}</div>
-        <div className="cn-details">{launching ? "Starting…" : details}</div>
+        <div className="cn-details">{launching ? <Starting /> : details}</div>
       </div>
       <div className="cn-play" role="button" onClick={onPlay}>
         <i><Icon name={game ? "play" : icon} /></i>

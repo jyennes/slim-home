@@ -84,6 +84,12 @@ export const CSS = `
 .sh-top, .sh-actions, .sh-cards, .sh-facts, .xb-details, .cn-kicker, .cn-play, .cn-progress, .dk-dock { transition: opacity .2s; }
 .sh-stage[data-launching=true] :is(.sh-top, .sh-row, .sh-actions, .sh-cards, .sh-facts, .xb-details, .cn-kicker, .cn-play, .cn-progress, .dk-dock) { opacity: 0; pointer-events: none; }
 .sh-stage[data-launching=true] .sh-row .sh-tile { pointer-events: none; }
+/* Three dots that swell in turn. Without motion they are plain dots. */
+.sh-dots { display: inline-flex; gap: ${u(5)}; margin-left: ${u(8)}; }
+.sh-dots i { width: ${u(6)}; height: ${u(6)}; border-radius: 50%; background: currentColor; animation: sh-dot 1.4s ease-in-out infinite; }
+.sh-dots i:nth-child(2) { animation-delay: .2s; }
+.sh-dots i:nth-child(3) { animation-delay: .4s; }
+@keyframes sh-dot { 0%, 70%, 100% { opacity: .4; transform: none; } 35% { opacity: 1; transform: translateY(-60%); } }
 
 @media (prefers-reduced-motion: reduce) {
   .sh-root *, .sh-root *::before { transition: none !important; animation: none !important; }
