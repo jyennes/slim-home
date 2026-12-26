@@ -5,7 +5,6 @@ import type { Settings } from "../settings";
 import type { Battery } from "../steam/hooks";
 import type { Game } from "../steam/library";
 import type { Profile } from "../steam/profile";
-import type { ReactNode } from "react";
 import * as format from "./format";
 import { Icon } from "./icons";
 import type { TileSpot, TopItem } from "./parts";
@@ -34,31 +33,11 @@ export function gallerySpot(layout: Layout, index: number, selected: number, fir
   return { x: start + (index > selected ? big - small : 0), scale: index === selected ? 1 : small / big, turn: angled ? Math.sign(selected - index) * TURN : undefined };
 }
 
-interface TopProps {
+interface BarProps {
   profile?: Profile;
   items: TopItem[];
   /** The focused button, or -1. */
   focused: number;
-  children: ReactNode;
-}
-
-/** Everything in one pill at the right. For the other looks, with "Floating menus": this look has its own bar. */
-export function PillTop({ profile, items, focused, children }: TopProps) {
-  return (
-    <div className="sh-top">
-      {items.map(({ icon, label, open }, i) => (
-        <div key={icon} className="gl-icon" role="button" aria-label={label} data-focus={focused === i} onClick={open}>
-          <Icon name={icon} />
-          <span>{label}</span>
-        </div>
-      ))}
-      {children}
-      {profile?.avatar && <img className="gl-avatar" src={profile.avatar} alt="" />}
-    </div>
-  );
-}
-
-interface BarProps extends Omit<TopProps, "children"> {
   clock: string;
   battery?: Battery;
 }
@@ -108,21 +87,6 @@ export function GalleryInfo({ game, title, note }: { game?: Game; title: string;
 
 const shelf = ".sh-stage[data-layout=shelf]";
 const banner = ".sh-stage[data-layout=banner]";
-
-/** The pill, for the other looks: see floating.ts. */
-export const BAR_CSS = `
-/* Translucent, not a live blur of what is behind it, which would slow the home. */
-.sh-top { top: ${u(14)}; left: auto; right: ${u(20)}; height: ${u(46)}; gap: ${u(5)}; padding: 0 ${u(6)}; border-radius: ${u(23)}; background: rgba(var(--sh-shade), .62); box-shadow: inset 0 0 0 ${u(1)} rgba(255,255,255,.14), 0 ${u(4)} ${u(16)} rgba(0,0,0,.22); }
-.gl-icon { position: relative; width: ${u(36)}; height: ${u(36)}; border-radius: 50%; display: grid; place-items: center; color: rgba(255,255,255,.86); }
-.gl-icon svg { width: ${u(24)}; height: ${u(24)}; stroke-width: 2.1; }
-/* The name of the selected button, in a small pill of its own. */
-.gl-icon span { position: absolute; top: ${u(45)}; left: 50%; transform: translateX(-50%); padding: 0 ${u(11)}; border-radius: ${u(13)}; background: rgba(var(--sh-shade), .86); font-size: ${u(16)}; line-height: ${u(26)}; font-weight: 600; white-space: nowrap; opacity: 0; z-index: 1; }
-.gl-icon[data-focus=true] { background: var(--sh-focus); color: var(--sh-on-focus); }
-.gl-icon[data-focus=true] span { color: var(--sh-text); opacity: 1; }
-.sh-status { margin: 0 ${u(10)}; gap: ${u(16)}; font-size: ${u(19)}; font-weight: 600; }
-.sh-battery { color: inherit; font-size: inherit; }
-.gl-avatar { width: ${u(32)}; height: ${u(32)}; border-radius: 50%; object-fit: cover; }
-`;
 
 export const GALLERY_CSS = `
 .sh-top { top: ${u(18)}; left: ${u(24)}; right: ${u(24)}; height: ${u(52)}; gap: ${u(8)}; font-size: ${u(24)}; font-weight: 600; font-variant-numeric: tabular-nums; text-shadow: 0 ${u(1)} ${u(5)} rgba(0,0,0,.6); }

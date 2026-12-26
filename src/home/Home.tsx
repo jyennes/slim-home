@@ -18,8 +18,7 @@ import { Dock, DockCaption, DockName, DOCK_PITCH, DOCK_SHOWN, dockSpot } from ".
 import { neighbourOf, turnPage } from "./grid";
 import { lookCSS } from "./looks";
 import { MOSAIC_PITCH, MosaicFoot, mosaicRange, mosaicSpot, MosaicTop, Wells } from "./mosaic";
-import { FLOAT_BAR_CSS, FLOAT_DOCK_CSS } from "./floating";
-import { GalleryInfo, galleryPitch, galleryShown, gallerySpot, GalleryTop, PillTop, SHELF_REACH } from "./gallery";
+import { GalleryInfo, galleryPitch, galleryShown, gallerySpot, GalleryTop, SHELF_REACH } from "./gallery";
 import { SHOWN, TileStats, XBOX_PITCH, xboxSpot, XboxTop } from "./xbox";
 
 const SHORTCUTS: TopItem[] = [
@@ -96,11 +95,7 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
   const docked = dock || mosaic;
   /** Tiles that fit, in the looks where the row stands still while the selection moves along it. */
   const shown = xbox ? SHOWN : dock ? DOCK_SHOWN : gallery ? galleryShown(layout) : 0;
-  const floats = floating(settings);
-  const ownBar = ps5 ? "ps5" : xbox ? settings.xboxBar : docked ? "dock" : gallery ? "gallery" : settings.cinemaBar;
-  /** One pill at the right in place of the look's own bar. With tabs, they stay at the left. The dock stays where it is. */
-  const float = floats.floatBar && !gallery && ownBar !== "none";
-  const bar = float && (ownBar === "xbox" || ownBar === "text") ? "pill" : ownBar;
+  const bar = ps5 ? "ps5" : xbox ? settings.xboxBar : docked ? "dock" : gallery ? "gallery" : settings.cinemaBar;
   /** The Xbox bar, with buttons or words. */
   const xboxBar = bar === "xbox" || bar === "text";
   // The PS5 look can hide parts of its bar. In the Cinema look the bar is whole.
@@ -113,17 +108,17 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
 
   const visible = useVisible(doc, onHomePage);
   // Steam's bars come back while a side menu is open, or there would be gaps above and below it. A floating one is meant to have them.
-  const menuOpen = useSideMenuOpen() && !floats.floatSides;
+  const menuOpen = useSideMenuOpen() && !floating(settings).floatSides;
   useHiddenTopBar(doc, visible && !menuOpen);
   useHiddenFooter(doc, visible && !menuOpen && !settings.footer);
   const now = useClock(visible);
   const battery = useBattery();
   const library = useLibrary(settings, visible);
-  const profile = useProfile((xboxBar || docked || gallery || float) && visible);
+  const profile = useProfile((xboxBar || docked || gallery) && visible);
 
   const [saved, setNav] = useState(remembered);
   const tabs = bar !== "ps5" ? NO_TABS : media ? TABS : ONLY_GAMES;
-  const topItems = bar === "none" ? NO_ITEMS : bar === "text" ? TEXT_TOP : xboxBar || docked ? FULL_TOP : bar === "gallery" || bar === "pill" ? GALLERY_TOP : shortcuts ? [...SHORTCUTS, ...TOP_ICONS] : TOP_ICONS;
+  const topItems = bar === "none" ? NO_ITEMS : bar === "text" ? TEXT_TOP : xboxBar || docked ? FULL_TOP : bar === "gallery" ? GALLERY_TOP : shortcuts ? [...SHORTCUTS, ...TOP_ICONS] : TOP_ICONS;
   const topCount = tabs.length + topItems.length;
   // Settings can take away the part of the screen that was selected.
   const nav: NavState = {
@@ -275,7 +270,7 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
   const places = loop ? placesAround(shelfAt, tiles.length, SHELF_REACH) : tiles.map((_, i) => i).filter((i) => i >= from && i <= to);
   return (
     <div className="sh-root" data-slim-home="" ref={root} style={paletteVars(paletteOf(settings[paletteKey(settings.look)]))}>
-      <style>{lookCSS(settings.look, xboxBar)}{float && (docked ? FLOAT_DOCK_CSS : FLOAT_BAR_CSS)}</style>
+      <style>{lookCSS(settings.look, xboxBar)}</style>
       <Focusable
         {...handlers}
         autoFocus
@@ -297,10 +292,7 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
         {mosaic && art && <div className="ms-over">{background === "blurred" && <Backdrop game={game} soft />}</div>}
         {shelf && settings.galleryBackground === "blurred" && <div className="gl-soft"><Backdrop game={game} soft /></div>}
 
-        {bar === "none" ? null : bar === "gallery" ? <GalleryTop profile={profile} items={topItems} focused={nav.zone === "top" ? nav.top : -1} clock={format.clock(now, settings.clock24)} battery={battery} /> : bar === "pill" || (float && bar === "ps5") ? <>
-          {tabs.length > 0 && <div className="sh-top fl-tabs">{tabList}</div>}
-          <PillTop profile={profile} items={topItems} focused={nav.zone === "top" ? nav.top - tabs.length : -1}>{status}</PillTop>
-        </> : mosaic ? <MosaicTop profile={profile} title={nav.zone === "top" ? topItems[nav.top].label : item.label} note={nav.zone === "top" ? "" : empty || ""}>{status}</MosaicTop> : dock ? <XboxTop profile={profile} items={NO_ITEMS} text={false} focused={-1}>{status}</XboxTop> : xboxBar ? <XboxTop profile={profile} items={topItems} text={bar === "text"} focused={nav.zone === "top" ? nav.top : -1}>{status}</XboxTop> : <div className="sh-top">
+        {bar === "none" ? null : bar === "gallery" ? <GalleryTop profile={profile} items={topItems} focused={nav.zone === "top" ? nav.top : -1} clock={format.clock(now, settings.clock24)} battery={battery} /> : mosaic ? <MosaicTop profile={profile} title={nav.zone === "top" ? topItems[nav.top].label : item.label} note={nav.zone === "top" ? "" : empty || ""}>{status}</MosaicTop> : dock ? <XboxTop profile={profile} items={NO_ITEMS} text={false} focused={-1}>{status}</XboxTop> : xboxBar ? <XboxTop profile={profile} items={topItems} text={bar === "text"} focused={nav.zone === "top" ? nav.top : -1}>{status}</XboxTop> : <div className="sh-top">
           {tabList}
           {shortcuts && SHORTCUTS.map(({ icon, label, open }, i) => (
             <div key={icon} className="sh-tab sh-shortcut" role="button" data-focus={nav.zone === "top" && nav.top === i + tabs.length} onClick={open}>

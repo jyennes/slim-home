@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Icon } from "./home/icons";
 import { paletteKey, PALETTES, paletteOf } from "./home/palettes";
 import { lastError } from "./HomeSwitch";
-import { floating, Settings, SORTS, updateSettings, useSettings } from "./settings";
+import { Settings, SORTS, updateSettings, useSettings } from "./settings";
 import { Support } from "./Support";
 import { check, CURRENT, offer, setTestVersions, useUpdate } from "./update/updater";
 
@@ -114,15 +114,12 @@ export function Panel() {
   const dock = settings.look === "dock";
   const mosaic = settings.look === "mosaic";
   const gallery = settings.look === "gallery";
-  const { floatBar } = floating(settings);
-  // Floating Home buttons draw icons and text the same way, so they are one choice, which keeps the saved one.
-  const cinemaBars = floatBar ? [{ data: settings.cinemaBar === "text" ? "text" : "xbox", label: "Buttons" }, ...CINEMA_BARS.slice(XBOX_BARS.length)] : CINEMA_BARS;
   const optionsName = `${LOOKS.find((look) => look.data === settings.look)?.label} options`;
   const [options, setOptions] = useState(false);
   // Decided when the panel opens, so nothing above moves while the controller is on it.
   const { update } = useUpdate();
   const [updateFirst] = useState(!!update);
-  const toggle = (key: "enabled" | "library" | "libraryWide" | "instantLaunch" | "clock24" | "cards" | "media" | "shortcuts" | "buttons" | "footer" | "thinBars" | "floatMenus" | "floatBar" | "floatSides" | "floatOptions" | "gamePage" | "galleryAngled" | "autoUpdate", label: string) => (
+  const toggle = (key: "enabled" | "library" | "libraryWide" | "instantLaunch" | "clock24" | "cards" | "media" | "shortcuts" | "buttons" | "footer" | "thinBars" | "floatMenus" | "floatSides" | "floatOptions" | "gamePage" | "galleryAngled" | "autoUpdate", label: string) => (
     <PanelSectionRow>
       <ToggleField label={label} checked={settings[key]} onChange={(on: boolean) => updateSettings({ [key]: on })} />
     </PanelSectionRow>
@@ -155,9 +152,9 @@ export function Panel() {
         <ButtonItem layout="below" onClick={() => setOptions(!options)}>{options ? `Hide ${optionsName}` : optionsName}</ButtonItem>
       </PanelSectionRow>
       {options && <>
-        {xbox && !floatBar && choice("xboxBar", "Top bar", XBOX_BARS)}
+        {xbox && choice("xboxBar", "Top bar", XBOX_BARS)}
         {xbox && choice("xboxBottom", "Bottom", XBOX_BOTTOMS)}
-        {cinema && choice("cinemaBar", "Top bar", cinemaBars)}
+        {cinema && choice("cinemaBar", "Top bar", CINEMA_BARS)}
         {cinema && choice("cinemaBottom", "Bottom", CINEMA_BOTTOMS)}
         {dock && choice("dockBackground", "Background", DOCK_BACKGROUNDS)}
         {mosaic && choice("mosaicTheme", "Theme", MOSAIC_THEMES)}
@@ -199,8 +196,6 @@ export function Panel() {
       {toggle("clock24", "24-hour clock")}
       {toggle("floatMenus", "Floating menus")}
       {settings.floatMenus && <>
-        {/* The Spotlight look always has this bar. */}
-        {!gallery && toggle("floatBar", "Home buttons")}
         {toggle("floatSides", "Sidebars")}
         {toggle("floatOptions", "Options menu")}
       </>}

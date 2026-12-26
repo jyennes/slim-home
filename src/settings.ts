@@ -41,10 +41,9 @@ export interface Settings {
   galleryBackground: "blurred" | "sharp";
   /** Covers beside the selected one are turned towards it. */
   galleryAngled: boolean;
-  /** Menus as floating pills and cards, in any look. Read the parts with `floating`, as this turns all of them off. */
+  /** Steam's menus as floating cards, in any look. Read the parts with `floating`, as this turns all of them off. */
   floatMenus: boolean;
-  /** Home's own buttons, Steam's sidebars, and the options of a game. */
-  floatBar: boolean;
+  /** Steam's sidebars, and the options of a game. */
   floatSides: boolean;
   floatOptions: boolean;
   /** Steam's footer bar, with its button prompts. */
@@ -95,7 +94,6 @@ export const DEFAULTS: Settings = {
   galleryBackground: "blurred",
   galleryAngled: false,
   floatMenus: false,
-  floatBar: true,
   floatSides: true,
   floatOptions: true,
   footer: true,
@@ -110,7 +108,7 @@ export const DEFAULTS: Settings = {
   autoUpdate: true,
 };
 
-const FLOATS = ["floatBar", "floatSides", "floatOptions"] as const;
+const FLOATS = ["floatSides", "floatOptions"] as const;
 /** Which menus float now. */
 export const floating = (settings: Settings) =>
   Object.fromEntries(FLOATS.map((part) => [part, settings.floatMenus && settings[part]])) as Record<(typeof FLOATS)[number], boolean>;
@@ -133,12 +131,14 @@ export function upgrade({ hints, xboxCards, tileStats, cinemaProgress, ...saved 
     saved.mosaicBackground = saved.mosaicBackground === "art" ? "sharp" : "plain";
   }
   // 0.8.0-beta.15 had a switch for each menu, all off, and none for the whole.
-  if (saved.floatMenus === undefined && "floatBar" in saved) {
+  if (saved.floatMenus === undefined && "floatSides" in saved) {
     saved.floatMenus = FLOATS.some((part) => saved[part]);
     if (!saved.floatMenus) for (const part of FLOATS) delete saved[part];
   }
   // Button prompts could float until 0.8.0-beta.17.
   delete saved.floatPrompts;
+  // Home's own buttons could float until 0.8.0-beta.20. It took every look's own bar away.
+  delete saved.floatBar;
   // 0.4.0 called the footer setting "hints".
   return { ...DEFAULTS, ...(typeof hints === "boolean" && { footer: hints }), ...saved };
 }
