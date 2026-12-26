@@ -14,7 +14,7 @@
 
 ## ✨ Features
 
-- 🎮 **Five looks:** PS5, Xbox, Cinema, Dock or Gallery, each with its own layout and eight colours. Dock can use game art or a plain dark or light background, and Gallery has two layouts.
+- 🎮 **Six looks:** PS5, Xbox, Cinema, Dock, Mosaic or Gallery, each with its own layout and eight colours. Dock and Mosaic can use game art or a plain dark or light background, and Gallery has two layouts.
 - 🖼️ **Full-screen art** on Home and on Steam's game page.
 - ⚡ **Light and quick,** even with a big library.
 - 📊 **Game info at a glance:** time played, achievements, reviews and last played.

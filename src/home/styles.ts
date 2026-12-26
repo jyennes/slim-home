@@ -64,7 +64,6 @@ export const CSS = `
 .sh-button { min-width: ${u(188)}; height: ${u(52)}; padding: 0 ${u(30)}; border-radius: ${u(26)}; display: grid; place-items: center; font-size: ${u(20)}; font-weight: 600;
   background: rgba(255,255,255,.2); transition: transform .15s; }
 .sh-button svg { width: ${u(26)}; height: ${u(26)}; }
-.sh-button[data-main=true] { background: rgba(var(--sh-accent), .86); color: var(--sh-on-focus); }
 .sh-button[data-round=true] { min-width: 0; width: ${u(52)}; padding: 0; }
 .sh-button[data-focus=true] { background: var(--sh-focus); color: var(--sh-on-focus); transform: scale(1.05); box-shadow: 0 0 0 ${u(4)} rgba(var(--sh-accent), .38); }
 .sh-cards { display: flex; gap: ${u(16)}; height: ${u(132)}; margin-top: ${u(22)}; }

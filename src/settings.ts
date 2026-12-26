@@ -2,7 +2,7 @@ import { useSyncExternalStore } from "react";
 
 export interface Settings {
   enabled: boolean;
-  look: "ps5" | "xbox" | "cinema" | "dock" | "gallery";
+  look: "ps5" | "xbox" | "cinema" | "dock" | "mosaic" | "gallery";
   source: "installed" | "all" | "favorites";
   sort: "recent" | "name" | "playtime";
   /** Choosing a game starts it. Off opens its page first. */
@@ -25,6 +25,8 @@ export interface Settings {
   cinemaBottom: "progress" | "details" | "none";
   /** Behind the games in the Dock look: the selected game's art, or a plain colour. */
   dockBackground: "art" | "dark" | "light";
+  /** Behind the tiles in the Mosaic look: dotted paper, light or dark, or the selected game's art. */
+  mosaicBackground: "light" | "dark" | "art";
   /** The Gallery look: the selected game in the middle over blurred art, or covers along the bottom under sharp art. */
   galleryLayout: "shelf" | "banner";
   /** Steam's footer bar, with its button prompts. */
@@ -36,6 +38,7 @@ export interface Settings {
   xboxPalette: string;
   cinemaPalette: string;
   dockPalette: string;
+  mosaicPalette: string;
   galleryPalette: string;
   autoUpdate: boolean;
   /** Offer test versions too. Unset until chosen, or until a test version is installed. */
@@ -58,6 +61,7 @@ export const DEFAULTS: Settings = {
   cinemaBar: "xbox",
   cinemaBottom: "progress",
   dockBackground: "art",
+  mosaicBackground: "light",
   galleryLayout: "shelf",
   footer: true,
   gamePage: true,
@@ -65,6 +69,7 @@ export const DEFAULTS: Settings = {
   xboxPalette: "green",
   cinemaPalette: "amber",
   dockPalette: "midnight",
+  mosaicPalette: "violet",
   galleryPalette: "midnight",
   autoUpdate: true,
 };

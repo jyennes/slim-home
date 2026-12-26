@@ -31,7 +31,7 @@ export const PALETTES: Palette[] = [
   { id: "amber", name: "Amber", shade: "12, 9, 4", glow: "104, 72, 20", panel: "58, 41, 14", accent: "240, 178, 50", onAccent: "28, 18, 2", ...dark },
 ];
 
-/** The Dock look's plain backgrounds, the same in every set. On light, a set's glow takes the place of its accent. */
+/** The plain backgrounds of the Dock and Mosaic looks, the same in every set. On light, a set's glow takes the place of its accent. */
 export const PLAIN_COLOURS = {
   dark: { back: "42, 43, 47", text: "255, 255, 255", dim: "200, 203, 210" },
   light: { back: "235, 236, 239", text: "38, 40, 46", dim: "84, 88, 98" },
@@ -40,7 +40,7 @@ export const PLAIN_COLOURS = {
 export const paletteOf = (id: string): Palette => PALETTES.find((p) => p.id === id) ?? PALETTES[0];
 
 /** Each look remembers its own colour. */
-export const paletteKey = (look: Settings["look"]) => (({ ps5: "palette", xbox: "xboxPalette", cinema: "cinemaPalette", dock: "dockPalette", gallery: "galleryPalette" }) as const)[look] ?? "palette";
+export const paletteKey = (look: Settings["look"]) => (({ ps5: "palette", xbox: "xboxPalette", cinema: "cinemaPalette", dock: "dockPalette", mosaic: "mosaicPalette", gallery: "galleryPalette" }) as const)[look] ?? "palette";
 
 export const paletteVars = (p: Palette) =>
   ({

@@ -32,6 +32,7 @@ if (!query.has("broken")) {
 }
 g.appStore = {
   GetCustomVerticalCapsuleURLs: (a: any) => a.i === 7 ? ["data:image/png;base64,broken"] : [scene(a.i, 600, 900)],
+  GetCustomLandscapeImageURLs: (a: any) => [scene(a.i, 460, 215)],
   GetCustomHeroImageURLs: (a: any) => [scene(a.i, 1920, 620)],
   GetCustomLogoImageURLs: (a: any) => a.i === 4 || a.i === 12 ? [] : [logo(a.display_name)],
 };

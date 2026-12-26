@@ -12,6 +12,8 @@ interface SwipeOptions {
   pitch: () => number;
   /** Moves the selection. False when there is nothing further that way. */
   move: (by: 1 | -1) => boolean;
+  /** Moves are whole pages, so a flick turns one and does not run on. */
+  paged?: () => boolean;
 }
 
 /** Less than this is a tap. */
@@ -21,7 +23,7 @@ const GLIDE = 180;
 const GLIDE_STEP = 50;
 const GLIDE_MOST = 8;
 
-export function createSwipe({ pitch, move }: SwipeOptions) {
+export function createSwipe({ pitch, move, paged }: SwipeOptions) {
   let start: SwipePoint | undefined;
   let recent: SwipePoint[] = [];
   let moved = 0;
@@ -76,6 +78,7 @@ export function createSwipe({ pitch, move }: SwipeOptions) {
       let left = Math.max(-GLIDE_MOST, Math.min(GLIDE_MOST, Math.round((speed * GLIDE) / pitch())));
       // A quick short flick still means one tile.
       if (!left && !moved && Math.abs(speed) > 0.15) left = Math.sign(dx);
+      if (paged?.()) left = moved ? 0 : Math.sign(left);
       if (!left) return;
       const way = left > 0 ? 1 : -1;
       const step = () => {

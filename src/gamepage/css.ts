@@ -27,21 +27,26 @@ export function gamePageCSS(classes: SteamClasses, palette: Palette, look: Setti
   const page = c("page", "InnerContainer");
   // Home's art is dark at the side in the PS5 look, and only at the bottom in the Xbox and Gallery looks.
   const side = look === "xbox" || look === "gallery" ? "" : `linear-gradient(90deg, rgba(${palette.shade}, .7), rgba(${palette.shade}, .1) 60%),`;
-  const ps5 = () => `/* Buttons like the ones on Home. Only the plain Play button takes the colour set. */
-${page} ${c("basic", "AppActionButton")}, ${page} ${c("basic", "AppActionButton")} ${c("action", "ButtonChild")} { border-radius: 24px !important; }
-${page} ${c("basic", "AppActionButton")} ${c("action", "ButtonChild")}.gpfocus { box-shadow: 0 0 0 3px rgba(255, 255, 255, .5) !important; }
-${page} ${c("action", "Green")} ${c("action", "PlayButton")} { background: rgba(${palette.accent}, .86) !important; }
-${page} ${c("action", "Green")} ${c("action", "PlayButton")}, ${page} ${c("action", "Green")} ${c("action", "PlayButton")} * { color: rgb(${palette.onAccent}) !important; }
-${page} ${c("action", "Green")} ${c("action", "PlayButton")}.gpfocus { background: rgb(${palette.accent}) !important; box-shadow: 0 0 0 3px rgba(${palette.accent}, .38) !important; }
-${page} ${c("basic", "AppButtons")} ${c("play", "MenuButton")} { border-radius: 50% !important; }
+  const play = `${page} ${c("action", "Green")} ${c("action", "PlayButton")}`;
+  const menu = `${page} ${c("basic", "AppButtons")} ${c("play", "MenuButton")}`;
+  const child = `${page} ${c("basic", "AppActionButton")} ${c("action", "ButtonChild")}`;
+  // Play and the round buttons rest as the same glass, and only the selected one takes the colour set.
+  // Install and Update keep Steam's own colours.
+  const buttons = (ring: string) => `
+${page} ${c("action", "Green")} { background: none !important; }
+:is(${play}, ${menu}):not(.gpfocus) { background: rgba(255, 255, 255, .2) !important; }
+${play}:not(.gpfocus), ${play}:not(.gpfocus) *, ${menu}:not(.gpfocus) { color: #fff !important; }
+:is(${play}, ${menu}).gpfocus { background: rgb(${palette.accent}) !important; }
+${play}.gpfocus, ${play}.gpfocus *, ${menu}.gpfocus { color: rgb(${palette.onAccent}) !important; }
+:is(${child}, ${menu}).gpfocus { box-shadow: ${ring} !important; }
 `;
-  const xbox = () => `/* Buttons shaped like Home's tiles, with the same ring and glow. Only the plain Play button takes the colour set. */
-${page} ${c("basic", "AppActionButton")}, ${page} ${c("basic", "AppActionButton")} ${c("action", "ButtonChild")}, ${page} ${c("basic", "AppButtons")} ${c("play", "MenuButton")} { border-radius: 5px !important; }
-${page} ${c("action", "Green")} ${c("action", "PlayButton")} { background: rgb(${palette.accent}) !important; }
-${page} ${c("action", "Green")} ${c("action", "PlayButton")}, ${page} ${c("action", "Green")} ${c("action", "PlayButton")} * { color: rgb(${palette.onAccent}) !important; }
-${page} ${c("basic", "AppButtons")} ${c("play", "MenuButton")}:not(.gpfocus) { background: rgba(${palette.shade}, .6) !important; color: #fff !important; }
-${page} :is(${c("basic", "AppActionButton")} ${c("action", "ButtonChild")}, ${c("basic", "AppButtons")} ${c("play", "MenuButton")}).gpfocus { box-shadow: 0 0 0 2px rgb(${palette.shade}), 0 0 0 5px rgb(${palette.accent}), 0 0 14px 4px rgba(${palette.accent}, .6) !important; }
-`;
+  const ps5 = () => `/* Buttons like the ones on Home. */
+${page} ${c("basic", "AppActionButton")}, ${child} { border-radius: 24px !important; }
+${menu} { border-radius: 50% !important; }
+${buttons(`0 0 0 3px rgba(${palette.accent}, .5)`)}`;
+  const xbox = () => `/* Buttons shaped like Home's tiles, with the same ring and glow. */
+${page} ${c("basic", "AppActionButton")}, ${child}, ${menu} { border-radius: 5px !important; }
+${buttons(`0 0 0 2px rgb(${palette.shade}), 0 0 0 5px rgb(${palette.accent}), 0 0 14px 4px rgba(${palette.accent}, .6)`)}`;
   const css = `
 /* One colour from the end of the art to the bottom of the details, so there is no edge between them. */
 ${page} { background: rgb(${palette.shade}); }
