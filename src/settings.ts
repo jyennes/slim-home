@@ -15,14 +15,14 @@ export interface Settings {
   shortcuts: boolean;
   /** Play and options under the logo. */
   buttons: boolean;
-  /** Cards about the selected game, under the row in the Xbox look. */
-  xboxCards: boolean;
-  /** Hours and achievements under each game in the Xbox look. The cards take their place. */
-  tileStats: boolean;
-  /** The Cinema look can use either of the other looks' top bars, or none. */
-  cinemaBar: "xbox" | "ps5" | "none";
-  /** Arrows, a bar and the game's number under the cards in the Cinema look. */
-  cinemaProgress: boolean;
+  /** The Xbox look's top bar: round buttons ("xbox"), or the same places as words. */
+  xboxBar: "xbox" | "text";
+  /** Under the row in the Xbox look: cards, the selected game's name and facts, or hours and achievements under each game. */
+  xboxBottom: "cards" | "details" | "stats" | "none";
+  /** The Cinema look can use any of the other looks' top bars, or none. */
+  cinemaBar: "xbox" | "text" | "ps5" | "none";
+  /** Under the cards in the Cinema look: arrows, a bar and the game's number, or facts about the selected game. */
+  cinemaBottom: "progress" | "details" | "none";
   /** Steam's footer bar, with its button prompts. */
   footer: boolean;
   /** Full-screen art on Steam's game page. */
@@ -47,10 +47,10 @@ export const DEFAULTS: Settings = {
   media: true,
   shortcuts: true,
   buttons: true,
-  xboxCards: true,
-  tileStats: false,
+  xboxBar: "xbox",
+  xboxBottom: "cards",
   cinemaBar: "xbox",
-  cinemaProgress: true,
+  cinemaBottom: "progress",
   footer: true,
   gamePage: true,
   palette: "midnight",
@@ -63,14 +63,21 @@ const KEY = "slim-home:settings";
 const listeners = new Set<() => void>();
 let current: Settings = read();
 
+/** Fills in what is missing, and keeps choices made in older versions. */
+export function upgrade({ hints, xboxCards, tileStats, cinemaProgress, ...saved }: Record<string, any>): Settings {
+  // The first test versions of 0.8.0 called the Cinema look "showcase".
+  if (saved.look === "showcase") saved.look = "cinema";
+  if (saved.showcasePalette) saved.cinemaPalette ??= saved.showcasePalette;
+  // What is at the bottom was on / off settings until the last test versions of 0.8.0.
+  if (xboxCards === false) saved.xboxBottom ??= tileStats ? "stats" : "none";
+  if (cinemaProgress === false) saved.cinemaBottom ??= "none";
+  // 0.4.0 called the footer setting "hints".
+  return { ...DEFAULTS, ...(typeof hints === "boolean" && { footer: hints }), ...saved };
+}
+
 function read(): Settings {
   try {
-    const { hints, ...saved } = JSON.parse(localStorage.getItem(KEY) ?? "{}");
-    // The first test versions of 0.8.0 called the Cinema look "showcase".
-    if (saved.look === "showcase") saved.look = "cinema";
-    if (saved.showcasePalette) saved.cinemaPalette ??= saved.showcasePalette;
-    // 0.4.0 called the footer setting "hints".
-    return { ...DEFAULTS, ...(typeof hints === "boolean" && { footer: hints }), ...saved };
+    return upgrade(JSON.parse(localStorage.getItem(KEY) ?? "{}"));
   } catch {
     return { ...DEFAULTS };
   }

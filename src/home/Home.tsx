@@ -10,7 +10,7 @@ import { onHomePage, useHiddenFooter, useHiddenTopBar, useSideMenuOpen, useVisib
 import * as format from "./format";
 import { Icon } from "./icons";
 import { Button, focusedIndex, NavContext, NavState, scrollRow, step, Tab, TABS } from "./nav";
-import { Backdrop, Logo, PS5_PITCH, ps5Spot, Tile, TileItem, TopItem } from "./parts";
+import { Backdrop, GameFacts, Logo, PS5_PITCH, ps5Spot, Tile, TileItem, TopItem } from "./parts";
 import { paletteKey, paletteOf, paletteVars } from "./palettes";
 import { CSS } from "./styles";
 import { createSwipe } from "./swipe";
@@ -67,7 +67,7 @@ function cardsFor(game: Game, xbox: boolean): Card[] {
   // Nothing to add for non-Steam games: Steam only knows how long they were played.
   if (game.reviewPercent) cards.push({ label: "Steam reviews", title: `${game.reviewPercent}% positive`, detail: "See game page", open: page });
   // The PS5 look says this under the logo.
-  if (xbox) cards.push({ label: "Last played", title: format.lastPlayed(game.lastPlayed).replace(/^Played (.)/, (_, first) => first.toUpperCase()), detail: !game.installed ? "Not installed" : game.sizeOnDisk ? `${format.gigabytes(game.sizeOnDisk)} on this device` : "Installed", open: page });
+  if (xbox) cards.push({ label: "Last played", title: format.lastPlayedShort(game.lastPlayed), detail: !game.installed ? "Not installed" : game.sizeOnDisk ? `${format.gigabytes(game.sizeOnDisk)} on this device` : "Installed", open: page });
   return cards;
 }
 
@@ -84,12 +84,13 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
   const xbox = settings.look === "xbox";
   const cinema = settings.look === "cinema";
   const ps5 = !xbox && !cinema;
-  const bar = ps5 ? "ps5" : xbox ? "xbox" : settings.cinemaBar;
+  const bar = ps5 ? "ps5" : xbox ? settings.xboxBar : settings.cinemaBar;
+  /** The Xbox bar, with buttons or words. */
+  const xboxBar = bar === "xbox" || bar === "text";
   // The PS5 look can hide parts of its bar. In the Cinema look the bar is whole.
   const media = bar === "ps5" && (!ps5 || settings.media);
   const shortcuts = ps5 ? settings.shortcuts : bar !== "none";
-  const showCards = xbox ? settings.xboxCards : ps5 && settings.cards;
-  const showStats = xbox && settings.tileStats && !showCards;
+  const showCards = xbox ? settings.xboxBottom === "cards" : ps5 && settings.cards;
   const root = useRef<HTMLDivElement>(null);
   const [doc, setDoc] = useState<Document | null>(null);
   useEffect(() => setDoc(root.current?.ownerDocument ?? null), []);
@@ -101,11 +102,11 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
   const now = useClock(visible);
   const battery = useBattery();
   const library = useLibrary(settings, visible);
-  const profile = useProfile(bar === "xbox" && visible);
+  const profile = useProfile(xboxBar && visible);
 
   const [saved, setNav] = useState(remembered);
   const tabs = bar !== "ps5" ? NO_TABS : media ? TABS : ONLY_GAMES;
-  const topItems = bar === "none" ? NO_ITEMS : bar === "xbox" ? FULL_TOP : shortcuts ? [...SHORTCUTS, ...TOP_ICONS] : TOP_ICONS;
+  const topItems = bar === "none" ? NO_ITEMS : xboxBar ? FULL_TOP : shortcuts ? [...SHORTCUTS, ...TOP_ICONS] : TOP_ICONS;
   const topCount = tabs.length + topItems.length;
   // Settings can take away the part of the screen that was selected.
   const nav: NavState = {
@@ -141,7 +142,7 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
   const item = tiles[selected];
   if (xbox) firstShown = scrollRow(firstShown, selected, tiles.length, SHOWN);
   const game = item.game;
-  const showProgress = cinema && settings.cinemaProgress && tiles.length > 1;
+  const bottom = xbox ? settings.xboxBottom : !cinema || (settings.cinemaBottom === "progress" && tiles.length < 2) ? "none" : settings.cinemaBottom;
   const cards = useMemo(() => (game && showCards ? cardsFor(game, xbox) : []), [game, showCards, xbox]);
 
   // ───── what buttons do ─────
@@ -285,6 +286,8 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
   const tapTile = useCallback((key: string) => latestTap.current(key), []);
 
   const verb = !game ? "Open" : starting === game.appid ? "Starting…" : !settings.instantLaunch ? "View game" : game.installed ? "Play" : "Install";
+  /** For the Xbox look, which has no Play button to say this on. */
+  const name = game && starting === game.appid ? "Starting…" : item.label;
   const status = (
     <div className="sh-status">
       {battery && <span className="sh-battery">{battery.charging ? "⚡ " : ""}{battery.percent}%</span>}
@@ -304,16 +307,14 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
   const [from, to] = cinema ? cinemaRange(selected) : xbox ? [firstShown - 2, firstShown + SHOWN + 1] : [selected - 2, selected + 13];
   return (
     <div className="sh-root" data-slim-home="" ref={root} style={paletteVars(paletteOf(settings[paletteKey(settings.look)]))}>
-      <style>{cinema ? CSS + (bar === "xbox" ? TOP_CSS : "") + CINEMA_CSS : xbox ? CSS + XBOX_CSS : CSS}</style>
+      <style>{cinema ? CSS + (xboxBar ? TOP_CSS : "") + CINEMA_CSS : xbox ? CSS + XBOX_CSS : CSS}</style>
       <Focusable
         {...handlers}
         autoFocus
         noFocusRing
         className="sh-stage"
         data-footer={settings.footer}
-        data-stats={showStats}
-        data-progress={showProgress}
-        data-cards={xbox && showCards}
+        data-bottom={bottom}
         data-launching={launching}
         style={{ outline: "none" }}
         onOKActionDescription={nav.zone === "row" ? verb : "Select"}
@@ -322,7 +323,7 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
         <Backdrop game={game} />
         <div className="sh-shade" />
 
-        {bar === "none" ? null : bar === "xbox" ? <XboxTop profile={profile} items={FULL_TOP} focused={nav.zone === "top" ? nav.top : -1}>{status}</XboxTop> : <div className="sh-top">
+        {bar === "none" ? null : xboxBar ? <XboxTop profile={profile} items={FULL_TOP} text={bar === "text"} focused={nav.zone === "top" ? nav.top : -1}>{status}</XboxTop> : <div className="sh-top">
           {tabs.map((tab, i) => (
             <div key={tab} className="sh-tab" data-current={nav.tab === tab} data-focus={nav.zone === "top" && nav.top === i} onClick={() => tap({ tab, zone: "row", action: 0, card: 0 })}>
               {tab === "games" ? "Games" : "Media"}
@@ -351,24 +352,29 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
               item={tile}
               {...(cinema ? cinemaSpot(i, selected) : xbox ? xboxSpot(i, selected, firstShown) : ps5Spot(i, selected))}
               selected={i === selected}
-              caption={xbox && i === selected ? (game && starting === game.appid ? "Starting…" : tile.label) : undefined}
+              caption={xbox && bottom !== "details" && i === selected ? name : undefined}
               focused={i === selected && nav.zone === "row"}
               onPress={tapTile}
             />
           ),
         )}
-        {library && showStats && tiles.map((tile, i) =>
+        {library && bottom === "stats" && tiles.map((tile, i) =>
           i < from || i > to || !tile.game ? null : <TileStats key={tile.key} game={tile.game} x={xboxSpot(i, selected, firstShown).x} selected={i === selected} />,
         )}
         {library && ps5 && <div className="sh-label">{item.label}</div>}
         </div>
 
         {xbox && cards.length > 0 && <div className="sh-cards">{cardList}</div>}
+        {xbox && library && bottom === "details" && <div className="xb-details"><div key={item.key}>
+          <b>{name}</b>
+          {game && <GameFacts game={game} lastPlayed />}
+        </div></div>}
         {xbox && empty && <div className="xb-note">{empty}</div>}
         {library && cinema && <>
           {empty && <div className="cn-note">{empty}</div>}
-          <CinemaInfo game={game} title={item.label} icon={item.icon} verb={verb} launching={launching} onPlay={() => activate(item)} />
-          {showProgress && <CinemaProgress index={selected} count={tiles.length} onMove={(by) => tiles[selected + by] && tapTile(tiles[selected + by].key)} />}
+          <CinemaInfo game={game} title={item.label} icon={item.icon} short={bottom === "details"} verb={verb} launching={launching} onPlay={() => activate(item)} />
+          {bottom === "details" && game && <div className="cn-facts"><GameFacts game={game} /></div>}
+          {bottom === "progress" && <CinemaProgress index={selected} count={tiles.length} onMove={(by) => tiles[selected + by] && tapTile(tiles[selected + by].key)} />}
         </>}
         {xbox && launching && <div className="xb-launch">
           <div className="sh-logo"><Logo key={game.appid} game={game} /></div>

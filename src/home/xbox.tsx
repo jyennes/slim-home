@@ -1,5 +1,5 @@
-// The Xbox look: one row of games along the bottom, optional cards under it, round buttons in the middle of the top bar, and
-// nothing over the art between them. Home.tsx does the work; this is only layout. Sizes are in u() units.
+// The Xbox look: one row of games along the bottom, with a choice of what goes under it, and a menu in the middle of the
+// top bar, as round buttons or as words. Nothing is over the art between them. Home.tsx does the work; this is only layout. Sizes are in u() units.
 import type { ReactNode } from "react";
 import { achievementsOf, type Game } from "../steam/library";
 import type { Profile } from "../steam/profile";
@@ -25,22 +25,23 @@ export function xboxSpot(index: number, selected: number, first: number): TileSp
 interface TopProps {
   profile?: Profile;
   items: TopItem[];
+  /** Words in place of round buttons. */
+  text: boolean;
   /** The focused button, or -1. */
   focused: number;
   children: ReactNode;
 }
 
-export function XboxTop({ profile, items, focused, children }: TopProps) {
+export function XboxTop({ profile, items, text, focused, children }: TopProps) {
   return (
-    <div className="sh-top">
+    <div className="sh-top" data-text={text}>
       <div className="xb-side">
         {profile?.avatar && <img className="xb-avatar" src={profile.avatar} alt="" />}
         {profile && <span className="xb-name">{profile.name}</span>}
       </div>
       {items.map(({ icon, label, open }, i) => (
-        <div key={icon} className="xb-button" role="button" aria-label={label} data-focus={focused === i} onClick={open}>
-          <Icon name={icon} />
-          <span>{label}</span>
+        <div key={icon} className={text ? "xb-word" : "xb-button"} role="button" aria-label={label} data-focus={focused === i} onClick={open}>
+          {text ? label : <><Icon name={icon} /><span>{label}</span></>}
         </div>
       ))}
       <div className="xb-side" data-end="true">{children}</div>
@@ -72,7 +73,10 @@ export const TOP_CSS = `
 .xb-button svg { width: ${u(25)}; height: ${u(25)}; }
 .xb-button span { position: absolute; top: ${u(56)}; left: 50%; transform: translateX(-50%); font-size: ${u(18)}; line-height: ${u(22)}; white-space: nowrap; text-shadow: 0 ${u(1)} ${u(4)} #000; opacity: 0; }
 .xb-button[data-focus=true] { box-shadow: 0 0 0 ${u(3)} var(--sh-focus), 0 0 ${u(14)} rgba(var(--sh-accent), .6); }
-.xb-button[data-focus=true] span { opacity: 1; }`;
+.xb-button[data-focus=true] span { opacity: 1; }
+.sh-top[data-text=true] { gap: ${u(2)}; }
+.xb-word { flex: none; padding: 0 ${u(15)}; border-radius: ${u(17)}; font-size: ${u(19)}; line-height: ${u(34)}; text-shadow: 0 ${u(1)} ${u(4)} #000; }
+.xb-word[data-focus=true] { background: var(--sh-focus); color: var(--sh-on-focus); text-shadow: none; }`;
 
 export const XBOX_CSS = `
 .sh-shade { background: linear-gradient(180deg, rgba(var(--sh-shade), .78), transparent 26%, transparent 48%, rgba(var(--sh-shade), .82)); }
@@ -82,13 +86,13 @@ ${TOP_CSS}
 /* Steam's footer covers the bottom 60 units. Tiles grow up from a shared bottom edge. */
 .sh-tile { top: auto; bottom: ${u(96)}; width: ${u(TILE.big)}; height: ${u(TILE.big)}; border-radius: ${u(9)}; transform-origin: 0 100%; }
 .sh-stage[data-footer=false] .sh-tile { bottom: ${u(48)}; }
-/* Stats go under the tiles, so the row moves up to make room. */
-.sh-stage[data-stats=true] .sh-tile { bottom: ${u(134)}; }
-.sh-stage[data-stats=true][data-footer=false] .sh-tile { bottom: ${u(96)}; }
+/* What goes under the tiles moves the row up to make room. */
+.sh-stage[data-bottom=stats] .sh-tile { bottom: ${u(134)}; }
+.sh-stage[data-bottom=stats][data-footer=false] .sh-tile { bottom: ${u(96)}; }
+.sh-stage:is([data-bottom=cards], [data-bottom=details]) .sh-tile { bottom: ${u(224)}; }
+.sh-stage:is([data-bottom=cards], [data-bottom=details])[data-footer=false] .sh-tile { bottom: ${u(188)}; }
+.sh-stage:is([data-bottom=cards], [data-bottom=details]) .xb-note { bottom: ${u(456)}; }
 /* Four cards as wide as the row, lined up with it, in the same colour as the top buttons. */
-.sh-stage[data-cards=true] .sh-tile { bottom: ${u(224)}; }
-.sh-stage[data-cards=true][data-footer=false] .sh-tile { bottom: ${u(188)}; }
-.sh-stage[data-cards=true] .xb-note { bottom: ${u(456)}; }
 .sh-row[data-away=true] { opacity: 1; }
 .sh-cards { position: absolute; left: ${u(TILE.left)}; right: ${u(TILE.left)}; bottom: ${u(84)}; height: ${u(118)}; margin: 0; gap: ${u(TILE.gap)}; }
 .sh-stage[data-footer=false] .sh-cards { bottom: ${u(48)}; }
@@ -97,6 +101,11 @@ ${TOP_CSS}
 .sh-bar { background: rgba(255, 255, 255, .2); }
 .sh-bar i { background: var(--sh-text); }
 .sh-card[data-focus=true] { transform: none; box-shadow: 0 0 0 ${u(2)} rgb(var(--sh-shade)), 0 0 0 ${u(6)} var(--sh-focus), 0 0 ${u(14)} ${u(5)} rgba(var(--sh-accent), .6); }
+/* The selected game's name, then its facts. The name is not on the tile then. */
+.xb-details { position: absolute; left: ${u(TILE.left)}; right: ${u(TILE.left)}; bottom: ${u(84)}; height: ${u(118)}; }
+.sh-stage[data-footer=false] .xb-details { bottom: ${u(48)}; }
+.xb-details > div { animation: sh-in .15s ease-out both; }
+.xb-details b { display: block; margin-bottom: ${u(16)}; font-size: ${u(34)}; line-height: ${u(44)}; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 ${u(1)} ${u(6)} #000; }
 .xb-stats { position: absolute; left: 0; bottom: ${u(74)}; width: ${u(TILE.small)}; height: ${u(46)}; font-size: ${u(17)}; line-height: ${u(23)}; white-space: nowrap; text-shadow: 0 ${u(1)} ${u(4)} #000; color: var(--sh-dim); transition: transform .2s cubic-bezier(.2,.7,.3,1); }
 .sh-stage[data-footer=false] .xb-stats { bottom: ${u(36)}; }
 .xb-stats[data-selected=true] { width: ${u(TILE.big)}; color: var(--sh-text); }
@@ -104,9 +113,9 @@ ${TOP_CSS}
 .xb-stats svg { flex: none; width: ${u(18)}; height: ${u(18)}; }
 .sh-tile::before { border-width: ${u(4)}; border-radius: ${u(14)}; box-shadow: 0 0 ${u(14)} rgba(var(--sh-accent), .6); }
 .sh-art { position: relative; }
-/* Names of games without art. Small tiles are shrunk, and the selected one has its caption. */
+/* Names of games without art. Small tiles are shrunk, and the selected one can have a caption. */
 .sh-art > span { font-size: ${u(26)}; }
-.sh-tile[data-selected=true] .sh-art > span { visibility: hidden; }
+.sh-stage:not([data-bottom=details]) .sh-tile[data-selected=true] .sh-art > span { visibility: hidden; }
 .sh-art .sh-caption { position: absolute; left: 0; right: 0; bottom: 0; padding: ${u(9)} ${u(11)}; background: rgba(0, 0, 0, .74); text-align: left; animation: sh-in .2s ease-out both; }
 .sh-caption b { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: ${u(19)}; line-height: ${u(23)}; font-weight: 400; }
 .xb-launch { position: absolute; left: ${u(TILE.left)}; bottom: ${u(96)}; animation: sh-in .3s .1s ease-out both; }

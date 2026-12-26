@@ -1,6 +1,7 @@
 import { memo, useEffect, useState } from "react";
 import { artworkOf, firstLoadable } from "../steam/artwork";
-import type { Game } from "../steam/library";
+import { achievementsOf, type Game } from "../steam/library";
+import * as format from "./format";
 import { Icon, IconName } from "./icons";
 import { TILE } from "./styles";
 
@@ -100,6 +101,19 @@ export const Backdrop = memo(function Backdrop({ game }: { game?: Game }) {
     </div>
   );
 });
+
+/** A row of short facts, only to read. Not memoised, because Steam can load achievements after the library. */
+export function GameFacts({ game, lastPlayed }: { game: Game; lastPlayed?: boolean }) {
+  const earned = achievementsOf(game);
+  return (
+    <div className="sh-facts">
+      <div><small>Time played</small>{format.playtime(game.playtime)}</div>
+      {earned && <div><small>Completion</small>{Math.floor((earned.unlocked / earned.total) * 100)}%</div>}
+      {earned && <div><small>Achievements</small><Icon name="trophy" />{earned.unlocked} of {earned.total}</div>}
+      {lastPlayed && game.lastPlayed > 0 && <div><small>Last played</small>{format.lastPlayedShort(game.lastPlayed)}</div>}
+    </div>
+  );
+}
 
 export function Logo({ game }: { game: Game }) {
   const [url, setUrl] = useState<string | null>();

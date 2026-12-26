@@ -23,9 +23,24 @@ const LOOKS: { data: Settings["look"]; label: string }[] = [
   { data: "cinema", label: "Cinema" },
 ];
 
-const BARS: { data: Settings["cinemaBar"]; label: string }[] = [
-  { data: "xbox", label: "Xbox" },
-  { data: "ps5", label: "PS5" },
+const XBOX_BARS: { data: Settings["xboxBar"]; label: string }[] = [
+  { data: "xbox", label: "Icons" },
+  { data: "text", label: "Text" },
+];
+const CINEMA_BARS: { data: Settings["cinemaBar"]; label: string }[] = [
+  ...XBOX_BARS,
+  { data: "ps5", label: "PS5 tabs" },
+  { data: "none", label: "None" },
+];
+const XBOX_BOTTOMS: { data: Settings["xboxBottom"]; label: string }[] = [
+  { data: "cards", label: "Info cards" },
+  { data: "details", label: "Name and details" },
+  { data: "stats", label: "Stats under games" },
+  { data: "none", label: "None" },
+];
+const CINEMA_BOTTOMS: { data: Settings["cinemaBottom"]; label: string }[] = [
+  { data: "progress", label: "Progress bar" },
+  { data: "details", label: "Game details" },
   { data: "none", label: "None" },
 ];
 
@@ -47,15 +62,21 @@ export function Panel() {
   const settings = useSettings();
   const colour = paletteKey(settings.look);
   const ps5 = settings.look === "ps5";
+  const xbox = settings.look === "xbox";
   const cinema = settings.look === "cinema";
   const optionsName = `${LOOKS.find((look) => look.data === settings.look)?.label} options`;
   const [options, setOptions] = useState(false);
   // Decided when the panel opens, so the button never moves while the controller is on it.
   const { update } = useUpdate();
   const [updateFirst] = useState(!!update);
-  const toggle = (key: "enabled" | "instantLaunch" | "xboxCards" | "tileStats" | "cinemaProgress" | "clock24" | "cards" | "media" | "shortcuts" | "buttons" | "footer" | "gamePage" | "autoUpdate", label: string) => (
+  const toggle = (key: "enabled" | "instantLaunch" | "clock24" | "cards" | "media" | "shortcuts" | "buttons" | "footer" | "gamePage" | "autoUpdate", label: string) => (
     <PanelSectionRow>
       <ToggleField label={label} checked={settings[key]} onChange={(on: boolean) => updateSettings({ [key]: on })} />
+    </PanelSectionRow>
+  );
+  const choice = (key: "xboxBar" | "xboxBottom" | "cinemaBar" | "cinemaBottom", label: string, choices: { data: string; label: string }[]) => (
+    <PanelSectionRow>
+      <DropdownItem label={label} rgOptions={choices} selectedOption={settings[key]} onChange={(o) => updateSettings({ [key]: o.data })} />
     </PanelSectionRow>
   );
   return (
@@ -79,16 +100,14 @@ export function Panel() {
         <ButtonItem layout="below" onClick={() => setOptions(!options)}>{options ? `Hide ${optionsName}` : optionsName}</ButtonItem>
       </PanelSectionRow>
       {options && <>
-        {cinema && <PanelSectionRow>
-          <DropdownItem label="Top bar" rgOptions={BARS} selectedOption={settings.cinemaBar} onChange={(o) => updateSettings({ cinemaBar: o.data })} />
-        </PanelSectionRow>}
-        {cinema && toggle("cinemaProgress", "Game count and progress bar")}
+        {xbox && choice("xboxBar", "Top bar", XBOX_BARS)}
+        {xbox && choice("xboxBottom", "Bottom", XBOX_BOTTOMS)}
+        {cinema && choice("cinemaBar", "Top bar", CINEMA_BARS)}
+        {cinema && choice("cinemaBottom", "Bottom", CINEMA_BOTTOMS)}
         {ps5 && toggle("media", "Media tab")}
         {ps5 && toggle("shortcuts", "Library and Store buttons")}
         {ps5 && toggle("buttons", "Play and options buttons")}
-        {!cinema && toggle(ps5 ? "cards" : "xboxCards", "Game info cards")}
-        {/* The cards show the same numbers in the same place. */}
-        {!ps5 && !cinema && !settings.xboxCards && toggle("tileStats", "Stats under games")}
+        {ps5 && toggle("cards", "Game info cards")}
       </>}
     </PanelSection>
     <PanelSection title="Games">

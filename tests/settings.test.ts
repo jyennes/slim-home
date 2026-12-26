@@ -1,0 +1,20 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { DEFAULTS, upgrade } from "../src/settings.ts";
+
+test("a new install gets the defaults", () => assert.deepEqual(upgrade({}), DEFAULTS));
+
+test("older on / off settings become a choice for the bottom", () => {
+  assert.equal(upgrade({ xboxCards: true, tileStats: true }).xboxBottom, "cards");
+  assert.equal(upgrade({ xboxCards: false, tileStats: true }).xboxBottom, "stats");
+  assert.equal(upgrade({ xboxCards: false, tileStats: false }).xboxBottom, "none");
+  assert.equal(upgrade({ cinemaProgress: true }).cinemaBottom, "progress");
+  assert.equal(upgrade({ cinemaProgress: false }).cinemaBottom, "none");
+});
+
+test("a newer choice wins, and the old settings are dropped", () => {
+  const settings = upgrade({ xboxCards: false, xboxBottom: "details", cinemaProgress: false, cinemaBottom: "details" });
+  assert.equal(settings.xboxBottom, "details");
+  assert.equal(settings.cinemaBottom, "details");
+  assert.ok(!("xboxCards" in settings) && !("cinemaProgress" in settings));
+});

@@ -16,6 +16,9 @@ export function lastPlayed(seconds: number, now = new Date()): string {
   return `Played ${then.toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" })}`;
 }
 
+/** The same, to go under a "Last played" heading. */
+export const lastPlayedShort = (seconds: number) => lastPlayed(seconds).replace(/^Played (.)/, (_, first) => first.toUpperCase());
+
 export function clock(date: Date, h24: boolean): string {
   const minutes = String(date.getMinutes()).padStart(2, "0");
   const hours = date.getHours();

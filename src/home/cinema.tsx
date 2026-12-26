@@ -26,18 +26,20 @@ interface InfoProps {
   title: string;
   /** For things that are not games. */
   icon?: IconName;
+  /** Playtime and achievements are under the cards, so they are left out here. */
+  short: boolean;
   verb: string;
   launching: boolean;
   onPlay: () => void;
 }
 
 /** Not memoised, because Steam can load achievements after the library. */
-export function CinemaInfo({ game, title, icon = "library", verb, launching, onPlay }: InfoProps) {
+export function CinemaInfo({ game, title, icon = "library", short, verb, launching, onPlay }: InfoProps) {
   const earned = game && achievementsOf(game);
   const details = game
     ? [
-        game.playtime > 0 && `${format.playtime(game.playtime)} played`,
-        earned && `${earned.unlocked} of ${earned.total} achievements`,
+        !short && game.playtime > 0 && `${format.playtime(game.playtime)} played`,
+        !short && earned && `${earned.unlocked} of ${earned.total} achievements`,
         !game.installed ? "Not installed" : game.sizeOnDisk && format.gigabytes(game.sizeOnDisk),
       ].filter(Boolean).join("  ·  ")
     : "";
@@ -75,7 +77,7 @@ export const CINEMA_CSS = `
 /* Steam's footer covers the bottom 60 units. Everything else is measured up from here. */
 .sh-stage { --cn-base: ${u(82)}; --cn-low: calc(var(--cn-base) + ${u(68)}); }
 .sh-stage[data-footer=false] { --cn-base: ${u(46)}; }
-.sh-stage[data-progress=false] { --cn-low: var(--cn-base); }
+.sh-stage[data-bottom=none] { --cn-low: var(--cn-base); }
 
 .sh-row[data-away=true] { opacity: 1; }
 .sh-tile { top: auto; bottom: var(--cn-low); width: ${u(CARD.big)}; height: ${u(CARD.height)}; border-radius: ${u(14)}; transform-origin: 0 100%;
@@ -102,6 +104,7 @@ export const CINEMA_CSS = `
 .cn-note { position: absolute; left: ${u(69)}; top: ${u(124)}; font-size: ${u(20)}; ${shadow} }
 
 .cn-progress { position: absolute; left: ${u(CARD.left)}; right: ${u(69)}; bottom: var(--cn-base); height: ${u(46)}; display: flex; align-items: center; gap: ${u(12)}; }
+.cn-facts { position: absolute; left: ${u(CARD.left)}; right: ${u(69)}; bottom: var(--cn-base); height: ${u(50)}; }
 .cn-arrow { flex: none; width: ${u(46)}; height: ${u(46)}; border-radius: 50%; display: grid; place-items: center; border: ${u(2)} solid rgba(255,255,255,.4); background: rgba(var(--sh-shade), .45); }
 .cn-arrow[data-off=true] { opacity: .35; }
 .cn-arrow svg { width: ${u(22)}; height: ${u(22)}; }
