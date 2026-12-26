@@ -47,17 +47,30 @@ ${row}${focus} :is(div, span, svg) { color: inherit !important; }
 `;
 }
 
-/** The button prompts at the bottom of every page: a pill in the middle. The bar itself keeps its place and height, but is clear. */
-export function promptsCSS(palette: Palette): string {
-  // Quick Access has a bar with the same id.
-  const bar = `[id="Footer"]:not([id="QuickAccess-Menu"] *)`;
+/** How tall Steam's top bar and footer are when thin. They are 40 otherwise. */
+const THIN = 28;
+/** Steam's top bar and its button prompts on every page, thinner. Pages follow: Steam measures the footer, and reads the top bar's
+ * height from a variable. Quick Access has bars of its own, with the same ids. */
+export function thinBarsCSS(classes: MenuClasses): string {
+  const c = from(classes.quick), full = known(classes.quick, "FullHeight");
+  const not = `:not([id="QuickAccess-Menu"] *)`, top = `[id="header"]${not}`, foot = `[id="Footer"]${not}`;
   return `
-${bar} { justify-content: center !important; padding: 0 8px !important; background: none !important; border: 0 !important; backdrop-filter: none !important; }
-${bar} > div { flex: 0 1 auto !important; box-sizing: border-box; min-height: 32px; padding: 0 8px !important; border-radius: 16px; background: rgba(${surface(palette)}, .92); box-shadow: inset 0 0 0 1px ${LINE}; }
-${bar} > div > div { padding-top: 0 !important; padding-bottom: 0 !important; margin-left: 0 !important; border-radius: 12px !important; }
-${bar} > div > div > :last-child:not(:first-child) { margin-left: 7px !important; color: rgba(255, 255, 255, .82) !important; font-weight: 500 !important; letter-spacing: 0 !important; text-transform: none !important; }
+[style*="--basicui-header-height: 40px"] { --basicui-header-height: ${THIN}px !important; }
+${top} { height: ${THIN}px !important; min-height: ${THIN}px !important; max-height: ${THIN}px !important; }
+${top} > * { zoom: .8; }
+${/* Where Steam puts Quick Access, unless a game runs and it has the whole height. */ full ? `${c("ViewPlaceholder")}:not(${full}) { bottom: ${THIN}px !important; }` : ""}
+${foot} { min-height: ${THIN}px !important; }
+${foot} > div { padding-top: 0 !important; padding-bottom: 0 !important; }
+${foot} > div > div { padding-top: 2px !important; padding-bottom: 2px !important; }
+${foot} > div > div :is(svg, img) { height: 18px !important; width: auto !important; }
+${foot} > div > div > :last-child:not(:first-child) { margin-left: 6px !important; font-size: 11px !important; line-height: 18px !important; }
 `;
 }
+
+/** Steam's own Steam menu, made to reach the thin bars. A floating one is in the middle and needs no change. */
+export const thinSidesCSS = (): string => `
+#MainNavMenuContainer [role="menu"] { height: auto !important; align-self: stretch; margin-top: ${THIN}px !important; margin-bottom: ${THIN}px !important; }
+`;
 
 /** The list of a game's options, and every other list that Steam opens in the same way. */
 export function optionsCSS(classes: MenuClasses, palette: Palette): string {
@@ -115,7 +128,10 @@ function quickAccess(classes: MenuClasses, palette: Palette): string {
 ${menu} { position: relative; width: 348px !important; overflow: hidden !important; ${gap(6, 19)} ${look(palette)} }
 .QAMFriendExpanded ${menu} { width: 100% !important; }
 ${menu} :is(${c("Tabs")}, ${c("PanelOuterNav")}, ${c("TabGroupPanel")}, ${c("TabContentColumn")}) { background: none !important; }
-${menu} [id="Footer"] { width: 100% !important; background: ${back} !important; border-image: none !important; border-top: 1px solid ${LINE} !important; backdrop-filter: none !important; }
+/* While a game runs, Steam puts a top bar and a footer inside this menu too. In a card they would be two black strips. */
+${menu} :is([id="header"], [id="Footer"]) { display: none !important; }
+${menu} > :has([role="tablist"]) { padding-bottom: 0 !important; }
+${menu} > :has([role="tablist"])::before, ${menu} > :has([role="tablist"])::after { display: none !important; }
 /* A title stays at the top while its page moves under it, so it is not see-through. */
 ${menu} :is(${c("Title")}, :has(+ [role="tabpanel"])) { ${known(classes.quick, "PanelSection") ? "padding-inline-start: 12px !important; " : ""}background: ${back} !important; box-shadow: 0 0 7px 12px ${back} !important; }
 ${rows(tab, ".gpfocus", `[aria-selected="true"], ${c("Selected")}`, palette)}

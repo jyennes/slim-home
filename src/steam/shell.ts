@@ -104,7 +104,7 @@ function findTopBars(doc: Document): HTMLElement[] {
 }
 
 /** Steam's footer: the bar with STEAM, A, B and other button prompts. Quick Access has one with the same id. Only the place of its
- * bottom edge is checked, because floating prompts are as wide as what is in them. */
+ * bottom edge is checked, because a theme can make it as wide as what is in it. */
 function findFooter(doc: Document): HTMLElement[] {
   const { innerHeight = 800 } = doc.defaultView ?? {};
   const quick = attempt(() => footerClasses.QuickAccessFooter);

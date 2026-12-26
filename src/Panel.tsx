@@ -120,7 +120,7 @@ export function Panel() {
   // Decided when the panel opens, so nothing above moves while the controller is on it.
   const { update } = useUpdate();
   const [updateFirst] = useState(!!update);
-  const toggle = (key: "enabled" | "library" | "libraryWide" | "instantLaunch" | "clock24" | "cards" | "media" | "shortcuts" | "buttons" | "footer" | "floatMenus" | "floatBar" | "floatPrompts" | "floatSides" | "floatOptions" | "gamePage" | "galleryAngled" | "autoUpdate", label: string) => (
+  const toggle = (key: "enabled" | "library" | "libraryWide" | "instantLaunch" | "clock24" | "cards" | "media" | "shortcuts" | "buttons" | "footer" | "thinBars" | "floatMenus" | "floatBar" | "floatSides" | "floatOptions" | "gamePage" | "galleryAngled" | "autoUpdate", label: string) => (
     <PanelSectionRow>
       <ToggleField label={label} checked={settings[key]} onChange={(on: boolean) => updateSettings({ [key]: on })} />
     </PanelSectionRow>
@@ -189,6 +189,7 @@ export function Panel() {
     <PanelSection title="Display">
       {toggle("gamePage", "Full-art game page")}
       {toggle("footer", "Steam footer")}
+      {toggle("thinBars", "Thin top and bottom bars")}
       {toggle("clock24", "24-hour clock")}
     </PanelSection>
     <PanelSection title="Menus">
@@ -199,7 +200,6 @@ export function Panel() {
       {settings.floatMenus && menus && <>
         {/* The Gallery look always has this bar. */}
         {!gallery && toggle("floatBar", "Home buttons")}
-        {toggle("floatPrompts", "Button prompts")}
         {toggle("floatSides", "Sidebars")}
         {toggle("floatOptions", "Options menu")}
       </>}

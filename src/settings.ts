@@ -43,13 +43,14 @@ export interface Settings {
   galleryAngled: boolean;
   /** Menus as floating pills and cards, in any look. Read the parts with `floating`, as this turns all of them off. */
   floatMenus: boolean;
-  /** Home's own buttons, Steam's button prompts, its sidebars, and the options of a game. */
+  /** Home's own buttons, Steam's sidebars, and the options of a game. */
   floatBar: boolean;
-  floatPrompts: boolean;
   floatSides: boolean;
   floatOptions: boolean;
   /** Steam's footer bar, with its button prompts. */
   footer: boolean;
+  /** Steam's top bar and footer, on every page, are thinner. */
+  thinBars: boolean;
   /** Full-screen art on Steam's game page. */
   gamePage: boolean;
   /** Colour of the PS5 look. The name is from before there were others. */
@@ -95,10 +96,10 @@ export const DEFAULTS: Settings = {
   galleryAngled: false,
   floatMenus: false,
   floatBar: true,
-  floatPrompts: true,
   floatSides: true,
   floatOptions: true,
   footer: true,
+  thinBars: false,
   gamePage: true,
   palette: "midnight",
   xboxPalette: "green",
@@ -109,7 +110,7 @@ export const DEFAULTS: Settings = {
   autoUpdate: true,
 };
 
-const FLOATS = ["floatBar", "floatPrompts", "floatSides", "floatOptions"] as const;
+const FLOATS = ["floatBar", "floatSides", "floatOptions"] as const;
 /** Which menus float now. */
 export const floating = (settings: Settings) =>
   Object.fromEntries(FLOATS.map((part) => [part, settings.floatMenus && settings[part]])) as Record<(typeof FLOATS)[number], boolean>;
@@ -136,6 +137,8 @@ export function upgrade({ hints, xboxCards, tileStats, cinemaProgress, ...saved 
     saved.floatMenus = FLOATS.some((part) => saved[part]);
     if (!saved.floatMenus) for (const part of FLOATS) delete saved[part];
   }
+  // Button prompts could float until 0.8.0-beta.17.
+  delete saved.floatPrompts;
   // 0.4.0 called the footer setting "hints".
   return { ...DEFAULTS, ...(typeof hints === "boolean" && { footer: hints }), ...saved };
 }

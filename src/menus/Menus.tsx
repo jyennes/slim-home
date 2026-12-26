@@ -5,7 +5,7 @@ import { floating, useSettings } from "../settings";
 import { attempt } from "../steam/globals";
 import { watchSideMenus } from "../steam/shell";
 import { sideMenuWindows } from "../steam/windows";
-import { type MenuClasses, optionsCSS, promptsCSS, settingsCSS, sidesCSS } from "./css";
+import { type MenuClasses, optionsCSS, settingsCSS, sidesCSS, thinBarsCSS, thinSidesCSS } from "./css";
 
 const classes = {
   context: gamepadContextMenuClasses,
@@ -21,22 +21,22 @@ const classes = {
 /** Styles over Steam's own menus. Decky keeps this in Steam's main window. */
 export function MenuStyles() {
   const settings = useSettings();
-  const { enabled, look } = settings;
-  const { floatPrompts, floatSides, floatOptions } = floating(settings);
+  const { enabled, look, thinBars } = settings;
+  const { floatSides, floatOptions } = floating(settings);
   const palette = paletteOf(settings[paletteKey(look)]);
   const [style, setStyle] = useState<HTMLStyleElement | null>(null);
   const main = style?.ownerDocument;
-  const css = useMemo(() => (enabled ? (floatPrompts ? promptsCSS(palette) : "") + (floatOptions ? optionsCSS(classes, palette) : "") + (floatSides ? settingsCSS(classes, palette) : "") : ""), [enabled, floatPrompts, floatOptions, floatSides, palette]);
+  const css = useMemo(() => (enabled ? (thinBars ? thinBarsCSS(classes) : "") + (floatOptions ? optionsCSS(classes, palette) : "") + (floatSides ? settingsCSS(classes, palette) : "") : ""), [enabled, thinBars, floatOptions, floatSides, palette]);
 
   useEffect(() => {
-    if (!main || !enabled || !floatSides) return;
+    if (!main || !enabled || !(floatSides || thinBars)) return;
     const added = new Map<Document, HTMLStyleElement>();
     const run = () => attempt(() => {
       for (const doc of sideMenuWindows()) {
         if (added.get(doc)?.isConnected) continue;
         const el = doc.createElement("style");
         el.dataset.slimHomeMenus = "";
-        el.textContent = sidesCSS(classes, palette, doc !== main);
+        el.textContent = floatSides ? sidesCSS(classes, palette, doc !== main) : thinSidesCSS();
         doc.head.append(el);
         added.set(doc, el);
       }
@@ -54,7 +54,7 @@ export function MenuStyles() {
       timers.forEach(clearTimeout);
       added.forEach((el) => el.remove());
     };
-  }, [main, enabled, floatSides, palette]);
+  }, [main, enabled, floatSides, thinBars, palette]);
 
   return <style data-slim-home-menus="" ref={setStyle}>{css}</style>;
 }

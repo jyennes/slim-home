@@ -31,8 +31,9 @@ test("one switch turns every floating menu on or off", () => {
   assert.ok(Object.values(floating(upgrade({ floatMenus: true }))).every(Boolean));
   assert.ok(!Object.values(floating(upgrade({ floatMenus: false }))).some(Boolean));
   // 0.8.0-beta.15 saved four switches. Those who never turned one on still get all of them from the new switch.
-  const off = { floatBar: false, floatPrompts: false, floatSides: false, floatOptions: false };
+  const off = { floatBar: false, floatSides: false, floatOptions: false };
   assert.equal(upgrade(off).floatMenus, false);
+  assert.ok(!("floatPrompts" in upgrade({ floatMenus: true, floatPrompts: true })));
   assert.ok(Object.values(floating({ ...upgrade(off), floatMenus: true })).every(Boolean));
   assert.deepEqual(floating(upgrade({ ...off, floatSides: true })), { ...off, floatSides: true });
 });

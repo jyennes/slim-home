@@ -22,7 +22,7 @@ function Steam() {
   useEffect(() => onNavigate(render), []);
   return (
     <>
-      <div className="steam-top">Steam's top bar</div>
+      <div id="header" className="steam-top"><span>82%</span><span>10:26 PM</span></div>
       <main>{route("/library/home", steamHome)}</main>
       {page() === "/library" && <div className="library">{route("/library", steamLibrary)}</div>}
       {[...globals].map(([name, Component]) => <Component key={name} />)}

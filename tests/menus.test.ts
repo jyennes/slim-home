@@ -1,13 +1,13 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { PALETTES } from "../src/home/palettes.ts";
-import { type MenuClasses, optionsCSS, promptsCSS, settingsCSS, sidesCSS, tint } from "../src/menus/css.ts";
+import { type MenuClasses, optionsCSS, settingsCSS, sidesCSS, thinBarsCSS, tint } from "../src/menus/css.ts";
 
 const any = (skip?: string) => new Proxy({}, { get: (_, name) => (name === skip ? undefined : `c-${String(name)}`) }) as Record<string, string>;
 const classes = (skip?: string): MenuClasses => ({ context: any(skip), steam: any(skip), running: any(skip), quick: any(skip), dialog: any(skip), slider: any(skip), paged: any(skip) });
 
 test("every colour set makes complete menu styles", () => {
-  for (const palette of PALETTES) for (const css of [promptsCSS(palette), optionsCSS(classes(), palette), settingsCSS(classes(), palette), sidesCSS(classes(), palette, true)]) {
+  for (const palette of PALETTES) for (const css of [thinBarsCSS(classes()), optionsCSS(classes(), palette), settingsCSS(classes(), palette), sidesCSS(classes(), palette, true)]) {
     assert.ok(css.length > 300);
     assert.doesNotMatch(css, /undefined|NaN/);
     assert.equal(css.split("{").length, css.split("}").length);
@@ -39,4 +39,9 @@ test("switches are never pale, as their knobs are white", () => {
 test("only a window with nothing else in it loses its background", () => {
   assert.match(sidesCSS(classes(), PALETTES[0], true), /html, body/);
   assert.doesNotMatch(sidesCSS(classes(), PALETTES[0], false), /html, body/);
+});
+
+test("thin bars are Steam's own, and not the ones in Quick Access, which a floating one hides", () => {
+  for (const rule of thinBarsCSS(classes()).split("\n").filter((line) => /id="(header|Footer)"/.test(line))) assert.match(rule, /:not\(\[id="QuickAccess-Menu"\] \*\)/);
+  assert.match(sidesCSS(classes(), PALETTES[0], true), /\[id="header"\], \[id="Footer"\]\) \{ display: none/);
 });
