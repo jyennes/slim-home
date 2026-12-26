@@ -11,6 +11,7 @@ export const steam = {
   get ui(): Loose { return root.SteamUIStore; },
   get friends(): Loose { return root.friendStore; },
   get downloads(): Loose { return root.downloadsStore; },
+  get words(): Loose { return root.LocalizationManager; },
   get achievements(): Loose { return root.appAchievementProgressCache; },
 };
 
@@ -21,4 +22,10 @@ export function attempt<T>(read: () => T): T | undefined {
   } catch {
     return undefined;
   }
+}
+
+/** Steam's own word for something, in the user's language, or the English one given. */
+export function word(token: string, english: string): string {
+  const found = attempt(() => steam.words?.LocalizeString?.(token));
+  return typeof found === "string" && found && !found.startsWith("#") ? found : english;
 }

@@ -81,8 +81,8 @@ export const DropdownItem = ({ label, rgOptions, selectedOption, onChange }: any
 const names = (prefix: string, ...list: string[]) => Object.fromEntries(list.map((n) => [n, `${prefix}-${n}`]));
 export const appDetailsClasses = names("d", mode.has("renamed") ? "x" : "InnerContainer", "Header", "ScrollContainer", "AppDetailsOverviewPanel");
 export const appDetailsHeaderClasses = names("h", "TopCapsule", "HeaderBackgroundImage", "ImgContainer", "ImgSrc", "ImgBlur", "BoxSizerContainer", "BoxSizerValidRegion", "BoxSizer", "TitleImageContainer", "TitleLogo");
-export const playSectionClasses = names("p", "CloudStatusRow", "MenuButton");
-export const basicAppDetailsSectionStylerClasses = names("b", "AppDetailsRoot", "PlaySection", "AppActionButton", "AppButtons");
+export const playSectionClasses = names("p", "CloudStatusRow", "MenuButton", "GameStatsSection", "GameStat", "GameStatRight");
+export const basicAppDetailsSectionStylerClasses = names("b", "AppDetailsRoot", "PlaySection", "ActionRow", "ActionButtonAndStatusPanel", "AppActionButton", "AppButtons");
 export const gamepadDialogClasses = names("dialog", "ModalPosition", "Field", "HighlightOnFocus", "Toggle", "On", "Disabled", "ToggleRail", "ToggleSwitch");
 export const appActionButtonClasses = names("a", "ButtonChild", "Green", "PlayButton", "ButtonText");
 

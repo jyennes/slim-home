@@ -64,6 +64,8 @@ export interface Settings {
   thinBars: boolean;
   /** Full-screen art on Steam's game page. */
   gamePage: boolean;
+  /** On that art: a bar along the bottom, or a list at the right like a game's own menu. */
+  gamePageStyle: "bar" | "menu";
   /** Colour of the PS5 look. The name is from before there were others. */
   palette: string;
   xboxPalette: string;
@@ -119,6 +121,7 @@ export const DEFAULTS: Settings = {
   footer: true,
   thinBars: false,
   gamePage: true,
+  gamePageStyle: "bar",
   palette: "midnight",
   xboxPalette: "green",
   cinemaPalette: "amber",

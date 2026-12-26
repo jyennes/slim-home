@@ -18,7 +18,7 @@
 - 🎨 **More styles inside them:** Panorama comes as Curtain, Stack, Tilt or Reel, Cinema as Classic, Noir or Premiere, and Spotlight as Shelf, Banner or Logos.
 - 🚀 **Full-screen launch art:** the game's art and logo stay up while it starts, in place of Steam's loading screen. It works for **non-Steam games** too, and wherever you press Play.
 - 📚 **Wall library (optional):** one wall of covers in place of Steam's Library, with Steam and non-Steam games together. It has tabs for Great on Deck, Favorites, Collections, Non-Steam and All games.
-- 🖼️ **Full-screen art** on Home and on Steam's game page. Press L1 / R1 there to switch games.
+- 🖼️ **Full-screen art** on Home and on Steam's game page, with a play bar or a list like a game's own menu. Press L1 / R1 there to switch games.
 - 🫧 **Floating menus:** rounds off Steam's sidebars and options menu, in your color.
 - 📏 **Thin bars:** slimmer top and bottom bars all over Steam.
 - 📊 **Game info at a glance:** time played, achievements, reviews and last played.

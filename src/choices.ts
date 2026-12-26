@@ -41,6 +41,12 @@ export const FRAME_BORDERS: { data: Settings["frameBorder"]; label: string }[] =
   { data: "color", label: "Look color" },
 ];
 
+/** On Steam's game page, whatever the look. */
+export const GAME_PAGE_STYLES: { data: Settings["gamePageStyle"]; label: string }[] = [
+  { data: "bar", label: "Play bar" },
+  { data: "menu", label: "Game menu" },
+];
+
 /** For the Switch Dock and Tiile U looks. */
 export const THEMES: { data: Settings["dockTheme"]; label: string }[] = [
   { data: "light", label: "Light" },
