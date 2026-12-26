@@ -1,5 +1,5 @@
-// The Dock look: one row of large games across the middle, and Steam's places in a dock under it. The background is the
-// selected game's art, or a plain light, dark or OLED theme.
+// The Dock look: one row of large games across the middle, and Steam's places in a dock under it. It has a light, dark
+// or OLED theme, over the selected game's art (sharp or blurred) or a plain colour.
 // Home.tsx does the work; this is only layout. Sizes are in u() units.
 import { achievementsOf, type Game } from "../steam/library";
 import * as format from "./format";
@@ -54,10 +54,15 @@ export function Dock({ items, focused }: { items: TopItem[]; focused: number }) 
 }
 
 const themed = ":is(.sh-top, .sh-row, .dk-dock, .dk-note)";
-const light = ".sh-stage[data-background=light]";
-const dark = ".sh-stage[data-background=dark]";
-const oled = ".sh-stage[data-background=oled]";
-const plain = ".sh-stage:not([data-background=art])";
+const light = ".sh-stage[data-theme=light]";
+const dark = ".sh-stage[data-theme=dark]";
+const oled = ".sh-stage[data-theme=oled]";
+const plain = ".sh-stage[data-background=plain]";
+/** Everything but the dark theme over art, which is in the colour set's shade like the other looks. */
+const solid = ".sh-stage:is([data-background=plain], [data-theme=light], [data-theme=oled])";
+/** From the top of the screen to the bottom. The middle is lighter, to show the art. */
+const veil = (colour: string, [top, middle, bottom]: number[]) =>
+  `linear-gradient(180deg, rgba(${colour}, ${top}), rgba(${colour}, ${middle}) 24%, rgba(${colour}, ${middle}) 66%, rgba(${colour}, ${bottom}))`;
 const wash = (colour: "accent" | "glow", { top, bottom, wash }: (typeof DOCK_PLAIN)["light"]) => `
   radial-gradient(ellipse at 6% 0, rgba(var(--sh-${colour}), ${wash}), transparent 58%),
   radial-gradient(ellipse at 96% 100%, rgba(var(--sh-${colour}), ${wash}), transparent 58%),
@@ -85,19 +90,27 @@ ${TOP_CSS}
 .sh-stage[data-launching=true] .dk-plain { opacity: 0; }
 ${dark} .dk-plain { background: ${wash("glow", DOCK_PLAIN.dark)}; }
 ${oled} .dk-plain { background: #000; }
-${plain} ${themed} { --sh-dim: rgb(${PLAIN_COLOURS.dark.dim}); }
+/* Over the sharp art: the blurred art, if chosen, and a veil in the theme's colour. The dark theme leaves sharp art to .sh-shade. */
+.dk-over { position: absolute; inset: 0; transition: opacity .3s; }
+.sh-stage[data-launching=true] .dk-over { opacity: 0; }
+.dk-over canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; animation: sh-in .25s ease-out both; }
+.dk-over::after { content: ""; position: absolute; inset: 0; background: ${veil("var(--sh-shade)", [0.7, 0.42, 0.7])}; }
+${dark}[data-background=sharp] .dk-over::after { display: none; }
+${oled} .dk-over::after { background: ${veil("0, 0, 0", [0.84, 0.6, 0.86])}; }
+${light} .dk-over::after { background: ${veil("244, 245, 248", [0.84, 0.68, 0.8])}; }
+${solid} ${themed} { --sh-dim: rgb(${PLAIN_COLOURS.dark.dim}); }
 ${light} .dk-plain { background: ${wash("accent", DOCK_PLAIN.light)}; }
 /* Accents are pale, to stand out on art. The same set's glow is its dark colour. */
 ${light} ${themed} { --sh-text: rgb(${PLAIN_COLOURS.light.text}); --sh-dim: rgb(${PLAIN_COLOURS.light.dim}); --sh-focus: rgb(var(--sh-glow)); --sh-on-focus: #fff; color: var(--sh-text); }
-${plain} ${themed}, ${plain} ${themed} * { text-shadow: none; }
+${plain} ${themed}, ${plain} ${themed} *, ${light} ${themed}, ${light} ${themed} * { text-shadow: none; }
 
 .sh-row[data-away=true] { opacity: 1; }
 .sh-tile { top: auto; bottom: var(--dk-tiles); width: ${u(TILE.big)}; height: ${u(TILE.big)}; border-radius: ${u(24)}; transform-origin: 0 100%; }
 .sh-tile::before { inset: ${u(-8)}; border-width: ${u(4)}; border-radius: ${u(32)}; }
 .sh-art { position: relative; box-shadow: 0 ${u(6)} ${u(18)} rgba(0,0,0,.35); }
 ${light} .sh-art { background: #fff; box-shadow: 0 ${u(5)} ${u(16)} rgba(28,34,52,.22); }
-/* On a plain theme the selected game is in a solid frame, and its name is in the same colour. */
-${plain} .sh-tile::before { border-width: ${u(5)}; background: #000; }
+/* The selected game is in a solid frame. On a plain background its name is in the same colour. */
+${solid} .sh-tile::before { border-width: ${u(5)}; background: #000; }
 ${light} .sh-tile::before { background: #fff; box-shadow: 0 ${u(10)} ${u(30)} rgba(28,34,52,.24); }
 ${plain} .dk-name { color: var(--sh-focus); }
 .sh-art > span { font-size: ${u(24)}; }
@@ -110,13 +123,13 @@ ${plain} .dk-name { color: var(--sh-focus); }
 .dk-name { position: absolute; bottom: calc(var(--dk-tiles) + ${u(TILE.big + 16)}); font-size: ${u(28)}; line-height: ${u(36)}; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 ${u(1)} ${u(6)} #000; animation: sh-in .15s ease-out both; }
 
 .dk-dock { position: absolute; bottom: var(--dk-base); left: 50%; transform: translateX(-50%); display: flex; gap: ${u(20)}; padding: ${u(7)} ${u(14)}; border-radius: ${u(39)}; background: rgba(var(--sh-shade), .62); }
-${dark} .dk-dock { background: rgba(255,255,255,.08); box-shadow: inset 0 0 0 ${u(1)} rgba(255,255,255,.09); }
+${dark}[data-background=plain] .dk-dock { background: rgba(255,255,255,.08); box-shadow: inset 0 0 0 ${u(1)} rgba(255,255,255,.09); }
 ${oled} .dk-dock { background: #000; box-shadow: inset 0 0 0 ${u(1.5)} rgba(255,255,255,.2); }
 ${light} .dk-dock { background: #fff; box-shadow: 0 ${u(4)} ${u(18)} rgba(28,34,52,.16); }
 .dk-icon { position: relative; width: ${u(64)}; height: ${u(64)}; border-radius: 50%; display: grid; place-items: center; }
 .dk-icon svg { width: ${u(36)}; height: ${u(36)}; }
 .dk-icon span { position: absolute; bottom: ${u(78)}; left: 50%; transform: translateX(-50%); font-size: ${u(22)}; line-height: ${u(28)}; white-space: nowrap; text-shadow: 0 ${u(1)} ${u(4)} #000; opacity: 0; }
-${DOCK_ICONS.map(([onLight, onDark], i) => `${plain} .dk-icon:nth-child(${i + 1}) { color: ${onDark}; } ${light} .dk-icon:nth-child(${i + 1}) { color: ${onLight}; }`).join("\n")}
+${DOCK_ICONS.map(([onLight, onDark], i) => `${solid} .dk-icon:nth-child(${i + 1}) { color: ${onDark}; } ${light} .dk-icon:nth-child(${i + 1}) { color: ${onLight}; }`).join("\n")}
 .sh-stage .dk-dock .dk-icon[data-focus=true] { background: var(--sh-focus); color: var(--sh-on-focus); }
 .dk-icon[data-focus=true] span { color: var(--sh-text); opacity: 1; }
 

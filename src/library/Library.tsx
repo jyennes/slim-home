@@ -109,8 +109,8 @@ const WallGroup = memo(function WallGroup({ group, x, y, gone, selected, onPress
 export function Library({ onShowSteamLibrary }: { onShowSteamLibrary: () => void }) {
   const settings = useSettings();
   const { look } = settings;
-  /** The looks that can have a plain background keep it here. */
-  const theme = look === "mosaic" ? settings.mosaicTheme : look === "dock" && settings.dockBackground !== "art" ? settings.dockBackground : undefined;
+  /** The looks that have themes keep them here. The Dock look's dark theme over art is like the looks without any. */
+  const theme = look === "mosaic" ? settings.mosaicTheme : look === "dock" && (settings.dockBackground === "plain" || settings.dockTheme !== "dark") ? settings.dockTheme : undefined;
   const root = useRef<HTMLDivElement>(null);
   const [doc, setDoc] = useState<Document | null>(null);
   useEffect(() => setDoc(root.current?.ownerDocument ?? null), []);

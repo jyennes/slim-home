@@ -29,11 +29,13 @@ export interface Settings {
   cinemaBar: "xbox" | "text" | "ps5" | "none";
   /** Under the cards in the Cinema look: arrows, a bar and the game's number, or nothing. */
   cinemaBottom: "progress" | "none";
-  /** Behind the games in the Dock look: the selected game's art, or a plain theme. OLED is black, so those pixels are off. */
-  dockBackground: "art" | "light" | "dark" | "oled";
+  /** Colours of everything but the games in the Dock look. OLED is black, so those pixels are off. */
+  dockTheme: "light" | "dark" | "oled";
+  /** Behind the games in the Dock look, in any theme: a plain colour, or the selected game's art. */
+  dockBackground: "plain" | "blurred" | "sharp";
   /** Colours of everything but the games in the Mosaic look. OLED is black, so those pixels are off. */
   mosaicTheme: "light" | "dark" | "oled";
-  /** Behind the tiles in the Mosaic look, in any theme: dotted paper, or the selected game's art. */
+  /** Behind the tiles in the Mosaic look, in any theme: paper (dotted, but plain black in OLED), or the selected game's art. */
   mosaicBackground: "plain" | "blurred" | "sharp";
   /** The Gallery look: the selected game in the middle, or covers along the bottom under sharp art. */
   galleryLayout: "shelf" | "banner";
@@ -87,7 +89,8 @@ export const DEFAULTS: Settings = {
   xboxBottom: "cards",
   cinemaBar: "xbox",
   cinemaBottom: "none",
-  dockBackground: "art",
+  dockTheme: "dark",
+  dockBackground: "sharp",
   mosaicTheme: "light",
   mosaicBackground: "plain",
   galleryLayout: "shelf",
@@ -113,7 +116,7 @@ export const LOOK_SETTINGS: Record<Settings["look"], (keyof Settings)[]> = {
   ps5: ["palette", "media", "shortcuts", "buttons", "cards"],
   xbox: ["xboxPalette", "xboxBar", "xboxBottom"],
   cinema: ["cinemaPalette", "cinemaBar", "cinemaBottom"],
-  dock: ["dockPalette", "dockBackground"],
+  dock: ["dockPalette", "dockTheme", "dockBackground"],
   mosaic: ["mosaicPalette", "mosaicTheme", "mosaicBackground"],
   gallery: ["galleryPalette", "galleryLayout", "galleryBackground", "galleryAngled"],
 };
@@ -145,6 +148,11 @@ export function upgrade({ hints, xboxCards, tileStats, cinemaProgress, ...saved 
   if (["light", "dark", "art"].includes(saved.mosaicBackground)) {
     saved.mosaicTheme ??= saved.mosaicBackground === "light" ? "light" : "dark";
     saved.mosaicBackground = saved.mosaicBackground === "art" ? "sharp" : "plain";
+  }
+  // So were the Dock look's, until 0.8.0-beta.22.
+  if (["art", "light", "dark", "oled"].includes(saved.dockBackground)) {
+    saved.dockTheme ??= saved.dockBackground === "art" ? "dark" : saved.dockBackground;
+    saved.dockBackground = saved.dockBackground === "art" ? "sharp" : "plain";
   }
   // 0.8.0-beta.15 had a switch for each menu, all off, and none for the whole.
   if (saved.floatMenus === undefined && "floatSides" in saved) {

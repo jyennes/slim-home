@@ -42,19 +42,13 @@ const CINEMA_BOTTOMS: { data: Settings["cinemaBottom"]; label: string }[] = [
   { data: "none", label: "None" },
 ];
 
-const DOCK_BACKGROUNDS: { data: Settings["dockBackground"]; label: string }[] = [
-  { data: "art", label: "Game art" },
+/** For the Switch Dock and Tiile U looks. */
+const THEMES: { data: Settings["dockTheme"]; label: string }[] = [
   { data: "light", label: "Light" },
   { data: "dark", label: "Dark" },
   { data: "oled", label: "OLED black" },
 ];
-
-const MOSAIC_THEMES: { data: Settings["mosaicTheme"]; label: string }[] = [
-  { data: "light", label: "Light" },
-  { data: "dark", label: "Dark" },
-  { data: "oled", label: "OLED black" },
-];
-const MOSAIC_BACKGROUNDS: { data: Settings["mosaicBackground"]; label: string }[] = [
+const BACKGROUNDS: { data: Settings["dockBackground"]; label: string }[] = [
   { data: "plain", label: "Plain" },
   { data: "blurred", label: "Blurred art" },
   { data: "sharp", label: "Sharp art" },
@@ -129,7 +123,7 @@ export function Panel() {
       <ToggleField label={label} checked={settings[key]} onChange={(on: boolean) => updateSettings({ [key]: on })} />
     </PanelSectionRow>
   );
-  const choice = (key: "xboxBar" | "xboxBottom" | "cinemaBar" | "cinemaBottom" | "dockBackground" | "mosaicTheme" | "mosaicBackground" | "galleryLayout" | "galleryBackground", label: string, choices: { data: string; label: string }[]) => (
+  const choice = (key: "xboxBar" | "xboxBottom" | "cinemaBar" | "cinemaBottom" | "dockTheme" | "dockBackground" | "mosaicTheme" | "mosaicBackground" | "galleryLayout" | "galleryBackground", label: string, choices: { data: string; label: string }[]) => (
     <PanelSectionRow>
       <DropdownItem label={label} rgOptions={choices} selectedOption={settings[key]} onChange={(o) => updateSettings({ [key]: o.data })} />
     </PanelSectionRow>
@@ -148,8 +142,10 @@ export function Panel() {
       <PanelSectionRow>
         <DropdownItem label="Look" rgOptions={LOOKS} selectedOption={settings.look} onChange={(o) => updateSettings({ look: o.data })} />
       </PanelSectionRow>
+      {dock && choice("dockTheme", "Theme", THEMES)}
+      {mosaic && choice("mosaicTheme", "Theme", THEMES)}
       <PanelSectionRow>
-        <DropdownItem label="Colour" rgOptions={COLOURS} selectedOption={paletteOf(settings[colour]).id} onChange={(o) => updateSettings({ [colour]: o.data })} />
+        <DropdownItem label="Color" rgOptions={COLOURS} selectedOption={paletteOf(settings[colour]).id} onChange={(o) => updateSettings({ [colour]: o.data })} />
       </PanelSectionRow>
       {/* Options for this look only. Opens in place, so the
           controller's focus stays on this button. */}
@@ -161,9 +157,8 @@ export function Panel() {
         {xbox && choice("xboxBottom", "Bottom", XBOX_BOTTOMS)}
         {cinema && choice("cinemaBar", "Top bar", CINEMA_BARS)}
         {cinema && choice("cinemaBottom", "Bottom", CINEMA_BOTTOMS)}
-        {dock && choice("dockBackground", "Background", DOCK_BACKGROUNDS)}
-        {mosaic && choice("mosaicTheme", "Theme", MOSAIC_THEMES)}
-        {mosaic && choice("mosaicBackground", "Background", MOSAIC_BACKGROUNDS)}
+        {dock && choice("dockBackground", "Background", BACKGROUNDS)}
+        {mosaic && choice("mosaicBackground", "Background", BACKGROUNDS)}
         {gallery && choice("galleryLayout", "Layout", GALLERY_LAYOUTS)}
         {gallery && settings.galleryLayout === "shelf" && choice("galleryBackground", "Background", GALLERY_BACKGROUNDS)}
         {gallery && toggle("galleryAngled", "Angled covers")}
@@ -172,7 +167,7 @@ export function Panel() {
         {ps5 && toggle("buttons", "Play and options buttons")}
         {ps5 && toggle("cards", "Game info cards")}
         <PanelSectionRow>
-          <ButtonItem layout="below" onClick={() => restore(`Restore ${lookName} defaults?`, `This resets the colour and options of the ${lookName} look. Other looks and settings stay the same.`, () => lookDefaults(settings.look))}>Restore {lookName} defaults</ButtonItem>
+          <ButtonItem layout="below" onClick={() => restore(`Restore ${lookName} defaults?`, `This resets the ${dock || mosaic ? "theme, color" : "color"} and options of the ${lookName} look. Other looks and settings stay the same.`, () => lookDefaults(settings.look))}>Restore {lookName} defaults</ButtonItem>
         </PanelSectionRow>
       </>}
     </PanelSection>

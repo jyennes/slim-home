@@ -30,6 +30,13 @@ test("Mosaic's old background becomes a theme and a background", () => {
   assert.deepEqual(upgrade({ mosaicTheme: "oled", mosaicBackground: "blurred" }).mosaicBackground, "blurred");
 });
 
+test("Dock's old background becomes a theme and a background that look the same", () => {
+  const from = (dockBackground: string) => { const s = upgrade({ dockBackground }); return [s.dockTheme, s.dockBackground]; };
+  assert.deepEqual(from("art"), ["dark", "sharp"]);
+  for (const theme of ["light", "dark", "oled"]) assert.deepEqual(from(theme), [theme, "plain"]);
+  assert.deepEqual(upgrade({ dockTheme: "light", dockBackground: "blurred" }), { ...DEFAULTS, dockTheme: "light", dockBackground: "blurred" });
+});
+
 test("one switch turns every floating menu on or off", () => {
   assert.ok(Object.values(floating(upgrade({ floatMenus: true }))).every(Boolean));
   assert.ok(!Object.values(floating(upgrade({ floatMenus: false }))).some(Boolean));

@@ -99,12 +99,12 @@ ${light} ${parts} { --sh-focus: rgb(var(--sh-glow)); --sh-on-focus: #fff; --sh-d
 
 /* Over the sharp art: the blurred art, if chosen, and a veil in the theme's colour so that everything can be read. The top
    is strongest, behind the name. It fades to show the art when a game starts. */
-.ms-over { position: absolute; inset: 0; transition: opacity .3s; }
-.ms-over canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; animation: sh-in .25s ease-out both; }
-.ms-over::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(var(--sh-shade), .8), rgba(var(--sh-shade), .46) 20%, rgba(var(--sh-shade), .46) 70%, rgba(var(--sh-shade), .68)); }
-${light} .ms-over::after { background: linear-gradient(180deg, rgba(244, 245, 248, .88), rgba(244, 245, 248, .66) 20%, rgba(244, 245, 248, .66) 70%, rgba(244, 245, 248, .8)); }
-${oled} .ms-over::after { background: linear-gradient(180deg, rgba(0, 0, 0, .88), rgba(0, 0, 0, .66) 20%, rgba(0, 0, 0, .66) 70%, rgba(0, 0, 0, .84)); }
-.sh-stage[data-launching=true] .ms-over { opacity: 0; }
+.dk-over { position: absolute; inset: 0; transition: opacity .3s; }
+.dk-over canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; animation: sh-in .25s ease-out both; }
+.dk-over::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(var(--sh-shade), .8), rgba(var(--sh-shade), .46) 20%, rgba(var(--sh-shade), .46) 70%, rgba(var(--sh-shade), .68)); }
+${light} .dk-over::after { background: linear-gradient(180deg, rgba(244, 245, 248, .88), rgba(244, 245, 248, .66) 20%, rgba(244, 245, 248, .66) 70%, rgba(244, 245, 248, .8)); }
+${oled} .dk-over::after { background: linear-gradient(180deg, rgba(0, 0, 0, .88), rgba(0, 0, 0, .66) 20%, rgba(0, 0, 0, .66) 70%, rgba(0, 0, 0, .84)); }
+.sh-stage[data-launching=true] .dk-over { opacity: 0; }
 
 /* Dotted paper, tinted by the colour set. It fades to show the art when a game starts. */
 .dk-plain { position: absolute; inset: 0; transition: opacity .3s; background:
@@ -115,10 +115,8 @@ ${light} .dk-plain { background:
   radial-gradient(circle, rgba(var(--ms-ink), .1) ${u(1.2)}, transparent ${u(1.6)}) 0 0 / ${u(10)} ${u(10)},
   radial-gradient(ellipse at 8% 0, rgba(var(--sh-accent), .34), transparent 55%),
   radial-gradient(ellipse at 96% 100%, rgba(var(--sh-accent), .42), transparent 60%), rgb(244, 245, 248); }
-/* Between the dots stays pure black, so those pixels are off. The dots are in the colour set's own colour, brightest in two corners. */
-${oled} .dk-plain { background:
-  linear-gradient(160deg, transparent, #000 38%, #000 62%, transparent),
-  radial-gradient(circle, rgba(var(--sh-accent), .95) ${u(1.3)}, transparent ${u(1.8)}) 0 0 / ${u(14)} ${u(14)}, #000; }
+/* Nothing but black, so all of those pixels are off. */
+${oled} .dk-plain { background: #000; }
 .sh-stage[data-launching=true] .dk-plain { opacity: 0; }
 
 .sh-top { top: ${u(24)}; left: ${u(LEFT)}; right: ${u(LEFT)}; height: ${u(52)}; gap: ${u(16)}; }

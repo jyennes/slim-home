@@ -262,8 +262,8 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
         {tab === "games" ? "Games" : "Media"}
       </div>
   ));
-  const background = dock ? settings.dockBackground : mosaic ? settings.mosaicBackground : "art";
-  const art = !["plain", "light", "dark", "oled"].includes(background);
+  const background = dock ? settings.dockBackground : mosaic ? settings.mosaicBackground : "sharp";
+  const art = background !== "plain";
   const empty = library && !library.games.length && nav.tab === "games" ? "No games to show. Change which games appear in Quick Access → Slim Home." : "";
   // Only tiles near the selection exist, however large the library is.
   const [from, to] = cinema ? cinemaRange(selected) : mosaic ? mosaicRange(selected) : shelf ? [selected - SHELF_REACH, selected + SHELF_REACH] : shown ? [firstShown - 2, firstShown + shown + 1] : [selected - 2, selected + 13];
@@ -279,7 +279,7 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
         data-footer={settings.footer}
         data-bottom={bottom}
         data-background={background}
-        data-theme={mosaic ? settings.mosaicTheme : undefined}
+        data-theme={dock ? settings.dockTheme : mosaic ? settings.mosaicTheme : undefined}
         data-layout={gallery ? layout : undefined}
         data-launching={launching}
         style={{ outline: "none" }}
@@ -289,7 +289,7 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
         {(art || launching) && <Backdrop game={game} />}
         <div className="sh-shade" />
         {!art && <div className="dk-plain" />}
-        {mosaic && art && <div className="ms-over">{background === "blurred" && <Backdrop game={game} soft />}</div>}
+        {docked && art && <div className="dk-over">{background === "blurred" && <Backdrop game={game} soft />}</div>}
         {shelf && settings.galleryBackground === "blurred" && <div className="gl-soft"><Backdrop game={game} soft /></div>}
 
         {bar === "none" ? null : bar === "gallery" ? <GalleryTop profile={profile} items={topItems} focused={nav.zone === "top" ? nav.top : -1} clock={format.clock(now, settings.clock24)} battery={battery} /> : mosaic ? <MosaicTop profile={profile} title={nav.zone === "top" ? topItems[nav.top].label : item.label} note={nav.zone === "top" ? "" : empty || ""}>{status}</MosaicTop> : dock ? <XboxTop profile={profile} items={NO_ITEMS} text={false} focused={-1}>{status}</XboxTop> : xboxBar ? <XboxTop profile={profile} items={topItems} text={bar === "text"} focused={nav.zone === "top" ? nav.top : -1}>{status}</XboxTop> : <div className="sh-top">

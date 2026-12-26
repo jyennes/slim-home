@@ -14,13 +14,13 @@
 
 ## ✨ Features
 
-- 🎮 **Six looks:** PS5, Xbox, Cinema, Switch Dock, Tiile U or Spotlight, each with its own layout and eight colours. Switch Dock can use game art or a plain light, dark or OLED theme, Tiile U has light, dark and OLED themes with a plain, blurred art or sharp art background, and Spotlight has two layouts.
+- 🎮 **Six looks:** PS5, Xbox, Cinema, Switch Dock, Tiile U or Spotlight, each with its own layout and eight colors. Switch Dock and Tiile U have light, dark and OLED themes with a plain, blurred art or sharp art background, and Spotlight has two layouts.
 - 🖼️ **Full-screen art** on Home and on Steam's game page.
 - ⚡ **Light and quick,** even with a big library.
-- 🫧 **Floating menus:** one switch rounds off Steam's sidebars and the options menu, in your colour. Choose just one if you like.
+- 🫧 **Floating menus:** one switch rounds off Steam's sidebars and the options menu, in your color. Choose just one if you like.
 - 📊 **Game info at a glance:** time played, achievements, reviews and last played.
 - 🔀 **Your games, your order:** show installed, all or favorites, sorted by recent, name or most played.
-- 📚 **Wall library (optional):** replaces Steam's Library with one wall of covers. It opens on everything installed, Steam and non-Steam together, with Great on Deck, Favorites, Collections, Non-Steam and All games beside it. Matches your look's colours.
+- 📚 **Wall library (optional):** replaces Steam's Library with one wall of covers. It opens on everything installed, Steam and non-Steam together, with Great on Deck, Favorites, Collections, Non-Steam and All games beside it. Matches your look's colors.
 - 🔄 **Updates itself:** offers new versions on Home, never during a game.
 - 🛟 **Safe:** if anything goes wrong, Steam's own Home comes back.
 
@@ -58,7 +58,7 @@ To go back to Steam's Home, turn off **Use Slim Home**.
 
 ## 🕹️ Guide
 
-**Settings:** press **•••**, open **Decky**, then **Slim Home** to change the look, colour, games and updates.
+**Settings:** press **•••**, open **Decky**, then **Slim Home** to change the look, color, games and updates.
 
 | Button | What it does |
 |:---:|---|
