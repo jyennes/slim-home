@@ -160,6 +160,10 @@ ${DOCK_ICONS.map(([onLight, onDark], i) => `.dk-icon:nth-child(${i + 1}) { color
 
 .ms-foot { position: absolute; left: ${u(LEFT)}; right: ${u(LEFT)}; bottom: calc(var(--ms-base) + ${u(7)}); display: flex; gap: ${u(540)}; transition: opacity .2s; }
 .sh-stage[data-launching=true] .ms-foot { opacity: 0; pointer-events: none; }
+/* Two more buttons in the dock. */
+.sh-stage[data-switches=true] .dk-dock { gap: ${u(10)}; }
+.sh-stage[data-switches=true] .dk-icon { width: ${u(50)}; height: ${u(50)}; }
+.sh-stage[data-switches=true] .ms-foot { gap: ${u(614)}; }
 .ms-facts span { display: flex; align-items: center; gap: ${u(5)}; }
 .ms-facts svg { width: ${u(22)}; height: ${u(22)}; color: var(--sh-focus); }
 .ms-pages { padding: 0 ${u(8)}; gap: ${u(9)}; font-variant-numeric: tabular-nums; }

@@ -40,6 +40,10 @@ export const CSS = `
 .sh-icon { width: ${u(42)}; height: ${u(42)}; border-radius: 50%; display: grid; place-items: center; }
 .sh-icon svg { width: ${u(24)}; height: ${u(24)}; }
 .sh-icon[data-focus=true] { background: var(--sh-focus); color: var(--sh-on-focus); }
+/* Only the buttons that change the look have one, to say what it is now. */
+.sh-icon { position: relative; }
+.sh-icon span { position: absolute; top: ${u(48)}; left: 50%; transform: translateX(-50%); font-size: ${u(17)}; line-height: ${u(22)}; white-space: nowrap; color: var(--sh-text); text-shadow: 0 ${u(1)} ${u(4)} #000; opacity: 0; }
+.sh-icon[data-focus=true] span { opacity: 1; }
 .sh-status { display: flex; align-items: center; gap: ${u(18)}; margin-left: ${u(10)}; font-size: ${u(20)}; font-variant-numeric: tabular-nums; }
 .sh-battery { font-size: ${u(18)}; color: var(--sh-dim); }
 

@@ -1,0 +1,65 @@
+// What each option of a look can be, and its name. For the settings panel, and the buttons on Home that change the same options.
+import type { Settings } from "./settings";
+
+export const XBOX_BARS: { data: Settings["xboxBar"]; label: string }[] = [
+  { data: "xbox", label: "Icons" },
+  { data: "text", label: "Text" },
+];
+export const CINEMA_STYLES: { data: Settings["cinemaStyle"]; label: string }[] = [
+  { data: "classic", label: "Classic" },
+  { data: "noir", label: "Noir" },
+  { data: "premiere", label: "Premiere" },
+];
+export const CINEMA_BARS: { data: Settings["cinemaBar"]; label: string }[] = [
+  ...XBOX_BARS,
+  { data: "ps5", label: "PS5" },
+  { data: "none", label: "None" },
+];
+export const CURTAIN_STYLES: { data: Settings["curtainStyle"]; label: string }[] = [
+  { data: "curtain", label: "Curtain" },
+  { data: "stack", label: "Stack" },
+  { data: "tilt", label: "Tilt" },
+  { data: "reel", label: "Reel" },
+];
+export const CURTAIN_BARS: { data: Settings["curtainBar"]; label: string }[] = [
+  ...XBOX_BARS,
+  { data: "none", label: "None" },
+];
+export const XBOX_BOTTOMS: { data: Settings["xboxBottom"]; label: string }[] = [
+  { data: "cards", label: "Info cards" },
+  { data: "details", label: "Name and details" },
+  { data: "stats", label: "Stats under games" },
+  { data: "none", label: "None" },
+];
+export const CINEMA_BOTTOMS: { data: Settings["cinemaBottom"]; label: string }[] = [
+  { data: "progress", label: "Progress bar" },
+  { data: "none", label: "None" },
+];
+
+export const FRAME_BORDERS: { data: Settings["frameBorder"]; label: string }[] = [
+  { data: "art", label: "From art" },
+  { data: "color", label: "Look color" },
+];
+
+/** For the Switch Dock and Tiile U looks. */
+export const THEMES: { data: Settings["dockTheme"]; label: string }[] = [
+  { data: "light", label: "Light" },
+  { data: "dark", label: "Dark" },
+  { data: "oled", label: "OLED black" },
+];
+export const BACKGROUNDS: { data: Settings["dockBackground"]; label: string }[] = [
+  { data: "plain", label: "Plain" },
+  { data: "blurred", label: "Blurred art" },
+  { data: "sharp", label: "Sharp art" },
+];
+
+export const GALLERY_LAYOUTS: { data: Settings["galleryLayout"]; label: string }[] = [
+  { data: "shelf", label: "Shelf" },
+  { data: "banner", label: "Banner" },
+  { data: "logos", label: "Logos" },
+];
+
+export const GALLERY_BACKGROUNDS: { data: Settings["galleryBackground"]; label: string }[] = [
+  { data: "blurred", label: "Blurred art" },
+  { data: "sharp", label: "Sharp art" },
+];

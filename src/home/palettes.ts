@@ -46,7 +46,7 @@ export const DOCK_PLAIN = {
 };
 
 /** A colour for each place in the dock, for light and then dark backgrounds. */
-export const DOCK_ICONS = [["#1779ba", "#7cc8ff"], ["#c2410c", "#ffab7a"], ["#0f7f6e", "#6fe0cd"], ["#7c3fc4", "#cba6ff"], ["#2f7d32", "#8fdc92"], ["#a66300", "#ffd166"], ["#5b6478", "#c3cbdc"], ["#c62850", "#ff9db4"]];
+export const DOCK_ICONS = [["#1779ba", "#7cc8ff"], ["#c2410c", "#ffab7a"], ["#0f7f6e", "#6fe0cd"], ["#7c3fc4", "#cba6ff"], ["#2f7d32", "#8fdc92"], ["#a66300", "#ffd166"], ["#5b6478", "#c3cbdc"], ["#c62850", "#ff9db4"], ["#4a55c8", "#b3bbff"], ["#a3348a", "#f7a6e4"]];
 
 export const paletteOf = (id: string): Palette => PALETTES.find((p) => p.id === id) ?? PALETTES[0];
 

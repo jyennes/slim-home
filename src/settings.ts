@@ -39,11 +39,11 @@ export interface Settings {
   mosaicTheme: "light" | "dark" | "oled";
   /** Behind the tiles in the Mosaic look, in any theme: paper (dotted, but plain black in OLED), or the selected game's art. */
   mosaicBackground: "plain" | "blurred" | "sharp";
-  /** The Gallery look: the selected game in the middle, or covers along the bottom under sharp art. */
-  galleryLayout: "shelf" | "banner";
-  /** The art behind the shelf. The banner's is always sharp. */
+  /** The Gallery look: the selected game in the middle, or covers or game logos along the bottom under sharp art. */
+  galleryLayout: "shelf" | "banner" | "logos";
+  /** The art behind the shelf. In the other layouts it is always sharp. */
   galleryBackground: "blurred" | "sharp";
-  /** Covers beside the selected one are turned towards it. */
+  /** Covers beside the selected one are turned towards it. Logos never are. */
   galleryAngled: boolean;
   /** The Panorama look: big art, in one of four ways to go through it. In code it has the name of its first style, Curtain. */
   curtainStyle: "curtain" | "stack" | "tilt" | "reel";
@@ -51,6 +51,8 @@ export interface Settings {
   curtainBar: "text" | "xbox" | "none";
   /** Around the window in the Frame look: the main colour of the art, or the colour set. */
   frameBorder: "art" | "color";
+  /** Buttons in Home's top bar or dock that change the look's style and background, in every look that has them. */
+  lookButtons: boolean;
   /** Steam's menus as floating cards, in any look. Read the parts with `floating`, as this turns all of them off. */
   floatMenus: boolean;
   /** Steam's sidebars, and the options of a game. */
@@ -110,6 +112,7 @@ export const DEFAULTS: Settings = {
   curtainStyle: "curtain",
   curtainBar: "text",
   frameBorder: "art",
+  lookButtons: true,
   floatMenus: false,
   floatSides: true,
   floatOptions: true,

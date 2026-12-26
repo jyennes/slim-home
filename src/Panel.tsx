@@ -2,6 +2,7 @@ import { ButtonItem, ConfirmModal, DropdownItem, PanelSection, PanelSectionRow, 
 import { useState } from "react";
 import { Icon } from "./home/icons";
 import { paletteKey, PALETTES, paletteOf } from "./home/palettes";
+import { BACKGROUNDS, CINEMA_BARS, CINEMA_BOTTOMS, CINEMA_STYLES, CURTAIN_BARS, CURTAIN_STYLES, FRAME_BORDERS, GALLERY_BACKGROUNDS, GALLERY_LAYOUTS, THEMES, XBOX_BARS, XBOX_BOTTOMS } from "./choices";
 import { lastError } from "./HomeSwitch";
 import { allDefaults, lookDefaults, Settings, SORTS, updateSettings, useSettings } from "./settings";
 import { Support } from "./Support";
@@ -22,68 +23,6 @@ const LOOKS: { data: Settings["look"]; label: string }[] = [
   { data: "gallery", label: "Spotlight" },
   { data: "curtain", label: "Panorama" },
   { data: "frame", label: "Frame" },
-];
-
-const XBOX_BARS: { data: Settings["xboxBar"]; label: string }[] = [
-  { data: "xbox", label: "Icons" },
-  { data: "text", label: "Text" },
-];
-const CINEMA_STYLES: { data: Settings["cinemaStyle"]; label: string }[] = [
-  { data: "classic", label: "Classic" },
-  { data: "noir", label: "Noir" },
-  { data: "premiere", label: "Premiere" },
-];
-const CINEMA_BARS: { data: Settings["cinemaBar"]; label: string }[] = [
-  ...XBOX_BARS,
-  { data: "ps5", label: "PS5" },
-  { data: "none", label: "None" },
-];
-const CURTAIN_STYLES: { data: Settings["curtainStyle"]; label: string }[] = [
-  { data: "curtain", label: "Curtain" },
-  { data: "stack", label: "Stack" },
-  { data: "tilt", label: "Tilt" },
-  { data: "reel", label: "Reel" },
-];
-const CURTAIN_BARS: { data: Settings["curtainBar"]; label: string }[] = [
-  ...XBOX_BARS,
-  { data: "none", label: "None" },
-];
-const XBOX_BOTTOMS: { data: Settings["xboxBottom"]; label: string }[] = [
-  { data: "cards", label: "Info cards" },
-  { data: "details", label: "Name and details" },
-  { data: "stats", label: "Stats under games" },
-  { data: "none", label: "None" },
-];
-const CINEMA_BOTTOMS: { data: Settings["cinemaBottom"]; label: string }[] = [
-  { data: "progress", label: "Progress bar" },
-  { data: "none", label: "None" },
-];
-
-const FRAME_BORDERS: { data: Settings["frameBorder"]; label: string }[] = [
-  { data: "art", label: "From art" },
-  { data: "color", label: "Look color" },
-];
-
-/** For the Switch Dock and Tiile U looks. */
-const THEMES: { data: Settings["dockTheme"]; label: string }[] = [
-  { data: "light", label: "Light" },
-  { data: "dark", label: "Dark" },
-  { data: "oled", label: "OLED black" },
-];
-const BACKGROUNDS: { data: Settings["dockBackground"]; label: string }[] = [
-  { data: "plain", label: "Plain" },
-  { data: "blurred", label: "Blurred art" },
-  { data: "sharp", label: "Sharp art" },
-];
-
-const GALLERY_LAYOUTS: { data: Settings["galleryLayout"]; label: string }[] = [
-  { data: "shelf", label: "Shelf" },
-  { data: "banner", label: "Banner" },
-];
-
-const GALLERY_BACKGROUNDS: { data: Settings["galleryBackground"]; label: string }[] = [
-  { data: "blurred", label: "Blurred art" },
-  { data: "sharp", label: "Sharp art" },
 ];
 
 const COLOURS = PALETTES.map(({ id, name }) => ({ data: id, label: name }));
@@ -139,7 +78,7 @@ export function Panel() {
   // Decided when the panel opens, so nothing above moves while the controller is on it.
   const { update } = useUpdate();
   const [updateFirst] = useState(!!update);
-  const toggle = (key: "enabled" | "library" | "libraryWide" | "instantLaunch" | "clock24" | "cards" | "media" | "shortcuts" | "buttons" | "footer" | "thinBars" | "floatMenus" | "floatSides" | "floatOptions" | "gamePage" | "galleryAngled" | "autoUpdate", label: string) => (
+  const toggle = (key: "enabled" | "library" | "libraryWide" | "instantLaunch" | "clock24" | "cards" | "media" | "shortcuts" | "buttons" | "footer" | "thinBars" | "floatMenus" | "floatSides" | "floatOptions" | "gamePage" | "galleryAngled" | "lookButtons" | "autoUpdate", label: string) => (
     <PanelSectionRow>
       <ToggleField label={label} checked={settings[key]} onChange={(on: boolean) => updateSettings({ [key]: on })} />
     </PanelSectionRow>
@@ -178,7 +117,7 @@ export function Panel() {
       {mosaic && choice("mosaicBackground", "Background", BACKGROUNDS)}
       {gallery && choice("galleryLayout", "Layout", GALLERY_LAYOUTS)}
       {gallery && settings.galleryLayout === "shelf" && choice("galleryBackground", "Background", GALLERY_BACKGROUNDS)}
-      {gallery && toggle("galleryAngled", "Angled covers")}
+      {gallery && settings.galleryLayout !== "logos" && toggle("galleryAngled", "Angled covers")}
       {curtain && choice("curtainStyle", "Style", CURTAIN_STYLES)}
       {curtain && choice("curtainBar", "Top bar", CURTAIN_BARS)}
       {settings.look === "frame" && choice("frameBorder", "Border", FRAME_BORDERS)}
@@ -213,6 +152,7 @@ export function Panel() {
       {toggle("gamePage", "Full-art game page")}
     </PanelSection>
     <PanelSection title="Bars and menus">
+      {toggle("lookButtons", "Style buttons on Home")}
       {toggle("footer", "Steam footer")}
       {toggle("thinBars", "Thin top and bottom bars")}
       {toggle("clock24", "24-hour clock")}

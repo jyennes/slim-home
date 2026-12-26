@@ -15,7 +15,7 @@
 ## ✨ Features
 
 - 🎮 **Eight looks:** PS5, Xbox, Cinema, Switch Dock, Tiile U, Spotlight, Panorama and Frame, each with its own layout and eight colors. Switch Dock and Tiile U also have light, dark and OLED themes.
-- 🎨 **More styles inside them:** Panorama comes as Curtain, Stack, Tilt or Reel, and Cinema as Classic, Noir or Premiere.
+- 🎨 **More styles inside them:** Panorama comes as Curtain, Stack, Tilt or Reel, Cinema as Classic, Noir or Premiere, and Spotlight as Shelf, Banner or Logos.
 - 🚀 **Full-screen launch art:** the game's art and logo stay up while it starts, in place of Steam's loading screen. It works for **non-Steam games** too, and wherever you press Play.
 - 📚 **Wall library (optional):** one wall of covers in place of Steam's Library, with Steam and non-Steam games together. It has tabs for Great on Deck, Favorites, Collections, Non-Steam and All games.
 - 🖼️ **Full-screen art** on Home and on Steam's game page. Press L1 / R1 there to switch games.
