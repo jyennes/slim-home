@@ -10,11 +10,12 @@ import { onHomePage, useHiddenFooter, useHiddenTopBar, useSideMenuOpen, useVisib
 import * as format from "./format";
 import { Icon } from "./icons";
 import { Button, focusedIndex, NavContext, NavState, scrollRow, step, Tab, TABS } from "./nav";
-import { Backdrop, Logo, ps5Spot, Tile, TileItem, TopItem } from "./parts";
+import { Backdrop, Logo, PS5_PITCH, ps5Spot, Tile, TileItem, TopItem } from "./parts";
 import { paletteKey, paletteOf, paletteVars } from "./palettes";
 import { CSS } from "./styles";
-import { SHOWCASE_CSS, ShowcaseInfo, ShowcaseProgress, showcaseRange, showcaseSpot } from "./showcase";
-import { SHOWN, TileStats, TOP_CSS, XBOX_CSS, xboxSpot, XboxTop } from "./xbox";
+import { createSwipe } from "./swipe";
+import { SHOWCASE_CSS, ShowcaseInfo, ShowcaseProgress, SHOWCASE_PITCH, showcaseRange, showcaseSpot } from "./showcase";
+import { SHOWN, TileStats, TOP_CSS, XBOX_CSS, XBOX_PITCH, xboxSpot, XboxTop } from "./xbox";
 
 const BUTTONS: Partial<Record<GamepadButton, Button>> = {
   [GamepadButton.DIR_UP]: "up",
@@ -178,6 +179,7 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
 
   const press = (button: Button): boolean => {
     if (!library || !onHomePage()) return false;
+    swipe.current?.stop();
     const current = remembered; // newest state even if two presses arrive before a render
     const result = step(current, button, context);
     remembered = result.state;
@@ -213,6 +215,49 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
   }, []);
 
   // ───── touch ─────
+  const swipe = useRef<ReturnType<typeof createSwipe>>(undefined);
+  const pitch = showcase ? SHOWCASE_PITCH : xbox ? XBOX_PITCH : PS5_PITCH;
+  const latestSwipe = useRef({ pitch, move: (_by: 1 | -1) => false as boolean });
+  latestSwipe.current = {
+    pitch,
+    move: (by) => {
+      if (!library || !onHomePage()) return false;
+      const list = keys[remembered.tab];
+      const next = list[focusedIndex(remembered, keys) + by];
+      if (next === undefined) return false;
+      // The Xbox row normally stands still. Under a finger it moves, and the selection keeps its place on screen.
+      if (xbox) firstShown += by;
+      playSound("move");
+      tap({ zone: "row", focus: { ...remembered.focus, [remembered.tab]: next }, action: 0, card: 0 });
+      return true;
+    },
+  };
+  // On our own element, because Steam's Focusable may not pass these on.
+  useEffect(() => {
+    const el = root.current;
+    if (!el) return;
+    const control = (swipe.current = createSwipe({
+      pitch: () => (latestSwipe.current.pitch * el.clientWidth) / 1280,
+      move: (by) => latestSwipe.current.move(by),
+    }));
+    const point = (event: PointerEvent) => ({ x: event.clientX, y: event.clientY, time: event.timeStamp });
+    const on = <K extends keyof HTMLElementEventMap>(name: K, run: (event: HTMLElementEventMap[K]) => void, capture = false) => {
+      el.addEventListener(name, run, capture);
+      return () => el.removeEventListener(name, run, capture);
+    };
+    const off = [
+      on("pointerdown", (event) => event.isPrimary && event.button === 0 && control.down(point(event))),
+      // Holding the pointer keeps the swipe going when the tile it began on leaves the page.
+      on("pointermove", (event) => event.isPrimary && control.drag(point(event)) && !el.hasPointerCapture(event.pointerId) && el.setPointerCapture(event.pointerId)),
+      on("pointerup", (event) => event.isPrimary && control.up(point(event))),
+      on("pointercancel", () => control.cancel()),
+      on("click", (event) => control.takesClick() && (event.stopPropagation(), event.preventDefault()), true),
+    ];
+    return () => {
+      control.stop();
+      off.forEach((remove) => remove());
+    };
+  }, []);
   const tap = (patch: Partial<NavState>) => {
     remembered = { ...remembered, ...patch };
     setNav(remembered);

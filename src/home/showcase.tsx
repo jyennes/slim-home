@@ -8,12 +8,14 @@ import { u } from "./styles";
 
 const CARD = { big: 210, small: 176, height: 315, gap: 20, left: 600 };
 const SMALL = CARD.small / CARD.big;
+/** Units from one card to the next. */
+export const SHOWCASE_PITCH = CARD.small + CARD.gap;
 const TITLE_WIDTH = 490;
 /** Cards that fit across the screen, counting the one cut off by its edge. */
 const SLOTS = 4;
 
 /** The selected game is in the first place. Those before it leave to the left. */
-const slotX = (slot: number) => CARD.left + slot * (CARD.small + CARD.gap) + (slot > 0 ? CARD.big - CARD.small : 0);
+const slotX = (slot: number) => CARD.left + slot * SHOWCASE_PITCH + (slot > 0 ? CARD.big - CARD.small : 0);
 
 export const showcaseSpot = (index: number, selected: number): TileSpot => ({ x: slotX(index - selected), scale: index === selected ? 1 : SMALL });
 /** The games to draw: those on screen, and one ready to slide in at each side. */

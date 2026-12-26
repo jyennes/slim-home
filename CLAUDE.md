@@ -10,6 +10,7 @@ A Decky Loader plugin that replaces Steam's Home on a Steam Deck with a small co
 ## Where things are
 - `src/steam/`: everything that touches Steam. These are undocumented globals that any Steam update can change, so guard every read (`attempt`) and keep Steam access out of other folders.
 - `src/home/nav.ts`: controller navigation as a pure function. Change it together with `tests/nav.test.ts`.
+- `src/home/swipe.ts`: touch scrolling for every look, without React. Change it together with `tests/swipe.test.ts`. The listeners are on our own root element, not on Steam's `Focusable`.
 - `src/home/Home.tsx`, `styles.ts`: layout. Sizes are in `u()` units, 1/1280 of the screen width.
 - `src/home/xbox.tsx`: the Xbox look's layout and styles, added after `styles.ts`. All looks share `Home.tsx` and `nav.ts`.
 - `src/home/showcase.tsx`: the Showcase look. The selected game is the background and the first card, and the next games follow it.

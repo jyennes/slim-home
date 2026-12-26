@@ -61,6 +61,7 @@ To go back to Steam's Home, turn off **Use Slim Home**.
 | Button | What it does |
 |:---:|---|
 | **D-pad / stick** | Move |
+| **Swipe** | Scroll through games |
 | **A** | Play or open |
 | **Y** or **Menu** | Game options |
 | **L1 / R1** | Switch between Games and Media (PS5 look) |

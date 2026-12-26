@@ -13,8 +13,9 @@ export const CSS = `
   --sh-font: "Motiva Sans", "Segoe UI", Arial, sans-serif;
 
   position: fixed; inset: 0; z-index: 1; overflow: hidden;
-  container-type: size; background: rgb(var(--sh-shade)); user-select: none;
+  container-type: size; background: rgb(var(--sh-shade)); user-select: none; touch-action: none;
 }
+.sh-root img { -webkit-user-drag: none; }
 .sh-root *, .sh-root *::before { box-sizing: border-box; }
 .sh-stage { --u: calc(100cqw / 1280); position: absolute; inset: 0; color: var(--sh-text); font-family: var(--sh-font); font-size: ${u(16)}; }
 

@@ -9,13 +9,15 @@ import type { TileSpot, TopItem } from "./parts";
 import { u } from "./styles";
 
 const TILE = { big: 204, small: 116, gap: 18, left: 69 };
+/** Units from one tile to the next. */
+export const XBOX_PITCH = TILE.small + TILE.gap;
 /** Whole tiles that fit across the screen: one big, the rest small. */
 export const SHOWN = 8;
 
 /** The row stands still while the selection moves along it, so a place depends on the first tile shown. */
 export function xboxSpot(index: number, selected: number, first: number): TileSpot {
   return {
-    x: TILE.left + (index - first) * (TILE.small + TILE.gap) + (index > selected ? TILE.big - TILE.small : 0),
+    x: TILE.left + (index - first) * XBOX_PITCH + (index > selected ? TILE.big - TILE.small : 0),
     scale: index === selected ? 1 : TILE.small / TILE.big,
   };
 }

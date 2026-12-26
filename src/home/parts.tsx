@@ -31,10 +31,13 @@ function Cover({ game }: { game: Game }) {
   return <img src={cover[attempt]} alt="" decoding="async" onError={() => setAttempt(attempt + 1)} />;
 }
 
+/** Units from one tile to the next. */
+export const PS5_PITCH = TILE.small + TILE.gap;
+
 /** The PS5 look keeps the selected tile at the left and moves the row. */
 export function ps5Spot(index: number, selected: number): TileSpot {
   const offset = index - selected;
-  const pitch = TILE.small + TILE.gap;
+  const pitch = PS5_PITCH;
   return {
     x: TILE.left + (offset <= 0 ? offset * pitch : TILE.big + TILE.gap + 4 + (offset - 1) * pitch),
     scale: offset === 0 ? 1 : TILE.small / TILE.big,
