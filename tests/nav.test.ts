@@ -33,6 +33,15 @@ test("down and up walk through every zone", () => {
   assert.equal(run(["down"], start, { ...ctx, cardCount: 0 }).zone, "actions");
   assert.equal(run(["down", "down"], start, { ...ctx, cardCount: 0 }).zone, "actions");
 });
+test("a dock is under the row, not over it", () => {
+  const dock = { ...ctx, tabs: [], actionCount: 0, cardCount: 0, dock: true };
+  assert.equal(run(["up"], start, dock).zone, "row");
+  assert.equal(run(["down"], start, dock).zone, "top");
+  assert.equal(run(["down", "right", "down"], start, dock).top, 1);
+  assert.equal(run(["down", "up"], start, dock).zone, "row");
+  assert.equal(run(["down", "b"], start, dock).zone, "row");
+  assert.equal(step(run(["down"], start, dock), "a", dock).event, "top");
+});
 test("hidden buttons are skipped in both directions", () => {
   const bare = { ...ctx, actionCount: 0 };
   assert.equal(run(["down"], start, bare).zone, "cards");

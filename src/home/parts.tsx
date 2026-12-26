@@ -1,4 +1,4 @@
-import { memo, useEffect, useState } from "react";
+import { memo, type ReactNode, useEffect, useState } from "react";
 import { artworkOf, firstLoadable } from "../steam/artwork";
 import { achievementsOf, type Game } from "../steam/library";
 import * as format from "./format";
@@ -49,7 +49,7 @@ interface TileProps extends TileSpot {
   item: TileItem;
   selected: boolean;
   /** Shown over the bottom of the tile. */
-  caption?: string;
+  caption?: ReactNode;
   focused: boolean;
   onPress: (key: string) => void;
 }
@@ -66,7 +66,7 @@ export const Tile = memo(function Tile({ item, x, scale, selected, caption, focu
     >
       <div className="sh-art">
         {item.game ? <Cover key={item.game.appid} game={item.game} /> : <Icon name={item.icon ?? "library"} />}
-        {caption && <div className="sh-caption"><b>{caption}</b></div>}
+        {caption && <div className="sh-caption">{caption}</div>}
       </div>
     </div>
   );

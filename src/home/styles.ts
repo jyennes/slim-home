@@ -82,8 +82,8 @@ export const CSS = `
 /* Starting a game: everything fades but the art, which zooms slowly, and the name, with "Starting…" under it. */
 .sh-back { transition: transform .3s ease-out; }
 .sh-stage[data-launching=true] .sh-back { transform: scale(1.08); transition: transform 5s cubic-bezier(.2,.6,.3,1); }
-.sh-top, .sh-actions, .sh-cards, .sh-facts, .xb-details, .cn-kicker, .cn-play, .cn-progress { transition: opacity .2s; }
-.sh-stage[data-launching=true] :is(.sh-top, .sh-row, .sh-actions, .sh-cards, .sh-facts, .xb-details, .cn-kicker, .cn-play, .cn-progress) { opacity: 0; pointer-events: none; }
+.sh-top, .sh-actions, .sh-cards, .sh-facts, .xb-details, .cn-kicker, .cn-play, .cn-progress, .dk-dock { transition: opacity .2s; }
+.sh-stage[data-launching=true] :is(.sh-top, .sh-row, .sh-actions, .sh-cards, .sh-facts, .xb-details, .cn-kicker, .cn-play, .cn-progress, .dk-dock) { opacity: 0; pointer-events: none; }
 .sh-stage[data-launching=true] .sh-row .sh-tile { pointer-events: none; }
 
 @media (prefers-reduced-motion: reduce) {

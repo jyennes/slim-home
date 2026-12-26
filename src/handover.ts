@@ -14,6 +14,8 @@ interface Router {
 interface Registry {
   Current?: HomeComponent;
   listeners: Set<() => void>;
+  /** The newest version's settings. Missing if only versions before 0.8.0-beta.10 have run. */
+  Panel?: ComponentType;
   /** Marks which start of the plugin last took the screen. */
   owner?: object;
   /** The router holding our slot. Decky makes a new one when Decky itself restarts. */
@@ -30,16 +32,21 @@ function setCurrent(Current: HomeComponent | undefined) {
   registry.listeners.forEach((notify) => notify());
 }
 
+const subscribe = (notify: () => void) => (registry.listeners.add(notify), () => void registry.listeners.delete(notify));
+
 export function Slot({ original }: { original: ReactNode }) {
-  const Current = useSyncExternalStore(
-    (notify) => (registry.listeners.add(notify), () => void registry.listeners.delete(notify)),
-    () => registry.Current,
-  );
+  const Current = useSyncExternalStore(subscribe, () => registry.Current);
   return Current ? createElement(Current, { original }) : createElement(Fragment, null, original);
 }
 
-/** Draw this home from now on. Returns a function that gives the screen back, unless a new version takes it first. */
-export function takeOver(router: Router, path: string, Home: HomeComponent): () => void {
+/** Our settings. Decky keeps an open panel on the old version after an update, so this draws the newest one's instead. */
+export function PanelSlot() {
+  const Panel = useSyncExternalStore(subscribe, () => registry.Panel);
+  return Panel ? createElement(Panel) : null;
+}
+
+/** Draw this home and these settings from now on. Returns a function that gives the screen back, unless a new version takes it first. */
+export function takeOver(router: Router, path: string, Home: HomeComponent, Panel: ComponentType): () => void {
   if (registry.router !== router) {
     registry.router = router;
     router.addPatch(path, (route) => {
@@ -48,6 +55,7 @@ export function takeOver(router: Router, path: string, Home: HomeComponent): () 
     });
   }
   const owner = (registry.owner = {});
+  registry.Panel = Panel;
   setCurrent(Home);
   return () => void setTimeout(() => {
     if (registry.owner === owner) setCurrent(undefined);

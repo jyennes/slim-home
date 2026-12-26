@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { isNewer, newestUpdate, REPO, updateFrom } from "../src/update/release.ts";
-import { PALETTES, paletteOf } from "../src/home/palettes.ts";
+import { PALETTES, paletteOf, PLAIN_COLOURS } from "../src/home/palettes.ts";
 
 const release = (version = "1.10.0", asset = {}, extra = {}) => ({
   tag_name: `v${version}`,
@@ -53,6 +53,13 @@ test("every colour set is readable", () => {
     assert.ok(contrast(p.panelDim, p.panel) >= 4.5, `${p.id} card detail`);
     assert.ok(contrast(p.onAccent, p.accent) >= 7, `${p.id} button`);
     assert.ok(contrast(p.accent, p.shade) >= 4.5, `${p.id} focus ring`);
+    assert.ok(contrast(p.accent, PLAIN_COLOURS.dark.back) >= 3, `${p.id} focus ring on plain dark`);
+    assert.ok(contrast(p.glow, PLAIN_COLOURS.light.back) >= 4.5, `${p.id} focus ring on plain light`);
+    assert.ok(contrast("255, 255, 255", p.glow) >= 4.5, `${p.id} focused icon on plain light`);
+  }
+  for (const { back, text, dim } of Object.values(PLAIN_COLOURS)) {
+    assert.ok(contrast(text, back) >= 7);
+    assert.ok(contrast(dim, back) >= 4.5);
   }
   assert.equal(paletteOf("gone").id, "midnight");
 });

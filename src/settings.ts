@@ -2,7 +2,7 @@ import { useSyncExternalStore } from "react";
 
 export interface Settings {
   enabled: boolean;
-  look: "ps5" | "xbox" | "cinema";
+  look: "ps5" | "xbox" | "cinema" | "dock";
   source: "installed" | "all" | "favorites";
   sort: "recent" | "name" | "playtime";
   /** Choosing a game starts it. Off opens its page first. */
@@ -15,7 +15,7 @@ export interface Settings {
   shortcuts: boolean;
   /** Play and options under the logo. */
   buttons: boolean;
-  /** The Xbox look's top bar: round buttons ("xbox"), or the same places as words. */
+  /** The Xbox look's top bar: round buttons ("xbox"), or a few words at the right. */
   xboxBar: "xbox" | "text";
   /** Under the row in the Xbox look: cards, the selected game's name and facts, or hours and achievements under each game. */
   xboxBottom: "cards" | "details" | "stats" | "none";
@@ -23,6 +23,8 @@ export interface Settings {
   cinemaBar: "xbox" | "text" | "ps5" | "none";
   /** Under the cards in the Cinema look: arrows, a bar and the game's number, or facts about the selected game. */
   cinemaBottom: "progress" | "details" | "none";
+  /** Behind the games in the Dock look: the selected game's art, or a plain colour. */
+  dockBackground: "art" | "dark" | "light";
   /** Steam's footer bar, with its button prompts. */
   footer: boolean;
   /** Full-screen art on Steam's game page. */
@@ -31,6 +33,7 @@ export interface Settings {
   palette: string;
   xboxPalette: string;
   cinemaPalette: string;
+  dockPalette: string;
   autoUpdate: boolean;
   /** Offer test versions too. Unset until chosen, or until a test version is installed. */
   testVersions?: boolean;
@@ -51,11 +54,13 @@ export const DEFAULTS: Settings = {
   xboxBottom: "cards",
   cinemaBar: "xbox",
   cinemaBottom: "progress",
+  dockBackground: "art",
   footer: true,
   gamePage: true,
   palette: "midnight",
   xboxPalette: "green",
   cinemaPalette: "amber",
+  dockPalette: "midnight",
   autoUpdate: true,
 };
 

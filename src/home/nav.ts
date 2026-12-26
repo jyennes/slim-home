@@ -20,6 +20,8 @@ export interface NavContext {
   tabs: Tab[];
   /** Tabs come first in the top bar, then its shortcuts and icons. Any of these can be 0. */
   topCount: number;
+  /** The top bar is under the row instead, as a dock. */
+  dock?: boolean;
   actionCount: number;
   cardCount: number;
 }
@@ -72,7 +74,7 @@ export function step(state: NavState, button: Button, ctx: NavContext): NavResul
     case "top":
       if (!ctx.topCount) return to({ zone: "row" });
       if (by) return slide("top", by, ctx.topCount);
-      if (button === "down" || button === "b") return to({ zone: "row" });
+      if (button === (ctx.dock ? "up" : "down") || button === "b") return to({ zone: "row" });
       if (button === "a") return state.top < ctx.tabs.length ? showTab(ctx.tabs[state.top]) : fire("top");
       return stay;
 
@@ -83,7 +85,8 @@ export function step(state: NavState, button: Button, ctx: NavContext): NavResul
         const next = clamp(index + by, list.length - 1);
         return next === index ? stay : to({ focus: { ...state.focus, [state.tab]: list[next] }, action: 0, card: 0 });
       }
-      if (button === "up") return !ctx.topCount ? stay : to({ zone: "top", top: Math.max(0, ctx.tabs.indexOf(state.tab)) });
+      if (button === (ctx.dock ? "down" : "up")) return !ctx.topCount ? stay : to({ zone: "top", top: Math.max(0, ctx.tabs.indexOf(state.tab)) });
+      if (button === "up") return stay; // only with a dock
       if (button === "down") return ctx.actionCount ? to({ zone: "actions", action: 0 }) : ctx.cardCount ? to({ zone: "cards", card: 0 }) : stay;
       if (button === "a") return fire("tile");
       return { state, handled: false };

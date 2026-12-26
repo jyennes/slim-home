@@ -1,5 +1,6 @@
-// The Xbox look: one row of games along the bottom, with a choice of what goes under it, and a menu in the middle of the
-// top bar, as round buttons or as words. Nothing is over the art between them. Home.tsx does the work; this is only layout. Sizes are in u() units.
+// The Xbox look: one row of games along the bottom, with a choice of what goes under it, and a menu in the top bar: round
+// buttons in the middle, or a few words at the right. Nothing is over the art between them. Home.tsx does the work; this is
+// only layout. Sizes are in u() units.
 import type { ReactNode } from "react";
 import { achievementsOf, type Game } from "../steam/library";
 import type { Profile } from "../steam/profile";
@@ -62,7 +63,7 @@ export function TileStats({ game, x, selected }: { game: Game; x: number; select
   );
 }
 
-/** Also used by the Cinema look. */
+/** Also used by the Cinema and Dock looks. */
 export const TOP_CSS = `
 .sh-top { top: ${u(36)}; left: ${u(TILE.left)}; right: ${u(TILE.left)}; height: ${u(48)}; }
 .xb-side { flex: 1 1 0; min-width: 0; display: flex; align-items: center; gap: ${u(12)}; }
@@ -74,9 +75,11 @@ export const TOP_CSS = `
 .xb-button span { position: absolute; top: ${u(56)}; left: 50%; transform: translateX(-50%); font-size: ${u(18)}; line-height: ${u(22)}; white-space: nowrap; text-shadow: 0 ${u(1)} ${u(4)} #000; opacity: 0; }
 .xb-button[data-focus=true] { box-shadow: 0 0 0 ${u(3)} var(--sh-focus), 0 0 ${u(14)} rgba(var(--sh-accent), .6); }
 .xb-button[data-focus=true] span { opacity: 1; }
-.sh-top[data-text=true] { gap: ${u(2)}; }
-.xb-word { flex: none; padding: 0 ${u(15)}; border-radius: ${u(17)}; font-size: ${u(19)}; line-height: ${u(34)}; text-shadow: 0 ${u(1)} ${u(4)} #000; }
-.xb-word[data-focus=true] { background: var(--sh-focus); color: var(--sh-on-focus); text-shadow: none; }`;
+/* As words: at the right, beside the battery and clock. */
+.sh-top[data-text=true] { gap: ${u(4)}; }
+.sh-top[data-text=true] .xb-side[data-end=true] { flex: none; margin-left: ${u(20)}; }
+.xb-word { flex: none; padding: 0 ${u(22)}; border-radius: ${u(17)}; font-size: ${u(19)}; line-height: ${u(34)}; color: var(--sh-dim); text-shadow: 0 ${u(1)} ${u(4)} #000; }
+.xb-word[data-focus=true] { background: rgba(128, 132, 142, .5); color: var(--sh-text); }`;
 
 export const XBOX_CSS = `
 .sh-shade { background: linear-gradient(180deg, rgba(var(--sh-shade), .78), transparent 26%, transparent 48%, rgba(var(--sh-shade), .82)); }
