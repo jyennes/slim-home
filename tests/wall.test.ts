@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { COLUMNS, COVER, coverRange, coverSpot, firstRow, GROUPS, moveOn, OPEN, ROWS_SHOWN, rowOf, type Way } from "../src/library/wall.ts";
+import { COLUMNS, COVER, coverRange, coverSpot, firstRow, GROUPS, leap, LIST, moveOn, moveTile, OPEN, ROWS_SHOWN, rowOf, tilePage, tileRange, TILES, turnTiles, type Way } from "../src/library/wall.ts";
 
 test("every game can be reached, however full the last row is", () => {
   for (let count = 1; count <= 30; count++) {
@@ -58,4 +58,52 @@ test("collections move by their own columns", () => {
   assert.equal(moveOn(6, "down", 9, GROUPS), 8);
   assert.equal(firstRow(0, 8, 9, GROUPS), 1);
   assert.deepEqual(coverRange(0, 100, GROUPS), [0, 16]);
+});
+test("left and right in the list go by letter, or by a screen", () => {
+  const names = ["7 Days", "Abzu", "Alba", "Braid", "Éclair", "Echo", "Zoo", "Zuma"];
+  const go = (at: number, by: 1 | -1) => leap(at, by, names.length, names);
+  assert.deepEqual([0, 1, 3, 4].map((at) => go(at, 1)), [1, 3, 4, 6]);
+  assert.deepEqual([6, 7].map((at) => go(at, 1)), [undefined, undefined]);
+  assert.deepEqual([7, 6, 5, 4, 2, 1, 0].map((at) => go(at, -1)), [6, 4, 4, 3, 1, 0, undefined]);
+  assert.equal(leap(0, 1, 40), LIST.rows);
+  assert.equal(leap(38, 1, 40), 39);
+  assert.equal(leap(39, 1, 40), undefined);
+  assert.equal(leap(0, 1, 0), undefined);
+});
+test("the list keeps the selected name on screen and draws few", () => {
+  let first = 0;
+  for (let i = 0; i < 60; i++) {
+    first = firstRow(first, i, 60, LIST);
+    assert.ok(i >= first && i < first + LIST.rows);
+  }
+  const [from, to] = coverRange(100, 2000, LIST);
+  assert.ok(from < 100 && to - from <= 20);
+  assert.ok(LIST.top + LIST.rows * LIST.pitch <= 720 - 60 - 70, "above the footer and the count on the shortest screen");
+});
+test("every tile can be reached, and pages turn at every edge", () => {
+  for (const count of [1, 7, 21, 22, 30, 64]) {
+    const seen = new Set([0]);
+    for (const at of seen) for (const way of ["up", "down", "left", "right"] as Way[]) {
+      const next = moveTile(at, way, count);
+      if (next !== undefined) assert.ok(next >= 0 && next < count && next !== at, `${count}: ${at} ${way}`), seen.add(next);
+    }
+    assert.equal(seen.size, count);
+  }
+  assert.equal(moveTile(13, "right", 64), 28, "the same row of the next page");
+  assert.equal(moveTile(28, "left", 64), 13);
+  assert.equal(moveTile(16, "down", 64), 23, "the same column of the next page");
+  assert.equal(moveTile(23, "up", 64), 16);
+  assert.equal(moveTile(20, "right", 24), 23, "a short page has no such row");
+  assert.equal(moveTile(20, "right", 21), undefined);
+  assert.equal(moveTile(7, "left", 64), undefined);
+});
+test("a page of tiles turns as a whole, and only nearby pages are drawn", () => {
+  assert.equal(turnTiles(5, 1, 64), 26);
+  assert.equal(turnTiles(20, 1, 24), 23);
+  assert.equal(turnTiles(3, -1, 64), undefined);
+  assert.equal(turnTiles(63, 1, 64), undefined);
+  assert.equal(turnTiles(0, 1, 0), undefined);
+  assert.equal(tilePage(21), 1);
+  assert.deepEqual(tileRange(0, 5), [0, 5]);
+  assert.deepEqual(tileRange(1000, 2000), [966, 966 + 3 * TILES.page]);
 });

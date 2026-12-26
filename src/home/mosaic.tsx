@@ -11,9 +11,9 @@ import { DOCK_ICONS, PLAIN_COLOURS } from "./palettes";
 import type { TileSpot } from "./parts";
 import { u } from "./styles";
 
-const CELL = 144, GAP = 14, PITCH = CELL + GAP;
+export const CELL = 144, GAP = 14, PITCH = CELL + GAP;
 const HEIGHT = PAGE_ROWS * PITCH - GAP;
-const LEFT = (1280 - PAGE_COLUMNS * PITCH + GAP) / 2;
+export const LEFT = (1280 - PAGE_COLUMNS * PITCH + GAP) / 2;
 const DOCK = 60;
 /** How far a finger goes to turn a page. */
 export const MOSAIC_PITCH = 460;

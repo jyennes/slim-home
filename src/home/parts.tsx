@@ -9,6 +9,8 @@ export interface TileItem {
   key: string;
   label: string;
   game?: Game;
+  /** Drawn weaker: not installed. */
+  faint?: boolean;
   icon?: IconName;
   open?: () => void;
 }
@@ -75,6 +77,7 @@ export const Tile = memo(function Tile({ item, x, y = 0, w, h, turn, art, scale,
       data-key={item.key}
       data-selected={selected}
       data-focus={focused}
+      data-faint={item.faint || undefined}
       style={{ transform: `translate3d(calc(var(--u) * ${x}), calc(var(--u) * ${y}), 0) scale(${scale})${turned}`, ...(w && h && { width: u(w), height: u(h) }) }}
       onClick={() => onPress(item.key)}
     >

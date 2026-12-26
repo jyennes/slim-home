@@ -5,11 +5,13 @@ export interface Settings {
   look: "ps5" | "xbox" | "cinema" | "dock" | "mosaic" | "gallery" | "curtain" | "frame";
   source: "installed" | "all" | "favorites";
   sort: "recent" | "name" | "playtime";
-  /** Our Library, called Wall, in place of Steam's. */
+  /** Our Library, in place of Steam's. */
   library: boolean;
+  /** Covers side by side, pages of square tiles that go with the Mosaic look, or names with the selected game's art beside them. */
+  libraryStyle: "wall" | "tiles" | "list";
   /** Its own order. Unset until chosen there: the same as Home. */
   librarySort?: Settings["sort"];
-  /** The selected cover opens into wide art. */
+  /** The selected cover opens into wide art, in Wall. */
   libraryWide: boolean;
   /** Choosing a game starts it. Off opens its page first. */
   instantLaunch: boolean;
@@ -88,6 +90,7 @@ export const DEFAULTS: Settings = {
   source: "installed",
   sort: "recent",
   library: false,
+  libraryStyle: "wall",
   libraryWide: false,
   instantLaunch: true,
   clock24: false,

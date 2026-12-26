@@ -38,6 +38,7 @@ const CINEMA_BARS: { data: Settings["cinemaBar"]; label: string }[] = [
   { data: "ps5", label: "PS5" },
   { data: "none", label: "None" },
 ];
+const LIBRARY_STYLES = [{ data: "wall", label: "Wall" }, { data: "tiles", label: "Tiles" }, { data: "list", label: "List" }];
 const CURTAIN_STYLES: { data: Settings["curtainStyle"]; label: string }[] = [
   { data: "curtain", label: "Curtain" },
   { data: "stack", label: "Stack" },
@@ -144,7 +145,7 @@ export function Panel() {
       <ToggleField label={label} checked={settings[key]} onChange={(on: boolean) => updateSettings({ [key]: on })} />
     </PanelSectionRow>
   );
-  const choice = (key: "xboxBar" | "xboxBottom" | "cinemaStyle" | "cinemaBar" | "cinemaBottom" | "dockTheme" | "dockBackground" | "mosaicTheme" | "mosaicBackground" | "galleryLayout" | "galleryBackground" | "curtainStyle" | "curtainBar" | "frameBorder", label: string, choices: { data: string; label: string }[]) => (
+  const choice = (key: "libraryStyle" | "xboxBar" | "xboxBottom" | "cinemaStyle" | "cinemaBar" | "cinemaBottom" | "dockTheme" | "dockBackground" | "mosaicTheme" | "mosaicBackground" | "galleryLayout" | "galleryBackground" | "curtainStyle" | "curtainBar" | "frameBorder", label: string, choices: { data: string; label: string }[]) => (
     <PanelSectionRow>
       <DropdownItem label={label} rgOptions={choices} selectedOption={settings[key]} onChange={(o) => updateSettings({ [key]: o.data })} />
     </PanelSectionRow>
@@ -199,13 +200,14 @@ export function Panel() {
       </PanelSectionRow>
     </PanelSection>
     <PanelSection title="Library">
-      {toggle("library", "Wall library")}
+      {toggle("library", "Slim Home library")}
       {settings.library && lastError.library && <PanelSectionRow><div style={{ fontSize: 12, color: "#ffb4a8" }}>Showing Steam's Library because ours failed: {lastError.library}</div></PanelSectionRow>}
       {settings.library && <>
+        {choice("libraryStyle", "Style", LIBRARY_STYLES)}
         <PanelSectionRow>
           <DropdownItem label="Sort by" rgOptions={SORTS} selectedOption={settings.librarySort ?? settings.sort} onChange={(o) => updateSettings({ librarySort: o.data })} />
         </PanelSectionRow>
-        {toggle("libraryWide", "Widen selected game")}
+        {settings.libraryStyle === "wall" && toggle("libraryWide", "Widen selected game")}
       </>}
     </PanelSection>
     <PanelSection title="Playing games">

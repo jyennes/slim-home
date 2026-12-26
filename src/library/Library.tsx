@@ -1,9 +1,11 @@
-// "Wall": our Library, in place of Steam's. A wall of covers with Steam and non-Steam games together, under
+// Our Library, in place of Steam's: a wall of covers, pages of tiles (tiles.tsx) or a list of names (list.tsx), with Steam and non-Steam games together, under
 // Steam's own tabs. The selected one can open into wide art. It takes the colours of the chosen look. Where covers go is in wall.ts.
 import { Focusable } from "@decky/ui";
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useButtons, useLaunch, useSwipe } from "../home/controls";
 import * as format from "../home/format";
+import { Icon } from "../home/icons";
+import { MOSAIC_CSS, MOSAIC_PITCH } from "../home/mosaic";
 import { type Button } from "../home/nav";
 import { Backdrop, Cover, Logo, Starting } from "../home/parts";
 import { paletteKey, paletteOf, paletteVars } from "../home/palettes";
@@ -11,11 +13,13 @@ import { CSS, u } from "../home/styles";
 import { SORTS, updateSettings, useSettings } from "../settings";
 import { go, playSound } from "../steam/actions";
 import { openGameMenu, openMenu } from "../steam/gameMenu";
-import { useBattery, useClock, useShelves } from "../steam/hooks";
+import { useBattery, useClock, useShelves, useStatusChanges } from "../steam/hooks";
 import { achievementsOf, type Game, type Group, type Shelves } from "../steam/library";
 import { onLibraryPage, useHiddenFooter, useHiddenTopBar, useSideMenuOpen, useVisible } from "../steam/shell";
 import { LIBRARY_CSS } from "./css";
-import { coverRange, COVERS, coverSpot, firstRow, GROUPS, moveOn, ROW_PITCH, rowOf, type Way } from "./wall";
+import { List, LIST_CSS, ListArt, ListInfo } from "./list";
+import { Tiles, TILES_CSS, TilesBack, tilesBackground, TilesFoot } from "./tiles";
+import { coverRange, COVERS, coverSpot, firstRow, GROUPS, leap, LIST, moveOn, moveTile, ROW_PITCH, rowOf, TILES, tileRange, turnTiles, type Way } from "./wall";
 
 type Tab = keyof Shelves;
 /** A tab without `empty` is only there when it has something in it, as in Steam. */
@@ -42,6 +46,8 @@ const listOf = ({ tab, group }: Place) => (tab === "collections" && group ? `col
 const NONE: never[] = [];
 /** How long the selection rests before the cover opens. Longer than closing takes (css.ts), so one is shut before the next opens. */
 const REST_MS = 280;
+/** The same before a list shows the game's logo and facts, together with its art. */
+const LIST_REST_MS = 150;
 
 const count = (n: number, what: string) => `${n.toLocaleString("en-US")} ${what}${n === 1 ? "" : "s"}`;
 
@@ -109,6 +115,7 @@ const WallGroup = memo(function WallGroup({ group, x, y, gone, selected, onPress
 export function Library({ onShowSteamLibrary }: { onShowSteamLibrary: () => void }) {
   const settings = useSettings();
   const { look } = settings;
+  const listed = settings.libraryStyle === "list", tiled = settings.libraryStyle === "tiles";
   /** The looks that have themes keep them here. The Dock look's dark theme over art is like the looks without any. */
   const theme = look === "mosaic" ? settings.mosaicTheme : look === "dock" && (settings.dockBackground === "plain" || settings.dockTheme !== "dark") ? settings.dockTheme : undefined;
   const root = useRef<HTMLDivElement>(null);
@@ -139,20 +146,31 @@ export function Library({ onShowSteamLibrary }: { onShowSteamLibrary: () => void
   const groups = tab === "collections" && !opened ? shelves?.collections : undefined;
   const games: Game[] = opened ? opened.games : tab === "collections" ? NONE : shelves?.[tab] ?? NONE;
   const keys = useMemo(() => (groups ? groups.map(({ id }) => id) : games.map((game) => String(game.appid))), [groups, games]);
-  const grid = groups ? GROUPS : COVERS;
+  const grid = listed ? LIST : tiled ? TILES : groups ? GROUPS : COVERS;
   const indexNow = () => Math.max(0, keys.indexOf(remembered.focus[list]));
   const selected = Math.max(0, keys.indexOf(place.focus[list]));
   if (shelves) first = firstRow(first, selected, keys.length, grid);
   const game = games[selected] as Game | undefined;
 
+  const rows = useMemo(() => {
+    if (!listed) return NONE;
+    return groups ? groups.map(({ id, name, games }) => ({ key: id, name, note: String(games.length) })) : games.map(({ appid, name, installed }) => ({ key: String(appid), name, faint: !installed }));
+  }, [listed, groups, games]);
+
+  const items = useMemo(() => (tiled ? games.map((game) => ({ key: String(game.appid), label: game.name, game, faint: !game.installed })) : NONE), [tiled, games]);
+  useStatusChanges(tiled ? games.slice(...tileRange(selected, games.length)) : NONE, visible);
+
   // The wide art waits until the selection rests, so moving along the wall stays calm. Until then the last one closes.
   const [wide, setWide] = useState("");
+  const rests = listed ? LIST_REST_MS : settings.libraryWide && !tiled ? REST_MS : 0;
   const here = `${list}:${keys[selected]}`;
   useEffect(() => {
-    if (!settings.libraryWide) return setWide("");
-    const timer = setTimeout(() => setWide(here), REST_MS);
+    if (!rests) return setWide("");
+    const timer = setTimeout(() => setWide(here), rests);
     return () => clearTimeout(timer);
-  }, [here, settings.libraryWide]);
+  }, [here, rests]);
+  /** What the list tells about: the last one the selection rested on, so that it changes together with the art. */
+  const told = listed ? rows.findIndex(({ key }) => `${list}:${key}` === wide) : -1;
 
   const { starting, launching, launch, cancel } = useLaunch(root, game, visible, onLibraryPage);
 
@@ -209,17 +227,19 @@ export function Library({ onShowSteamLibrary }: { onShowSteamLibrary: () => void
     const at = indexNow(); // the newest, even if two presses arrive before a render
     if (button === "y" || button === "menu") return options(games[at]), true;
     if (button === "a") return groups?.[at] ? open(groups[at]) : games[at] && activate(games[at]), true;
-    const next = moveOn(at, button as Way, keys.length, grid);
+    const by = listed && (button === "left" ? -1 : button === "right" ? 1 : 0);
+    const next = by ? leap(at, by, keys.length, groups || sort === "name" ? rows.map(({ name }) => name) : undefined) : (tiled ? moveTile : moveOn)(at, button as Way, keys.length, grid);
     if (next !== undefined) select(next);
     return true;
   };
   const handlers = useButtons(press);
   const swipe = useSwipe(root, {
-    pitch: ROW_PITCH,
-    vertical: true,
+    pitch: tiled ? MOSAIC_PITCH : listed ? LIST.pitch : ROW_PITCH,
+    paged: tiled,
+    vertical: !tiled,
     move: (by) => {
       if (launching || !onLibraryPage()) return false;
-      const next = moveOn(indexNow(), by > 0 ? "down" : "up", keys.length, grid);
+      const next = tiled ? turnTiles(indexNow(), by, keys.length) : moveOn(indexNow(), by > 0 ? "down" : "up", keys.length, grid);
       if (next === undefined) return false;
       // The wall follows the finger, so the selection keeps its place on screen.
       first += by;
@@ -240,9 +260,23 @@ export function Library({ onShowSteamLibrary }: { onShowSteamLibrary: () => void
 
   const verb = groups ? "Open" : !game ? "Select" : starting === game.appid ? "Starting…" : !settings.instantLaunch ? "View game" : game.installed ? "Play" : "Install";
   const [from, to] = coverRange(first, keys.length, grid);
+  /** The selected game, or the first of the selected collection: whose art is behind. */
+  const shown = game ?? groups?.[selected]?.games[0];
+  const background = tiled ? tilesBackground(settings, theme) : undefined;
+  const earned = game && achievementsOf(game);
+  const order = SORTS.find(({ data }) => data === sort)?.label;
+  const tabBar = <>
+    <span className="lb-key" role="button" aria-label="Previous list" onClick={() => turn(-1)}>L1</span>
+    {tabs.map(({ id, label }) => <div key={id} className="lb-tab" role="button" data-current={id === tab} onClick={() => show(id)}>{label}</div>)}
+    <span className="lb-key" role="button" aria-label="Next list" onClick={() => turn(1)}>R1</span>
+  </>;
+  const status = <div className="sh-status">
+    {battery && <span className="sh-battery">{battery.charging ? "⚡ " : ""}{battery.percent}%</span>}
+    <span>{format.clock(now, settings.clock24)}</span>
+  </div>;
   return (
     <div className="sh-root" data-slim-home="" ref={root} style={paletteVars(paletteOf(settings[paletteKey(look)]))}>
-      <style>{CSS + LIBRARY_CSS}</style>
+      <style>{CSS + LIBRARY_CSS + (listed ? LIST_CSS : tiled ? MOSAIC_CSS + TILES_CSS : "")}</style>
       <Focusable
         {...handlers}
         autoFocus
@@ -250,16 +284,18 @@ export function Library({ onShowSteamLibrary }: { onShowSteamLibrary: () => void
         className="sh-stage"
         data-footer={settings.footer}
         data-theme={theme}
+        data-style={settings.libraryStyle}
+        data-covered={background === "blurred"}
         data-launching={launching}
         style={{ outline: "none" }}
         onOKActionDescription={verb}
         onSecondaryActionDescription={groups ? undefined : "Sort"}
         onOptionsActionDescription="Options"
       >
-        {launching && <Backdrop game={game} />}
+        {(launching || (background && background !== "plain")) && <Backdrop game={shown} />}
         <div className="sh-shade" />
-        <div className="lb-back">{!theme && <Backdrop game={game ?? groups?.[selected]?.games[0]} soft />}</div>
-        <div className="lb-wall">
+        {background ? <TilesBack background={background} game={shown} /> : <div className="lb-back">{listed ? <ListArt game={shown} /> : !theme && <Backdrop game={shown} soft />}</div>}
+        {tiled ? <Tiles list={list} items={items} groups={groups} selected={selected} onPress={tap} /> : listed ? <List list={list} rows={rows} selected={selected} first={first} onPress={tap} /> : <div className="lb-wall">
           {groups?.slice(from, to).map((group, i) => {
             const index = from + i;
             return <WallGroup key={group.id} group={group} {...coverSpot(index, selected, first, false, GROUPS)} gone={rowOf(index, GROUPS) < first} selected={index === selected} onPress={tap} />;
@@ -268,20 +304,28 @@ export function Library({ onShowSteamLibrary }: { onShowSteamLibrary: () => void
             const index = from + i, key = `${list}:${item.appid}`;
             return <WallCover key={key} game={item} {...coverSpot(index, selected, first, wide === here)} gone={rowOf(index) < first} selected={index === selected} wide={wide !== key ? undefined : wide === here ? "open" : "closing"} onPress={tap} />;
           })}
-        </div>
-        <div className="lb-bar">
-          <span className="lb-key" role="button" aria-label="Previous list" onClick={() => turn(-1)}>L1</span>
-          {tabs.map(({ id, label }) => <div key={id} className="lb-tab" role="button" data-current={id === tab} onClick={() => show(id)}>{label}</div>)}
-          <span className="lb-key" role="button" aria-label="Next list" onClick={() => turn(1)}>R1</span>
-          <div className="sh-space" />
-          <div className="sh-status">
-            {battery && <span className="sh-battery">{battery.charging ? "⚡ " : ""}{battery.percent}%</span>}
-            <span>{format.clock(now, settings.clock24)}</span>
+        </div>}
+        {told >= 0 && <ListInfo game={games[told]} group={groups?.[told]} note={groups && count(groups[told].games.length, "game")} />}
+        {tiled ? <>
+          <div className="sh-top">
+            <div className="ms-side">{keys.length > 0 && (groups || opened || (game && (game.playtime > 0 || earned))) && <div className="ms-chip ms-facts">
+              {opened && <span className="tl-opened">{opened.name}</span>}
+              {groups && <span>{count(groups[selected].games.length, "game")}</span>}
+              {!opened && game && game.playtime > 0 && <span>{format.playtime(game.playtime)}</span>}
+              {!opened && earned && <span><Icon name="trophy" />{Math.floor((earned.unlocked / earned.total) * 100)}%</span>}
+            </div>}</div>
+            <div className="ms-title"><span key={here}>{game?.name ?? groups?.[selected]?.name}</span></div>
+            <div className="ms-side" data-end="true"><div className="ms-chip">{status}</div></div>
           </div>
-        </div>
-        {keys.length > 0 && <div className="lb-foot">
-          <div key={here} className="lb-name"><b>{game?.name ?? groups?.[selected]?.name}</b><span>{game ? facts(game) : groups && count(groups[selected].games.length, "game")}</span></div>
-          <div className="lb-order" role={groups ? undefined : "button"} onClick={groups ? undefined : chooseOrder}>{opened ? `${opened.name}  ·  ` : ""}{groups ? count(groups.length, "collection") : count(games.length, "game")}{!groups && `  ·  ${SORTS.find(({ data }) => data === sort)?.label}`}</div>
+          <TilesFoot order={groups ? undefined : order} selected={selected} count={keys.length} onOrder={groups ? undefined : chooseOrder}>{tabBar}</TilesFoot>
+        </> : <div className="lb-bar">
+          {tabBar}
+          <div className="sh-space" />
+          {status}
+        </div>}
+        {!tiled && keys.length > 0 && <div className="lb-foot">
+          {!listed && <div key={here} className="lb-name"><b>{game?.name ?? groups?.[selected]?.name}</b><span>{game ? facts(game) : groups && count(groups[selected].games.length, "game")}</span></div>}
+          <div className="lb-order" role={groups ? undefined : "button"} onClick={groups ? undefined : chooseOrder}>{opened ? `${opened.name}  ·  ` : ""}{groups ? count(groups.length, "collection") : count(games.length, "game")}{!groups && `  ·  ${order}`}</div>
         </div>}
         {shelves && !keys.length && <div className="lb-note">{TABS.find(({ id }) => id === tab)?.empty}</div>}
         {launching && game && <div className="xb-launch">
