@@ -105,6 +105,14 @@ export function readLibrary({ source, sort }: Pick<Settings, "source" | "sort">)
   };
 }
 
+/** One game, whether or not it is shown on Home. */
+export function findGame(appid: number): Game | undefined {
+  const known = attempt(() => toGame(steam.apps.GetAppOverviewByAppID(appid)));
+  if (known) return known;
+  const all = readLibrary({ source: "all", sort: "name" });
+  return all && [...all.games, ...all.apps].find((game) => game.appid === appid);
+}
+
 /** The game before or after this one, or none at the ends. A game not in the list leads to its start or end. */
 export function neighbour(games: Game[], appid: number | undefined, by: 1 | -1): Game | undefined {
   const index = games.findIndex((game) => game.appid === appid);

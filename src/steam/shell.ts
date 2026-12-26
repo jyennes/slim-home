@@ -40,6 +40,7 @@ export const gamePageId = (): number | undefined => {
 };
 /** Go to a page without adding to the trail that B follows back. */
 export const replacePage = (path: string) => history().replace(path);
+export const useGamePageId = () => useSyncExternalStore(watchPage, gamePageId);
 export const useOnGamePage = () => useSyncExternalStore(watchPage, () => gamePageId() !== undefined);
 
 /** True while our screen is showing; false under another page or while the window is hidden. */

@@ -1,15 +1,15 @@
 import assert from "node:assert/strict";
 import test, { mock } from "node:test";
-import { watchLaunch } from "../src/steam/launch.ts";
+import { onLaunch, watchLaunch } from "../src/steam/launch.ts";
 
 /** Starts watching game 5, and returns ways to act as Steam. */
-function start(gone = true) {
+function start(gone = true, action?: number) {
   const heard: Record<string, (...args: any[]) => void> = {};
   let open = 0, reveals = 0;
   const register = (name: string) => (f: any) => (open++, (heard[name] = f), { unregister: () => open-- });
   const Apps = Object.fromEntries(["Start", "TaskChange", "UserRequest", "ShowError", "End"].map((n) => [`RegisterForGameAction${n}`, register(n)]));
   (globalThis as any).SteamClient = { Apps, GameSessions: { RegisterForAppLifetimeNotifications: register("Lifetime") } };
-  const stop = watchLaunch("5", () => gone, () => reveals++);
+  const stop = watchLaunch("5", () => gone, () => reveals++, action);
   return {
     heard, stop,
     task: (name: string, app = "5") => heard.TaskChange(1, app, "LaunchApp", name, ""),
@@ -89,4 +89,26 @@ timed("without news from Steam the cover still goes", () => {
   mock.timers.tick(5000);
   mock.timers.tick(10_000);
   assert.equal(reveals, 1);
+});
+timed("a launch that had already begun is followed by its number", () => {
+  const begun = (more: (it: ReturnType<typeof start>) => void) => {
+    const it = start(false, 9);
+    more(it);
+    return it.reveals;
+  };
+  assert.equal(begun((it) => it.heard.ShowError(9, "5", "LaunchApp", "no", "")), 1);
+  assert.equal(begun((it) => it.heard.ShowError(8, "6", "LaunchApp", "no", "")), 0);
+  assert.equal(begun(() => mock.timers.tick(5500)), 0, "still on the page it was started from, but Steam is busy");
+  assert.equal(begun(() => mock.timers.tick(6000)), 1, "no news");
+});
+test("only launches are told of, with their number", () => {
+  const it = start();
+  const heard: unknown[] = [];
+  it.stop();
+  const stop = onLaunch((gameid, action) => heard.push(gameid, action));
+  it.heard.Start(3, "5", "UpdateApp", 100);
+  it.heard.Start(4, "5", "LaunchApp", 100);
+  assert.deepEqual(heard, ["5", 4]);
+  stop();
+  assert.equal(it.open, 0);
 });

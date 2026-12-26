@@ -13,13 +13,19 @@ export function patience(task: string): number {
   return task.startsWith("Show") ? SECOND : 6 * SECOND;
 }
 
+/** Tells of every game that Steam starts, wherever it was started from. */
+export function onLaunch(started: (gameid: string, action: number) => void): () => void {
+  const it: any = attempt(() => steam.client.Apps.RegisterForGameActionStart((id: number, app: unknown, name: string) => name === "LaunchApp" && started(String(app), id)));
+  return () => void attempt(() => it?.unregister?.());
+}
+
 /**
  * Calls `reveal` once, when Steam's own screens should show again: the launch failed, needs an
  * answer, is slow, or the game has closed. Returns a function that stops watching.
- * `gone` tells whether Steam has left the page the game was started from.
+ * `gone` tells whether Steam has left the page the game was started from. `action` is Steam's
+ * number for the launch, if it has already begun.
  */
-export function watchLaunch(gameid: string, gone: () => boolean, reveal: () => void): () => void {
-  let action: number | undefined;
+export function watchLaunch(gameid: string, gone: () => boolean, reveal: () => void, action?: number): () => void {
   let running = false;
   let loading = false;
   let timer: ReturnType<typeof setTimeout>;
@@ -37,6 +43,7 @@ export function watchLaunch(gameid: string, gone: () => boolean, reveal: () => v
   const limit = setTimeout(finish, LIMIT);
   // Without any news, trust the page: still where we were means nothing started.
   timer = setTimeout(() => (gone() ? wait(10 * SECOND) : finish()), 5 * SECOND);
+  if (action !== undefined) wait(patience("Starting"));
 
   const on = (register: () => unknown) => registrations.push(attempt(register));
   const ours = (id: number, app: unknown, name: string) => {

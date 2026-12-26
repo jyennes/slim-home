@@ -23,7 +23,7 @@ export function GamePage({ appid }: { appid: number }) {
           <div style={{ position: "absolute", top: 0, width: "100%", height: 450, background: "#333a" }} />
           <div className={b.AppDetailsRoot}>
             <div className={`${b.PlaySection} gpfocuswithin`} style={{ height: 80, padding: "16px 24px", boxSizing: "border-box", display: "flex", gap: 20 }}>
-              <div className={`${b.AppActionButton} ${a.Green}`} style={{ width: 210, height: 48 }}><div className={`${a.PlayButton} ${a.ButtonChild} gpfocus`} style={{ height: 48, background: "#59bf40", display: "grid", placeItems: "center" }}><div className={a.ButtonText} style={{ color: "#fff" }}>Play</div></div></div>
+              <div className={`${b.AppActionButton} ${a.Green}`} style={{ width: 210, height: 48 }}><div className={`${a.PlayButton} ${a.ButtonChild} gpfocus`} onClick={() => g.SteamClient.Apps.RunGame(app.m_gameid)} style={{ height: 48, background: "#59bf40", display: "grid", placeItems: "center" }}><div className={a.ButtonText} style={{ color: "#fff" }}>Play</div></div></div>
               <div style={{ flex: 1 }}>Last Played<br />Today</div>
               <div className={b.AppButtons}><button className={p.MenuButton} style={{ width: 48, height: 48 }} onClick={() => navigate("/library/home")}>Back</button></div>
             </div>
