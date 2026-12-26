@@ -52,6 +52,9 @@ export function showCover(home: HTMLElement, game: Game, onPage: () => boolean, 
   cover.dataset.slimHomeCover = "";
   cover.style.zIndex = "2147483000";
   stage.removeAttribute("tabindex");
+  // Moving art stays where it is now.
+  const art = home.querySelectorAll<HTMLElement>(".sh-back :is(img, canvas)");
+  cover.querySelectorAll<HTMLElement>(".sh-back :is(img, canvas)").forEach((copy, i) => (copy.style.transform = doc.defaultView?.getComputedStyle(art[i]).transform ?? ""));
   // Only what is new fades in. The rest is already on screen, so draw it at once. The dots keep moving.
   cover.querySelectorAll<HTMLElement>("*").forEach((el) => !el.matches(".xb-launch, .sh-dots i") && el.style?.setProperty("animation", "none"));
   cover.querySelectorAll("img").forEach((img) => (img.decoding = "sync"));

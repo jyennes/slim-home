@@ -7,11 +7,12 @@ import { useBattery, useClock, useLibrary, useStatusChanges } from "../steam/hoo
 import { achievementsOf, Game } from "../steam/library";
 import { useProfile } from "../steam/profile";
 import { statusOf } from "../steam/status";
-import { onHomePage, useHiddenFooter, useHiddenTopBar, useSideMenuOpen, useVisible } from "../steam/shell";
+import { gameRunning, onHomePage, useHiddenFooter, useHiddenTopBar, useSideMenuOpen, useVisible } from "../steam/shell";
 import { useButtons, useLaunch, useSwipe } from "./controls";
 import * as format from "./format";
 import { Icon } from "./icons";
 import { type Button, focusedIndex, LOOP_LEAST, NavContext, NavState, placesAround, scrollRow, step, Tab, TABS, turnTo, wrap } from "./nav";
+import { useRest } from "./moving";
 import { Backdrop, GameFacts, Logo, PS5_PITCH, ps5Spot, Starting, Tile, TileItem, TopItem } from "./parts";
 import { paletteKey, paletteOf, paletteVars } from "./palettes";
 import { CinemaInfo, CinemaProgress, cinemaPitch, cinemaRange, cinemaSpot } from "./cinema";
@@ -189,6 +190,15 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
   // ───── what buttons do ─────
   const { starting, launching, launch, cancel } = useLaunch(root, game, visible, onHomePage);
 
+  const background = dock ? settings.dockBackground : mosaic ? settings.mosaicBackground : "sharp";
+  const art = background !== "plain";
+  /** Blurred art is over the sharp art. */
+  const covered = (docked && background === "blurred") || (shelf && settings.galleryBackground === "blurred") || (curtain && style !== "curtain");
+  // Panorama's covers move enough, and Curtain's art has to stay in line with its open slice.
+  const moves = settings.movingBackground && art && !curtain;
+  const moving = moves && visible && !launching && !gameRunning();
+  const wake = useRest(root, moving);
+
   const activate = (target: TileItem) => {
     if (!target.game) return playSound("select"), target.open?.();
     if (!settings.instantLaunch) return playSound("select"), go.game(target.game);
@@ -218,6 +228,7 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
   };
 
   const press = (button: Button): boolean => {
+    wake();
     if (button === "x" || button === "l2" || button === "r2" || !library || !onHomePage()) return false;
     swipe.current?.stop();
     if (launching) {
@@ -290,10 +301,6 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
         {tab === "games" ? "Games" : "Media"}
       </div>
   ));
-  const background = dock ? settings.dockBackground : mosaic ? settings.mosaicBackground : "sharp";
-  const art = background !== "plain";
-  /** Blurred art is over the sharp art. */
-  const covered = (docked && background === "blurred") || (shelf && settings.galleryBackground === "blurred") || (curtain && style !== "curtain");
   const empty = library && !library.games.length && nav.tab === "games" ? "No games to show. Change which games appear in Quick Access → Slim Home." : "";
   // Only tiles near the selection exist, however large the library is.
   const [from, to] = cinema ? cinemaRange(settings.cinemaStyle, selected) : frame ? frameRange(selected) : mosaic ? mosaicRange(selected) : style === "curtain" ? sliceRange(selected, tiles.length) : tilt ? wallRange(selected, tiles.length) : reel ? [selected - 2, selected + 2] : shelf ? [selected - SHELF_REACH, selected + SHELF_REACH] : shown ? [firstShown - 2, firstShown + shown + 1] : [selected - 2, selected + 13];
@@ -317,6 +324,7 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
         data-end={reel && tiles.length > 1 && selected === tiles.length - 1}
         data-covered={covered}
         data-launching={launching}
+        data-moving={moves ? (moving ? "on" : "paused") : undefined}
         style={{ outline: "none", ...(style === "curtain" && curtainVars(open.at, open.width)) }}
         onOKActionDescription={nav.zone === "row" ? verb : "Select"}
         onOptionsActionDescription="Options"
@@ -325,8 +333,8 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
         {(art || launching) && <Backdrop game={game} />}
         <div className="sh-shade" />
         {!art && <div className="dk-plain" />}
-        {docked && art && <div className="dk-over">{background === "blurred" && <Backdrop game={game} soft />}</div>}
-        {shelf && covered && <div className="gl-soft"><Backdrop game={game} soft /></div>}
+        {docked && art && <div className="dk-over">{background === "blurred" && <Backdrop game={game} soft flow={moves} />}</div>}
+        {shelf && covered && <div className="gl-soft"><Backdrop game={game} soft flow={moves} /></div>}
 
         {curtain && covered && <div className="pn-soft"><Backdrop game={game} soft /></div>}
 

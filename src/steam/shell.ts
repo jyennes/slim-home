@@ -1,5 +1,5 @@
 // The parts of Steam's window around the home: which page is showing, and Steam's top bar.
-import { footerClasses, gamepadDialogClasses } from "@decky/ui";
+import { footerClasses, gamepadDialogClasses, Router } from "@decky/ui";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { attempt, steam } from "./globals";
 
@@ -55,6 +55,8 @@ export function useVisible(doc: Document | null, onPage: () => boolean): boolean
   }, [doc]);
   return here && shown;
 }
+
+export const gameRunning = (): boolean => !!attempt(() => Router.MainRunningApp);
 
 export const sideMenuOpen = () => attempt(() => mainWindow()?.MenuStore?.m_eOpenSideMenu > 0) ?? false;
 

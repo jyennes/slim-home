@@ -1,6 +1,8 @@
 // One stylesheet for the home. Sizes are in units of 1/1280 of the screen width (--u), so the same
 // layout fits the Deck and a docked TV. Colours come from palettes.ts. Movement uses transform and opacity only, which the GPU can animate cheaply.
 
+import { MOVING_CSS } from "./moving";
+
 export const TILE = { big: 128, small: 92, gap: 14, left: 72 };
 export const u = (n: number) => `calc(var(--u) * ${n})`;
 
@@ -100,6 +102,7 @@ export const CSS = `
 .sh-dots i:nth-child(3) { animation-delay: .4s; }
 @keyframes sh-dot { 0%, 70%, 100% { opacity: .4; transform: none; } 35% { opacity: 1; transform: translateY(-60%); } }
 
+${MOVING_CSS}
 @media (prefers-reduced-motion: reduce) {
   .sh-root *, .sh-root *::before { transition: none !important; animation: none !important; }
   .sh-stage[data-launching=true] .sh-back { transform: none; }

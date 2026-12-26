@@ -94,8 +94,9 @@ export const Tile = memo(function Tile({ item, x, y = 0, w, h, turn, art, scale,
 });
 
 /** The art, blurred, or as `tone`: one colour, the average of all of it. Nothing is read back from the canvas, which art from another site would not allow. Drawn once at a tiny size and stretched, because a CSS blur of the whole screen would be worked out again on every frame. */
-function SoftArt({ url, tone }: { url: string; tone: boolean }) {
+function SoftArt({ url, tone, flow }: { url: string; tone: boolean; flow: boolean }) {
   const canvas = useRef<HTMLCanvasElement>(null);
+  const second = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const image = new Image();
     image.onload = () => {
@@ -111,6 +112,15 @@ function SoftArt({ url, tone }: { url: string; tone: boolean }) {
         brush.filter = "saturate(1.25)";
         return brush.drawImage(small, 0, 0, 1, 1);
       }
+      if (flow) {
+        // All of the art in a square, so that turning it brings every colour past.
+        el.width = el.height = 128;
+        brush.filter = "blur(8px)";
+        brush.drawImage(image, -16, -16, 160, 160);
+        const copy = second.current;
+        if (copy) copy.width = copy.height = 128, copy.getContext("2d")?.drawImage(el, 0, 0);
+        return;
+      }
       el.width = 128;
       el.height = Math.max(1, Math.round((128 * image.naturalHeight) / image.naturalWidth));
       brush.filter = "blur(4px)";
@@ -119,12 +129,12 @@ function SoftArt({ url, tone }: { url: string; tone: boolean }) {
     };
     image.src = url;
     return () => void (image.onload = null);
-  }, [url, tone]);
-  return <canvas ref={canvas} />;
+  }, [url, tone, flow]);
+  return flow ? <div className="sh-flow"><canvas ref={canvas} /><canvas ref={second} /></div> : <canvas ref={canvas} />;
 }
 
 /** Waits for the selection to settle, then fades the new art over the old once it is decoded. */
-export const Backdrop = memo(function Backdrop({ game, soft }: { game?: Game; soft?: boolean | "tone" }) {
+export const Backdrop = memo(function Backdrop({ game, soft, flow = false }: { game?: Game; soft?: boolean | "tone"; flow?: boolean }) {
   const [layers, setLayers] = useState<{ key: number; id?: number; url?: string }[]>([]);
   const id = game?.appid;
   useEffect(() => {
@@ -148,7 +158,7 @@ export const Backdrop = memo(function Backdrop({ game, soft }: { game?: Game; so
   }, [id]);
   return (
     <div className="sh-back">
-      {layers.map(({ key, url }) => (url ? soft ? <SoftArt key={key} url={url} tone={soft === "tone"} /> : <img key={key} src={url} alt="" /> : <div key={key} className="sh-blank" />))}
+      {layers.map(({ key, url }) => (url ? soft ? <SoftArt key={key} url={url} tone={soft === "tone"} flow={flow} /> : <img key={key} src={url} alt="" /> : <div key={key} className="sh-blank" />))}
     </div>
   );
 });

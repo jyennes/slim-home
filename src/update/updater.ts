@@ -1,9 +1,8 @@
-import { Router } from "@decky/ui";
 import { useSyncExternalStore } from "react";
 import { version as CURRENT } from "../../package.json";
 import { getSettings, updateSettings } from "../settings";
 import { attempt } from "../steam/globals";
-import { onHomePage } from "../steam/shell";
+import { gameRunning, onHomePage } from "../steam/shell";
 import { isTest, newestUpdate, REPO, Update, updateFrom } from "./release";
 
 export { CURRENT };
@@ -70,7 +69,7 @@ async function tick() {
   if (!getSettings().autoUpdate) return;
   if (Date.now() - lastCheck > CHECK_EVERY) await check();
   const { update } = state;
-  if (update && !alreadyOffered(update.version) && onHomePage() && !attempt(() => Router.MainRunningApp))
+  if (update && !alreadyOffered(update.version) && onHomePage() && !gameRunning())
     await offer(update).catch((error) => console.warn("[Slim Home] could not show the update", error));
 }
 
