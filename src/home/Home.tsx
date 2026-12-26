@@ -13,14 +13,14 @@ import { Icon } from "./icons";
 import { type Button, focusedIndex, LOOP_LEAST, NavContext, NavState, placesAround, scrollRow, step, Tab, TABS, turnTo, wrap } from "./nav";
 import { Backdrop, GameFacts, Logo, PS5_PITCH, ps5Spot, Starting, Tile, TileItem, TopItem } from "./parts";
 import { paletteKey, paletteOf, paletteVars } from "./palettes";
-import { CSS } from "./styles";
-import { CINEMA_CSS, CinemaInfo, CinemaProgress, CINEMA_PITCH, cinemaRange, cinemaSpot } from "./cinema";
-import { Dock, DOCK_CSS, DockCaption, DockName, DOCK_PITCH, DOCK_SHOWN, dockSpot } from "./dock";
+import { CinemaInfo, CinemaProgress, CINEMA_PITCH, cinemaRange, cinemaSpot } from "./cinema";
+import { Dock, DockCaption, DockName, DOCK_PITCH, DOCK_SHOWN, dockSpot } from "./dock";
 import { neighbourOf, turnPage } from "./grid";
-import { MOSAIC_CSS, MOSAIC_PITCH, MosaicFoot, mosaicRange, mosaicSpot, MosaicTop, Wells } from "./mosaic";
+import { lookCSS } from "./looks";
+import { MOSAIC_PITCH, MosaicFoot, mosaicRange, mosaicSpot, MosaicTop, Wells } from "./mosaic";
 import { FLOAT_BAR_CSS, FLOAT_DOCK_CSS } from "./floating";
-import { GALLERY_CSS, GalleryInfo, galleryPitch, galleryShown, gallerySpot, GalleryTop, PillTop, SHELF_REACH } from "./gallery";
-import { SHOWN, TileStats, TOP_CSS, XBOX_CSS, XBOX_PITCH, xboxSpot, XboxTop } from "./xbox";
+import { GalleryInfo, galleryPitch, galleryShown, gallerySpot, GalleryTop, PillTop, SHELF_REACH } from "./gallery";
+import { SHOWN, TileStats, XBOX_PITCH, xboxSpot, XboxTop } from "./xbox";
 
 const SHORTCUTS: TopItem[] = [
   { icon: "library", label: "Library", open: go.library },
@@ -275,7 +275,7 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
   const places = loop ? placesAround(shelfAt, tiles.length, SHELF_REACH) : tiles.map((_, i) => i).filter((i) => i >= from && i <= to);
   return (
     <div className="sh-root" data-slim-home="" ref={root} style={paletteVars(paletteOf(settings[paletteKey(settings.look)]))}>
-      <style>{cinema ? CSS + (xboxBar ? TOP_CSS : "") + CINEMA_CSS : xbox ? CSS + XBOX_CSS : dock ? CSS + DOCK_CSS : mosaic ? CSS + MOSAIC_CSS : gallery ? CSS + GALLERY_CSS : CSS}{float && (docked ? FLOAT_DOCK_CSS : FLOAT_BAR_CSS)}</style>
+      <style>{lookCSS(settings.look, xboxBar)}{float && (docked ? FLOAT_DOCK_CSS : FLOAT_BAR_CSS)}</style>
       <Focusable
         {...handlers}
         autoFocus
