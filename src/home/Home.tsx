@@ -16,7 +16,7 @@ import { paletteKey, paletteOf, paletteVars } from "./palettes";
 import { CSS } from "./styles";
 import { createSwipe } from "./swipe";
 import { CINEMA_CSS, CinemaInfo, CinemaProgress, CINEMA_PITCH, cinemaRange, cinemaSpot } from "./cinema";
-import { Dock, DOCK_CSS, DockCaption, DockName, dockPitch, dockRow, dockSpot } from "./dock";
+import { Dock, DOCK_CSS, DockCaption, DockName, DOCK_PITCH, DOCK_SHOWN, dockSpot } from "./dock";
 import { SHOWN, TileStats, TOP_CSS, XBOX_CSS, XBOX_PITCH, xboxSpot, XboxTop } from "./xbox";
 
 const BUTTONS: Partial<Record<GamepadButton, Button>> = {
@@ -90,9 +90,8 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
   const cinema = settings.look === "cinema";
   const dock = settings.look === "dock";
   const ps5 = !xbox && !cinema && !dock;
-  const inDock = dockRow(settings.dockBackground);
   /** Tiles that fit, in the looks where the row stands still while the selection moves along it. */
-  const shown = xbox ? SHOWN : dock ? inDock.shown : 0;
+  const shown = xbox ? SHOWN : dock ? DOCK_SHOWN : 0;
   const bar = ps5 ? "ps5" : xbox ? settings.xboxBar : dock ? "dock" : settings.cinemaBar;
   /** The Xbox bar, with buttons or words. */
   const xboxBar = bar === "xbox" || bar === "text";
@@ -245,7 +244,7 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
 
   // ───── touch ─────
   const swipe = useRef<ReturnType<typeof createSwipe>>(undefined);
-  const pitch = cinema ? CINEMA_PITCH : xbox ? XBOX_PITCH : dock ? dockPitch(inDock) : PS5_PITCH;
+  const pitch = cinema ? CINEMA_PITCH : xbox ? XBOX_PITCH : dock ? DOCK_PITCH : PS5_PITCH;
   const latestSwipe = useRef({ pitch, move: (_by: 1 | -1) => false as boolean });
   latestSwipe.current = {
     pitch,
@@ -367,7 +366,7 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
             <Tile
               key={`${nav.tab}:${tile.key}`}
               item={tile}
-              {...(cinema ? cinemaSpot(i, selected) : xbox ? xboxSpot(i, selected, firstShown) : dock ? dockSpot(i, selected, firstShown, inDock) : ps5Spot(i, selected))}
+              {...(cinema ? cinemaSpot(i, selected) : xbox ? xboxSpot(i, selected, firstShown) : dock ? dockSpot(i, selected, firstShown) : ps5Spot(i, selected))}
               selected={i === selected}
               caption={i !== selected ? undefined : xbox && bottom !== "details" ? <b>{name}</b> : dock && tile.game ? <DockCaption game={tile.game} verb={verb} /> : undefined}
               focused={i === selected && nav.zone === "row"}
@@ -379,7 +378,7 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
           i < from || i > to || !tile.game ? null : <TileStats key={tile.key} game={tile.game} x={xboxSpot(i, selected, firstShown).x} selected={i === selected} />,
         )}
         {library && ps5 && <div className="sh-label">{item.label}</div>}
-        {library && dock && <DockName key={item.key} name={item.label} x={dockSpot(selected, selected, firstShown, inDock).x} />}
+        {library && dock && <DockName key={item.key} name={item.label} x={dockSpot(selected, selected, firstShown).x} />}
         </div>
 
         {dock && <Dock items={topItems} focused={nav.zone === "top" ? nav.top : -1} />}

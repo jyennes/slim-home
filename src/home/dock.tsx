@@ -1,7 +1,6 @@
-// The Dock look: one row of games, and Steam's places in a dock under it. The background is the selected game's art, or
-// plain dark or light. Plain has nothing to look at behind the games, so they are larger and in the middle.
+// The Dock look: one row of large games across the middle, and Steam's places in a dock under it. The background is the
+// selected game's art, or plain dark or light.
 // Home.tsx does the work; this is only layout. Sizes are in u() units.
-import type { Settings } from "../settings";
 import { achievementsOf, type Game } from "../steam/library";
 import * as format from "./format";
 import { Icon } from "./icons";
@@ -10,18 +9,16 @@ import type { TileSpot, TopItem } from "./parts";
 import { u } from "./styles";
 import { TOP_CSS } from "./xbox";
 
-const ART = { big: 212, small: 170, gap: 36, left: 113, shown: 5 };
-const PLAIN = { big: 284, small: 236, gap: 24, left: 80, shown: 4 };
-
-export type DockRow = typeof ART;
-export const dockRow = (background: Settings["dockBackground"]): DockRow => (background === "art" ? ART : PLAIN);
+const TILE = { big: 284, small: 236, gap: 24, left: 80 };
 /** Units from one tile to the next. */
-export const dockPitch = (row: DockRow) => row.small + row.gap;
+export const DOCK_PITCH = TILE.small + TILE.gap;
+/** Whole tiles that fit across the screen: one big, the rest small. */
+export const DOCK_SHOWN = 4;
 
 /** The row stands still while the selection moves along it, as in the Xbox look. */
-export const dockSpot = (index: number, selected: number, first: number, row: DockRow): TileSpot => ({
-  x: row.left + (index - first) * dockPitch(row) + (index > selected ? row.big - row.small : 0),
-  scale: index === selected ? 1 : row.small / row.big,
+export const dockSpot = (index: number, selected: number, first: number): TileSpot => ({
+  x: TILE.left + (index - first) * DOCK_PITCH + (index > selected ? TILE.big - TILE.small : 0),
+  scale: index === selected ? 1 : TILE.small / TILE.big,
 });
 
 /** Over the bottom of the selected tile. */
@@ -62,13 +59,20 @@ const light = ".sh-stage[data-background=light]";
 
 export const DOCK_CSS = `
 ${TOP_CSS}
-.sh-shade { background: linear-gradient(180deg, rgba(var(--sh-shade), .6), transparent 22%, transparent 42%, rgba(var(--sh-shade), .85)); }
+/* The clock and dock are read from further away than in the other looks. */
+.sh-top { top: ${u(28)}; left: ${u(TILE.left)}; right: ${u(TILE.left)}; height: ${u(64)}; }
+.xb-side { gap: ${u(18)}; }
+.xb-avatar { width: ${u(62)}; height: ${u(62)}; }
+.xb-name { font-size: ${u(27)}; font-weight: 600; }
+.sh-status { gap: ${u(24)}; font-size: ${u(36)}; font-weight: 600; }
+.sh-battery { font-size: ${u(26)}; font-weight: 400; }
+.sh-shade { background: linear-gradient(180deg, rgba(var(--sh-shade), .66), rgba(var(--sh-shade), .24) 28%, rgba(var(--sh-shade), .24) 62%, rgba(var(--sh-shade), .85)); }
 
 /* Steam's footer covers the bottom 60 units. Everything else is measured up from here. */
-.sh-stage { --dk-base: ${u(74)}; --dk-tiles: calc(var(--dk-base) + ${u(100)}); --dk-big: ${u(ART.big)}; }
-.sh-stage[data-footer=false] { --dk-base: ${u(28)}; }
-/* In the middle of the space between the clock and the dock. */
-${plain} { --dk-tiles: calc(50cqh - ${u(182)} + var(--dk-base) / 2); --dk-big: ${u(PLAIN.big)}; }
+.sh-stage { --dk-base: ${u(74)}; }
+.sh-stage[data-footer=false] { --dk-base: ${u(30)}; }
+/* The games and the name over them are in the middle of the space between the top bar and the dock. */
+.sh-row { --dk-tiles: calc(50cqh - ${u(179)} + var(--dk-base) / 2); }
 
 /* The plain colour is over the art, and fades to show it when a game starts. That screen keeps the usual colours. */
 .dk-plain { position: absolute; inset: 0; transition: opacity .3s; }
@@ -81,7 +85,7 @@ ${light} ${themed} { --sh-text: rgb(${PLAIN_COLOURS.light.text}); --sh-dim: rgb(
 ${plain} ${themed}, ${plain} ${themed} * { text-shadow: none; }
 
 .sh-row[data-away=true] { opacity: 1; }
-.sh-tile { top: auto; bottom: var(--dk-tiles); width: var(--dk-big); height: var(--dk-big); border-radius: ${u(24)}; transform-origin: 0 100%; }
+.sh-tile { top: auto; bottom: var(--dk-tiles); width: ${u(TILE.big)}; height: ${u(TILE.big)}; border-radius: ${u(24)}; transform-origin: 0 100%; }
 .sh-tile::before { inset: ${u(-8)}; border-width: ${u(4)}; border-radius: ${u(32)}; }
 .sh-art { position: relative; box-shadow: 0 ${u(6)} ${u(18)} rgba(0,0,0,.35); }
 ${light} .sh-art { background: #fff; box-shadow: 0 ${u(4)} ${u(14)} rgba(0,0,0,.18); }
@@ -92,14 +96,14 @@ ${light} .sh-art { background: #fff; box-shadow: 0 ${u(4)} ${u(14)} rgba(0,0,0,.
 .sh-caption .sh-bar i { background: #fff; }
 .dk-verb { display: flex; align-items: center; gap: ${u(6)}; }
 .dk-verb svg { flex: none; width: ${u(20)}; height: ${u(20)}; }
-.dk-name { position: absolute; bottom: calc(var(--dk-tiles) + var(--dk-big) + ${u(18)}); font-size: ${u(24)}; line-height: ${u(32)}; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 ${u(1)} ${u(6)} #000; animation: sh-in .15s ease-out both; }
+.dk-name { position: absolute; bottom: calc(var(--dk-tiles) + ${u(TILE.big + 16)}); font-size: ${u(28)}; line-height: ${u(36)}; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 ${u(1)} ${u(6)} #000; animation: sh-in .15s ease-out both; }
 
-.dk-dock { position: absolute; bottom: var(--dk-base); left: 50%; transform: translateX(-50%); display: flex; gap: ${u(14)}; padding: ${u(5)} ${u(12)}; border-radius: ${u(28)}; background: rgba(var(--sh-shade), .62); }
+.dk-dock { position: absolute; bottom: var(--dk-base); left: 50%; transform: translateX(-50%); display: flex; gap: ${u(20)}; padding: ${u(7)} ${u(14)}; border-radius: ${u(39)}; background: rgba(var(--sh-shade), .62); }
 .sh-stage[data-background=dark] .dk-dock { background: rgba(255,255,255,.08); }
 ${light} .dk-dock { background: #fff; box-shadow: 0 ${u(2)} ${u(10)} rgba(0,0,0,.12); }
-.dk-icon { position: relative; width: ${u(46)}; height: ${u(46)}; border-radius: 50%; display: grid; place-items: center; }
-.dk-icon svg { width: ${u(26)}; height: ${u(26)}; }
-.dk-icon span { position: absolute; bottom: ${u(58)}; left: 50%; transform: translateX(-50%); font-size: ${u(18)}; line-height: ${u(24)}; white-space: nowrap; text-shadow: 0 ${u(1)} ${u(4)} #000; opacity: 0; }
+.dk-icon { position: relative; width: ${u(64)}; height: ${u(64)}; border-radius: 50%; display: grid; place-items: center; }
+.dk-icon svg { width: ${u(36)}; height: ${u(36)}; }
+.dk-icon span { position: absolute; bottom: ${u(78)}; left: 50%; transform: translateX(-50%); font-size: ${u(22)}; line-height: ${u(28)}; white-space: nowrap; text-shadow: 0 ${u(1)} ${u(4)} #000; opacity: 0; }
 .dk-icon[data-focus=true] { background: var(--sh-focus); color: var(--sh-on-focus); }
 .dk-icon[data-focus=true] span { color: var(--sh-text); opacity: 1; }
 
