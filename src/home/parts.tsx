@@ -83,8 +83,8 @@ export const Backdrop = memo(function Backdrop({ game }: { game?: Game }) {
         // Art that is still fading in needs what is under it, or the background would show through.
         return top && top.id === id ? old : [...old.slice(-2), { key: (top?.key ?? 0) + 1, id, url }];
       });
-      cleanup = setTimeout(() => setLayers((old) => old.slice(-1)), 600);
-    }, 220);
+      cleanup = setTimeout(() => setLayers((old) => old.slice(-1)), 400);
+    }, 150);
     return () => {
       cancelled = true;
       clearTimeout(settle);

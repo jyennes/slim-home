@@ -21,7 +21,7 @@ export const CSS = `
 .sh-back, .sh-back img, .sh-blank, .sh-shade { position: absolute; inset: 0; width: 100%; height: 100%; }
 .sh-back, .sh-blank { background: radial-gradient(ellipse at 72% 24%, rgb(var(--sh-glow)), rgb(var(--sh-shade)) 68%); }
 .sh-back img { object-fit: cover; object-position: 50% 20%; }
-.sh-back img, .sh-blank { animation: sh-in .45s ease-out both; }
+.sh-back img, .sh-blank { animation: sh-in .25s ease-out both; }
 .sh-shade { background:
   linear-gradient(90deg, rgba(var(--sh-shade), .8), rgba(var(--sh-shade), .28) 56%, rgba(var(--sh-shade), .08)),
   linear-gradient(180deg, rgba(var(--sh-shade), .62), transparent 34%, transparent 55%, rgba(var(--sh-shade), .85)); }
@@ -56,7 +56,7 @@ export const CSS = `
 .sh-hub { position: absolute; left: ${u(TILE.left)}; right: ${u(60)}; bottom: ${u(80)}; }
 .sh-stage[data-footer=false] .sh-hub { bottom: ${u(48)}; }
 .sh-logo { height: ${u(150)}; width: ${u(470)}; display: flex; align-items: flex-end; }
-.sh-logo img { max-width: 100%; max-height: 100%; object-fit: contain; object-position: 0 100%; filter: drop-shadow(0 ${u(3)} ${u(10)} rgba(0,0,0,.65)); animation: sh-in .25s ease-out both; }
+.sh-logo img { max-width: 100%; max-height: 100%; object-fit: contain; object-position: 0 100%; filter: drop-shadow(0 ${u(3)} ${u(10)} rgba(0,0,0,.65)); animation: sh-in .15s ease-out both; }
 .sh-title { font-size: ${u(42)}; line-height: 1.12; font-weight: 600; text-shadow: 0 ${u(2)} ${u(10)} rgba(0,0,0,.8); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .sh-meta { margin-top: ${u(14)}; height: ${u(24)}; line-height: ${u(24)}; font-size: ${u(18)}; color: var(--sh-dim); text-shadow: 0 ${u(1)} ${u(4)} #000; }
 .sh-actions { display: flex; gap: ${u(14)}; margin-top: ${u(12)}; }

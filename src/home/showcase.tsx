@@ -81,7 +81,7 @@ export const SHOWCASE_CSS = `
 .sh-art span { font-size: ${u(21)}; }
 
 .sc-info { position: absolute; left: ${u(69)}; bottom: var(--sc-base); width: ${u(TITLE_WIDTH)}; }
-.sc-info > div:first-child { animation: sh-in .3s ease-out both; }
+.sc-info > div:first-child { animation: sh-in .15s ease-out both; }
 .sc-kicker { font-size: ${u(20)}; line-height: ${u(26)}; ${shadow} }
 .sc-kicker::before { content: ""; display: block; width: ${u(34)}; height: ${u(3)}; margin-bottom: ${u(12)}; border-radius: ${u(2)}; background: var(--sh-focus); }
 .sc-title { margin-top: ${u(8)}; line-height: 1.02; font-weight: 800; letter-spacing: -.01em; text-transform: uppercase; overflow-wrap: anywhere; text-shadow: 0 ${u(2)} ${u(14)} rgba(0,0,0,.6);
