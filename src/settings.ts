@@ -28,6 +28,8 @@ export interface Settings {
   xboxPalette: string;
   showcasePalette: string;
   autoUpdate: boolean;
+  /** Offer test versions too. Unset until chosen, or until a test version is installed. */
+  testVersions?: boolean;
 }
 
 export const DEFAULTS: Settings = {

@@ -4,7 +4,7 @@ import { paletteKey, PALETTES, paletteOf } from "./home/palettes";
 import { lastError } from "./HomeSwitch";
 import { Settings, updateSettings, useSettings } from "./settings";
 import { Support } from "./Support";
-import { check, CURRENT, offer, useUpdate } from "./update/updater";
+import { check, CURRENT, offer, setTestVersions, useUpdate } from "./update/updater";
 
 const SOURCES: { data: Settings["source"]; label: string }[] = [
   { data: "installed", label: "Installed" },
@@ -97,6 +97,9 @@ export function Panel() {
     <PanelSection title="Updates">
       {!updateFirst && <UpdateButton />}
       {toggle("autoUpdate", "Offer updates automatically")}
+      <PanelSectionRow>
+        <ToggleField label="Get test versions" description="New features early, with more bugs." checked={!!settings.testVersions} onChange={setTestVersions} />
+      </PanelSectionRow>
     </PanelSection>
     <Support />
     </>

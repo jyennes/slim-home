@@ -45,6 +45,8 @@ You need [Decky Loader](https://decky.xyz) on your Steam Deck.
 
 Slim Home then offers any newer version by itself.
 
+**Want new features early?** Turn on **Get test versions** in the plugin's Updates section. They can have more bugs.
+
 **Prefer a file?** Download the ZIP from the [latest release](https://github.com/jyennes/slim-home/releases/latest) and choose **Install Plugin from ZIP File** instead.
 
 > [!NOTE]

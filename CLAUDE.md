@@ -3,7 +3,7 @@
 A Decky Loader plugin that replaces Steam's Home on a Steam Deck with a small console-style screen (PS5, Xbox or Showcase look), and restyles Steam's game page to match. Speed and simplicity come first: no feature that slows the home, no bundled console logos, sounds or fonts.
 
 ## Commands
-- `npm run preview`: the real plugin code in a browser at http://127.0.0.1:5178 with a pretend Steam (`preview/`). Options: `?games=2000`, `?games=0`, `?broken`, `?update`, `?offline`, `?steammenu`, `?menucrash`, `?renamed`. In the console, `sideMenu(1)`, `sideMenu(2)` and `sideMenu(0)` open and close Steam's menus.
+- `npm run preview`: the real plugin code in a browser at http://127.0.0.1:5178 with a pretend Steam (`preview/`). Options: `?games=2000`, `?games=0`, `?broken`, `?update`, `?testupdate`, `?offline`, `?steammenu`, `?menucrash`, `?renamed`. In the console, `sideMenu(1)`, `sideMenu(2)` and `sideMenu(0)` open and close Steam's menus.
 - `npm test`, `npm run typecheck`
 - `npm run package`: checks, builds and zips to `out/`.
 
@@ -32,4 +32,4 @@ A Decky Loader plugin that replaces Steam's Home on a Steam Deck with a small co
 ## Releasing
 Raise `version` in `package.json` (and run `npm install --package-lock-only`), then push to `main`. GitHub Actions tests, builds and publishes the release. The Deck checks every 6 hours and offers it once, only on Home with no game running. The zip name, `SlimHome-v<version>.zip`, and GitHub's checksum are required by `src/update/release.ts`; do not change them separately. Each release also carries the same file as `SlimHome.zip`, which the install link in the README uses.
 
-Test versions: on the `beta` branch, set `version` to `<next>-beta.<n>` and push. That publishes a GitHub pre-release, which Decks are never offered and the README link skips. Install it by URL from its release page. To finish, set the plain version and merge into `main`; Decks on the beta are then offered it.
+Test versions: on the `beta` branch, set `version` to `<next>-beta.<n>` and push. That publishes a GitHub pre-release, offered only to Decks with "Get test versions" on (`testVersions`); installing any test version turns it on. The README link skips them. To finish, set the plain version and merge into `main`; everyone is then offered it, test Decks included.

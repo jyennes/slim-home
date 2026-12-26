@@ -1,6 +1,7 @@
 # Tests every push. When the version in package.json is new, also publishes it as a release,
 # which Slim Home on the Deck then finds and offers as an update.
-# The beta branch only publishes test versions (1.2.0-beta.1), as pre-releases that are never offered.
+# The beta branch only publishes test versions (1.2.0-beta.1), as pre-releases that are
+# offered only to Decks that get test versions.
 name: Test and release
 on:
   push:
@@ -48,7 +49,7 @@ jobs:
             cp "out/SlimHome-$version.zip" out/SlimHome.zip
             options=(--target "$GITHUB_SHA" --title "Slim Home $version" --generate-notes)
             if [[ "$test_version" == true ]]; then
-              options+=(--prerelease --latest=false --notes "**Test version.** It may have bugs, and is not offered as an update. The finished version will be offered to you when it is out.
+              options+=(--prerelease --latest=false --notes "**Test version.** It may have bugs. Once it is installed, newer test versions and the finished version are offered automatically. To stop, turn off **Get test versions** in the plugin settings.
 
           Install from URL: \`github.com/$GITHUB_REPOSITORY/releases/download/$version/SlimHome.zip\`")
             fi

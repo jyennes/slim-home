@@ -57,11 +57,15 @@ const MenuStore = { m_eOpenSideMenu: 0, [Symbol("mobx administration")]: { obser
 g.sideMenu = (n: number) => { MenuStore.m_eOpenSideMenu = n; menuListeners.forEach((f) => f()); };
 g.SteamUIStore = { WindowStore: { GamepadUIMainWindowInstance: { m_history: history, MenuStore } }, m_GamepadUIAudioStore: { PlayAudioURL: (url: string) => void (g.sounds ??= []).push(url) } };
 
-// Updates never leave the preview: GitHub is faked, and ?update makes a newer release appear.
-g.fetch = async () => ({ ok: !query.has("offline"), status: 503, json: async () => ({
-  tag_name: query.has("update") ? "v9.0.0" : "v0.0.1",
-  assets: [{ name: "SlimHome-v9.0.0.zip", digest: `sha256:${"a".repeat(64)}`, browser_download_url: "https://github.com/jyennes/slim-home/releases/download/v9.0.0/SlimHome-v9.0.0.zip" }],
-}) });
+// Updates never leave the preview: GitHub is faked. ?update makes a newer release appear, and ?testupdate a newer test version.
+const release = (version: string, prerelease = false) => ({
+  tag_name: `v${version}`, prerelease,
+  assets: [{ name: `SlimHome-v${version}.zip`, digest: `sha256:${"a".repeat(64)}`, browser_download_url: `https://github.com/jyennes/slim-home/releases/download/v${version}/SlimHome-v${version}.zip` }],
+});
+g.fetch = async (url: string) => ({ ok: !query.has("offline"), status: 503, json: async () => {
+  const latest = release(query.has("update") ? "9.0.0" : "0.0.1");
+  return url.endsWith("/latest") ? latest : [...(query.has("testupdate") ? [release("9.1.0-beta.1", true)] : []), latest];
+} });
 g.DeckyBackend = { call: async (...args: unknown[]) => log(`Decky ${args.join(" ")}`) };
 
 // Like Steam, whose outermost element lets no controller press reach the document.

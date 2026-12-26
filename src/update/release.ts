@@ -8,22 +8,34 @@ export interface Update {
   sha256: string;
 }
 
-const parse = (version: string) => /^v?(\d+)\.(\d+)\.(\d+)$/.exec(version)?.slice(1).map(Number);
+/** The numbers to compare, in order. A finished 1.2.0 comes after every 1.2.0-beta.n. */
+const parse = (version: string) => {
+  const [, major, minor, patch, beta] = /^v?(\d+)\.(\d+)\.(\d+)(?:-beta\.(\d+))?$/.exec(version) ?? [];
+  return major === undefined ? undefined : [major, minor, patch, beta ?? Infinity].map(Number);
+};
 
-/** Test versions (1.2.0-beta.1) are never offered, but someone using one is offered the finished 1.2.0. */
+export const isTest = (version: string) => /-beta\.\d+$/.test(version);
+
 export function isNewer(candidate: string, current: string): boolean {
-  const finished = current.replace(/-beta\.\d+$/, "");
   const a = parse(candidate);
-  const b = parse(finished);
+  const b = parse(current);
   if (!a || !b) return false;
   const i = a.findIndex((n, at) => n !== b[at]);
-  return i >= 0 ? a[i] > b[i] : finished !== current;
+  return i >= 0 && a[i] > b[i];
 }
 
-/** The update in a release, or undefined. Anything without a checksum, or hosted elsewhere, is refused. */
-export function updateFrom(release: any, current: string): Update | undefined {
+/** The newest update in a list of releases, for Decks that get test versions as well as finished ones. */
+export function newestUpdate(releases: any, current: string): Update | undefined {
+  let newest: Update | undefined;
+  for (const release of Array.isArray(releases) ? releases : []) newest = updateFrom(release, newest?.version ?? current, true) ?? newest;
+  return newest;
+}
+
+/** The update in a release, or undefined. Anything without a checksum, or hosted elsewhere, is refused, and so are
+ * test versions unless they are asked for. */
+export function updateFrom(release: any, current: string, tests = false): Update | undefined {
   const version = String(release?.tag_name ?? "").replace(/^v/, "");
-  if (release?.draft || release?.prerelease || !isNewer(version, current)) return undefined;
+  if (release?.draft || (!tests && (release?.prerelease || isTest(version))) || !isNewer(version, current)) return undefined;
   const asset = release.assets?.find?.((a: any) => a?.name === `SlimHome-v${version}.zip`);
   const sha256 = /^sha256:([0-9a-f]{64})$/.exec(asset?.digest ?? "")?.[1];
   const url = String(asset?.browser_download_url ?? "");

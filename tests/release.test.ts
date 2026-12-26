@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { isNewer, REPO, updateFrom } from "../src/update/release.ts";
+import { isNewer, newestUpdate, REPO, updateFrom } from "../src/update/release.ts";
 import { PALETTES, paletteOf } from "../src/home/palettes.ts";
 
 const release = (version = "1.10.0", asset = {}, extra = {}) => ({
@@ -15,12 +15,23 @@ test("versions compare as numbers", () => {
   assert.ok(!isNewer("1.2.3", "1.3.0"));
   assert.ok(!isNewer("latest", "0.1.0"));
 });
-test("test versions are never offered, and lead to the finished version", () => {
-  assert.ok(!isNewer("1.2.0-beta.1", "1.1.0"));
-  assert.ok(!isNewer("1.2.0-beta.2", "1.2.0-beta.1"));
-  assert.ok(isNewer("1.2.0", "1.2.0-beta.1"));
-  assert.ok(isNewer("1.2.1", "1.2.0-beta.1"));
+test("test versions come in order, before the finished version", () => {
+  assert.ok(isNewer("1.2.0-beta.1", "1.1.0"));
+  assert.ok(isNewer("1.2.0-beta.10", "1.2.0-beta.9"));
+  assert.ok(isNewer("1.2.0", "1.2.0-beta.9"));
+  assert.ok(!isNewer("1.2.0-beta.9", "1.2.0"));
   assert.ok(!isNewer("1.1.9", "1.2.0-beta.1"));
+});
+test("test versions are only offered to those who ask", () => {
+  const beta = release("1.2.0-beta.2", {}, { prerelease: true });
+  assert.equal(updateFrom(beta, "1.1.0"), undefined);
+  assert.equal(updateFrom(release("1.2.0-beta.2"), "1.1.0"), undefined); // even if not marked as a pre-release
+  assert.equal(updateFrom(release("1.2.0"), "1.2.0-beta.2")?.version, "1.2.0");
+  assert.equal(newestUpdate([release("1.1.0"), beta, release("1.2.0-beta.1")], "1.1.0")?.version, "1.2.0-beta.2");
+  assert.equal(newestUpdate([beta, release("1.2.0")], "1.2.0-beta.1")?.version, "1.2.0");
+  assert.equal(newestUpdate([beta], "1.2.0-beta.2"), undefined);
+  assert.equal(newestUpdate([{ ...beta, draft: true }, release("1.3.0", { digest: null })], "1.1.0"), undefined);
+  assert.equal(newestUpdate({ message: "Not Found" }, "1.1.0"), undefined);
 });
 test("a newer release is offered with its checksum", () => {
   const update = updateFrom(release(), "1.9.0");
