@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { openAt, openWidth, SLICE, sliceAt, sliceRange } from "../src/home/slices.ts";
+import { jump, openAt, openWidth, reelMove, SLICE, sliceAt, sliceRange, stackPlaces, stackSpot, WALL, wallAt, wallMove, wallRange, wallSpot } from "../src/home/slices.ts";
 
 test("the slices fill the screen, however many games there are and whichever is open", () => {
   for (let count = 1; count <= 40; count++) for (let selected = 0; selected < count; selected++) {
@@ -25,4 +25,57 @@ test("only a few slices are drawn from a large library", () => {
     assert.ok(from <= selected && to >= selected && from >= 0 && to < 2000);
     assert.ok(to - from < 12);
   }
+});
+test("the stack never has a game twice, and shows every game of a small library", () => {
+  for (let count = 1; count <= 12; count++) for (let at = -5; at <= 15; at++) {
+    const games = stackPlaces(at, count).map((place) => ((place % count) + count) % count);
+    assert.equal(new Set(games).size, games.length);
+    assert.equal(games.length, Math.min(count, 6));
+    assert.ok(stackPlaces(at, count).includes(at));
+  }
+});
+test("cards further back are smaller and show at the right of the one in front", () => {
+  for (let i = 0; i < 4; i++) {
+    assert.ok(stackSpot(i + 1).edge > stackSpot(i).edge);
+    assert.ok(stackSpot(i + 1).scale < stackSpot(i).scale);
+  }
+});
+test("every game on the wall and in the reel can be reached", () => {
+  for (const move of [wallMove, reelMove]) for (let count = 1; count <= 30; count++) {
+    const seen = new Set([0]);
+    for (const at of seen) for (const way of ["up", "down", "left", "right"] as const) {
+      const next = move(at, way, count);
+      if (next !== undefined) assert.ok(next >= 0 && next < count && next !== at), seen.add(next);
+    }
+    assert.equal(seen.size, count);
+  }
+});
+test("the first game leads up to the top bar", () => {
+  assert.equal(wallMove(0, "up", 30), undefined);
+  assert.equal(reelMove(0, "up", 30), undefined);
+});
+test("the selected cover on the wall is on screen, and few covers are drawn", () => {
+  for (const count of [1, 2, 3, 4, 9, 40, 2000]) for (const selected of [0, 1, 2, 3, count >> 1, count - 2, count - 1].filter((i) => i >= 0 && i < count)) {
+    const { x, y } = wallSpot(selected, selected, count);
+    assert.deepEqual({ x, y }, wallAt(selected, count));
+    assert.ok(x - WALL.width / 2 > 0 && x + WALL.width / 2 < 1280);
+    const [from, to] = wallRange(selected, count);
+    assert.ok(from <= selected && to >= selected && to < count && to - from < 18);
+  }
+});
+test("nothing on screen is left out of the wall", () => {
+  for (const count of [5, 40]) for (let selected = 0; selected < count; selected++) {
+    const [from, to] = wallRange(selected, count);
+    for (let i = 0; i < count; i++) {
+      const { x, y } = wallSpot(i, selected, count);
+      // Half of a cover as it leans, on each axis.
+      if (x > -198 && x < 1478 && y > -260 && y < 1000) assert.ok(i >= from && i <= to, `${i} from ${selected} of ${count}`);
+    }
+  }
+});
+test("jumping stops at the ends", () => {
+  assert.equal(jump(3, 8, 40), 11);
+  assert.equal(jump(3, -8, 40), 0);
+  assert.equal(jump(0, -8, 40), undefined);
+  assert.equal(jump(39, 8, 40), undefined);
 });

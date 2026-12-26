@@ -20,7 +20,7 @@ const LOOKS: { data: Settings["look"]; label: string }[] = [
   { data: "dock", label: "Switch Dock" },
   { data: "mosaic", label: "Tiile U" },
   { data: "gallery", label: "Spotlight" },
-  { data: "curtain", label: "Curtain" },
+  { data: "curtain", label: "Panorama" },
 ];
 
 const XBOX_BARS: { data: Settings["xboxBar"]; label: string }[] = [
@@ -31,6 +31,12 @@ const CINEMA_BARS: { data: Settings["cinemaBar"]; label: string }[] = [
   ...XBOX_BARS,
   { data: "ps5", label: "PS5" },
   { data: "none", label: "None" },
+];
+const CURTAIN_STYLES: { data: Settings["curtainStyle"]; label: string }[] = [
+  { data: "curtain", label: "Curtain" },
+  { data: "stack", label: "Stack" },
+  { data: "tilt", label: "Tilt" },
+  { data: "reel", label: "Reel" },
 ];
 const CURTAIN_BARS: { data: Settings["curtainBar"]; label: string }[] = [
   ...XBOX_BARS,
@@ -127,7 +133,7 @@ export function Panel() {
       <ToggleField label={label} checked={settings[key]} onChange={(on: boolean) => updateSettings({ [key]: on })} />
     </PanelSectionRow>
   );
-  const choice = (key: "xboxBar" | "xboxBottom" | "cinemaBar" | "cinemaBottom" | "dockTheme" | "dockBackground" | "mosaicTheme" | "mosaicBackground" | "galleryLayout" | "galleryBackground" | "curtainBar", label: string, choices: { data: string; label: string }[]) => (
+  const choice = (key: "xboxBar" | "xboxBottom" | "cinemaBar" | "cinemaBottom" | "dockTheme" | "dockBackground" | "mosaicTheme" | "mosaicBackground" | "galleryLayout" | "galleryBackground" | "curtainStyle" | "curtainBar", label: string, choices: { data: string; label: string }[]) => (
     <PanelSectionRow>
       <DropdownItem label={label} rgOptions={choices} selectedOption={settings[key]} onChange={(o) => updateSettings({ [key]: o.data })} />
     </PanelSectionRow>
@@ -161,6 +167,7 @@ export function Panel() {
       {gallery && choice("galleryLayout", "Layout", GALLERY_LAYOUTS)}
       {gallery && settings.galleryLayout === "shelf" && choice("galleryBackground", "Background", GALLERY_BACKGROUNDS)}
       {gallery && toggle("galleryAngled", "Angled covers")}
+      {curtain && choice("curtainStyle", "Style", CURTAIN_STYLES)}
       {curtain && choice("curtainBar", "Top bar", CURTAIN_BARS)}
       {ps5 && toggle("media", "Media tab")}
       {ps5 && toggle("shortcuts", "Library and Store buttons")}

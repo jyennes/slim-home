@@ -43,7 +43,9 @@ export interface Settings {
   galleryBackground: "blurred" | "sharp";
   /** Covers beside the selected one are turned towards it. */
   galleryAngled: boolean;
-  /** The Curtain look's top bar: a few words, round buttons, or none. */
+  /** The Panorama look: big art, in one of four ways to go through it. In code it has the name of its first style, Curtain. */
+  curtainStyle: "curtain" | "stack" | "tilt" | "reel";
+  /** The Panorama look's top bar: a few words, round buttons, or none. */
   curtainBar: "text" | "xbox" | "none";
   /** Steam's menus as floating cards, in any look. Read the parts with `floating`, as this turns all of them off. */
   floatMenus: boolean;
@@ -99,6 +101,7 @@ export const DEFAULTS: Settings = {
   galleryLayout: "shelf",
   galleryBackground: "blurred",
   galleryAngled: true,
+  curtainStyle: "curtain",
   curtainBar: "text",
   floatMenus: false,
   floatSides: true,
@@ -124,7 +127,7 @@ export const LOOK_SETTINGS: Record<Settings["look"], (keyof Settings)[]> = {
   dock: ["dockPalette", "dockTheme", "dockBackground"],
   mosaic: ["mosaicPalette", "mosaicTheme", "mosaicBackground"],
   gallery: ["galleryPalette", "galleryLayout", "galleryBackground", "galleryAngled"],
-  curtain: ["curtainPalette", "curtainBar"],
+  curtain: ["curtainPalette", "curtainStyle", "curtainBar"],
 };
 
 export const lookDefaults = (look: Settings["look"]): Partial<Settings> => Object.fromEntries(LOOK_SETTINGS[look].map((key) => [key, DEFAULTS[key]]));

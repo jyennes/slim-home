@@ -1,4 +1,4 @@
-// Where the slices of the Curtain look go. No React and no page, so tests/slices.test.ts can check it. Sizes are in u() units.
+// Where everything goes in the Panorama look, in each of its styles, and moving through it. First, the slices of Curtain. No React and no page, so tests/slices.test.ts can check it. Sizes are in u() units.
 
 /** A closed slice, and the least the open one takes. */
 export const SLICE = 92;
@@ -23,4 +23,70 @@ export function sliceRange(selected: number, count: number): [number, number] {
   const before = Math.ceil(openAt(selected, count) / SLICE);
   const after = Math.ceil((SCREEN - openAt(selected, count) - openWidth(count)) / SLICE);
   return [Math.max(0, selected - before - 1), Math.min(count - 1, selected + after + 1)];
+}
+
+// ───── Stack: the selected game in front, and the next ones behind it, to the right ─────
+
+/** Cards behind the front one. */
+const BEHIND = 4;
+/** The right edges of the cards, from the front, and one that waits past the screen. */
+const EDGES = [916, 1052, 1154, 1230, 1286];
+
+/** The places to draw, counted without wrapping: the front card, those behind it, and the one that has just left. No game twice. */
+export function stackPlaces(at: number, count: number): number[] {
+  const after = Math.min(BEHIND, count - 1), before = count > after + 1 ? 1 : 0;
+  return Array.from({ length: before + after + 1 }, (_, i) => at - before + i);
+}
+/** `edge` is the card's right edge. Cards before the front one have left the screen. */
+export const stackSpot = (behind: number) => (behind < 0 ? { edge: -40, scale: 1 } : { edge: EDGES[Math.min(behind, BEHIND)], scale: 0.86 ** behind });
+
+// ───── Tilt: a wall of covers, two high, that leans ─────
+
+export const WALL = { width: 312, height: 468, gap: 20, lean: -11 };
+const ROWS = 2;
+const COLUMN = WALL.width + WALL.gap;
+const turn = (WALL.lean * Math.PI) / 180;
+const wallColumn = (index: number) => Math.floor(index / ROWS);
+
+/** The middle of the selected cover. It keeps its place while the wall moves, but goes towards the edges at both ends of the list. */
+export function wallAt(selected: number, count: number) {
+  const column = wallColumn(selected), last = wallColumn(count - 1);
+  return { x: Math.max(Math.min(230 + column * COLUMN, 620), 1060 - (last - column) * COLUMN), y: selected % ROWS ? 390 : 330 };
+}
+/** The middle of any cover. Every other column is a little higher. */
+export function wallSpot(index: number, selected: number, count: number) {
+  const at = wallAt(selected, count);
+  const high = (i: number) => (wallColumn(i) % 2 ? -70 : 0);
+  const across = (wallColumn(index) - wallColumn(selected)) * COLUMN;
+  const down = ((index % ROWS) - (selected % ROWS)) * (WALL.height + WALL.gap) + high(index) - high(selected);
+  return { x: at.x + across * Math.cos(turn) - down * Math.sin(turn), y: at.y + across * Math.sin(turn) + down * Math.cos(turn) };
+}
+/** The covers to draw: whole columns, those on screen and one more at each side. */
+export function wallRange(selected: number, count: number): [number, number] {
+  const { x } = wallAt(selected, count), column = wallColumn(selected);
+  const from = column - Math.ceil((x + 100) / COLUMN), to = column + Math.ceil((SCREEN - x + 100) / COLUMN);
+  return [Math.max(0, from * ROWS), Math.min(count - 1, to * ROWS + ROWS - 1)];
+}
+
+type Way = "up" | "down" | "left" | "right";
+/** The cover alongside, or undefined at an edge. */
+export function wallMove(index: number, way: Way, count: number): number | undefined {
+  if (way === "up") return index % ROWS ? index - 1 : undefined;
+  if (way === "down") return index % ROWS < ROWS - 1 && index + 1 < count ? index + 1 : undefined;
+  if (way === "left") return index >= ROWS ? index - ROWS : undefined;
+  if (index + ROWS < count) return index + ROWS;
+  return wallColumn(index) < wallColumn(count - 1) ? count - 1 : undefined; // the last column can be short
+}
+
+// ───── Reel: one game to a page, up and down ─────
+
+export const reelMove = (index: number, way: Way, count: number): number | undefined => {
+  const next = way === "down" ? index + 1 : way === "up" ? index - 1 : -1;
+  return next >= 0 && next < count ? next : undefined;
+};
+
+/** L1 and R1, for long lists: this many games on, or to the end. */
+export function jump(index: number, by: number, count: number): number | undefined {
+  const next = Math.max(0, Math.min(index + by, count - 1));
+  return next === index ? undefined : next;
 }

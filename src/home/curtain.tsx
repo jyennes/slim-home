@@ -1,4 +1,4 @@
-// The Curtain look: slanted slices of the games' covers, as tall as the screen. The selected one opens onto its art, and when it
+// The Curtain style of the Panorama look: slanted slices of the games' covers, as tall as the screen. The selected one opens onto its art, and when it
 // starts, the rest part like a curtain to show all of it. Home.tsx does the work, and slices.ts has the places; this is only
 // layout. Sizes are in u() units.
 import { memo, useEffect, useState } from "react";
@@ -12,6 +12,8 @@ import { u } from "./styles";
 
 /** For touch. Wider than a closed slice, or a short swipe would pass several games. */
 export const CURTAIN_PITCH = 150;
+/** Slices at each side of the open one that have their wide art ready. */
+export const WIDE_REACH = 2;
 
 /** Degrees, and how far that moves the top and bottom of a slice. A little more than needed, for windows taller than the Deck's. */
 const SLANT = 7;
@@ -26,15 +28,19 @@ const curtainPan = (at: number, width: number) => at + width / 2 - 640;
 export const curtainVars = (at: number, width: number) =>
   ({ "--cu-pan": u(curtainPan(at, width)), "--cu-text": u(at + 36) }) as Record<string, string>;
 
-/** Waits until the selection rests, so that going past a game does not load its art. */
-function OpenArt({ game }: { game: Game }) {
+/** The wide art, which is on the slices beside the open one too, out of sight, so that it is there at once when one opens.
+ * Those wait a moment, so that going past many games loads less. */
+function WideArt({ game, open }: { game: Game; open: boolean }) {
   const [url, setUrl] = useState<string>();
   useEffect(() => {
+    if (url) return;
     let on = true;
-    const settle = setTimeout(() => void firstLoadable(artworkOf(game).hero).then((found) => on && setUrl(found)), 150);
-    return () => ((on = false), clearTimeout(settle));
-  }, [game.appid]);
-  return url ? <img className="cu-hero" src={url} alt="" /> : null;
+    const load = () => void firstLoadable(artworkOf(game).hero).then((found) => on && setUrl(found));
+    const wait = open ? undefined : setTimeout(load, 80);
+    if (open) load();
+    return () => ((on = false), clearTimeout(wait));
+  }, [game.appid, open, url]);
+  return url ? <img className="cu-hero" src={url} alt="" decoding="sync" /> : null;
 }
 
 interface SliceProps {
@@ -44,11 +50,13 @@ interface SliceProps {
   width: number;
   first: boolean;
   selected: boolean;
+  /** Close enough to the open slice to have its wide art ready. */
+  near: boolean;
   focused: boolean;
   onPress: (key: string) => void;
 }
 
-export const Slice = memo(function Slice({ item, x, width, first, selected, focused, onPress }: SliceProps) {
+export const Slice = memo(function Slice({ item, x, width, first, selected, near, focused, onPress }: SliceProps) {
   return (
     <div
       className="sh-tile"
@@ -64,7 +72,7 @@ export const Slice = memo(function Slice({ item, x, width, first, selected, focu
           <div className="cu-cover" style={{ transform: selected ? "none" : `translateX(calc(var(--u) * ${(SLICE - width) / 2}))` }}>
             {item.game ? <Cover game={item.game} /> : <Icon name={item.icon ?? "library"} />}
           </div>
-          {selected && item.game && <OpenArt key={item.game.appid} game={item.game} />}
+          {near && item.game && <WideArt key={item.game.appid} game={item.game} open={selected} />}
         </div>
         <div className="cu-dim" />
         <div className="cu-low" />
@@ -74,7 +82,7 @@ export const Slice = memo(function Slice({ item, x, width, first, selected, focu
   );
 });
 
-/** Over the open slice. A note takes the place of the facts. Not memoised, because Steam can load achievements after the library. */
+/** The name and facts, in every style of the Panorama look. A note takes the place of the facts. Not memoised, because Steam can load achievements after the library. */
 export function CurtainInfo({ game, title, note }: { game?: Game; title: string; note: string }) {
   const earned = game && achievementsOf(game);
   const facts = note || !game ? note
@@ -94,7 +102,7 @@ export function CurtainInfo({ game, title, note }: { game?: Game; title: string;
   );
 }
 
-const slide = ".3s cubic-bezier(.2,.7,.3,1)";
+const slide = ".24s cubic-bezier(.2,.7,.3,1)";
 const launching = ".sh-stage[data-launching=true]";
 
 export const CURTAIN_CSS = `
@@ -123,11 +131,13 @@ export const CURTAIN_CSS = `
 .cu-cover svg { width: ${u(120)}; height: ${u(120)}; }
 /* A game without art has its name at the bottom of the slice already. */
 .cu-cover span { display: none; }
-.cu-hero { position: absolute; top: 0; left: 50%; width: ${u(ART)}; max-width: none; height: 100%; margin-left: ${u(-(ART + LEAN) / 2)}; object-fit: cover; object-position: 50% 20%; animation: sh-in .25s ease-out both; }
+.cu-hero { position: absolute; top: 0; left: 50%; width: ${u(ART)}; max-width: none; height: 100%; margin-left: ${u(-(ART + LEAN) / 2)}; object-fit: cover; object-position: 50% 20%; opacity: 0; transition: opacity .2s; }
+/* At once when a slice opens. It fades back to the cover only as the slice closes. */
+.sh-tile[data-selected=true] .cu-hero { opacity: 1; transition: none; }
 .cu-dim, .cu-low { position: absolute; inset: 0; transition: opacity .25s; }
 .cu-dim { background: rgba(var(--sh-shade), .46); }
 .cu-low { background: linear-gradient(180deg, transparent 50%, rgba(var(--sh-shade), .9)); opacity: 0; }
-.sh-tile[data-selected=true] .cu-dim { opacity: 0; }
+.sh-tile[data-selected=true] .cu-dim { opacity: 0; transition: none; }
 .sh-tile[data-selected=true] .cu-low { opacity: 1; }
 
 /* Steam's footer covers the bottom 60 units. */
@@ -137,7 +147,7 @@ export const CURTAIN_CSS = `
 
 .cu-info, .xb-launch { position: absolute; left: var(--cu-text, ${u(69)}); bottom: ${u(84)}; width: ${u(560)}; pointer-events: none; transition: opacity .2s; }
 .sh-stage[data-footer=false] :is(.cu-info, .xb-launch) { bottom: ${u(40)}; }
-.cu-info > div { animation: sh-in .2s .08s ease-out both; }
+.cu-info > div { animation: sh-in .12s ease-out both; }
 .cu-info .sh-meta { font-size: ${u(19)}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--sh-text); }
 .cu-info .sh-meta[data-note=true] { height: auto; white-space: normal; }
 
