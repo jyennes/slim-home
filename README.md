@@ -14,7 +14,8 @@
 
 ## ✨ Features
 
-- 🎮 **Six looks:** PS5, Xbox, Cinema, Switch Dock, Tiile U and Spotlight, each with its own layout and eight colors. Switch Dock and Tiile U also have light, dark and OLED themes.
+- 🎮 **Eight looks:** PS5, Xbox, Cinema, Switch Dock, Tiile U, Spotlight, Panorama and Frame, each with its own layout and eight colors. Switch Dock and Tiile U also have light, dark and OLED themes.
+- 🎨 **More styles inside them:** Panorama comes as Curtain, Stack, Tilt or Reel, and Cinema as Classic, Noir or Premiere.
 - 🚀 **Full-screen launch art:** the game's art and logo stay up while it starts, in place of Steam's loading screen. It works for **non-Steam games** too, and wherever you press Play.
 - 📚 **Wall library (optional):** one wall of covers in place of Steam's Library, with Steam and non-Steam games together. It has tabs for Great on Deck, Favorites, Collections, Non-Steam and All games.
 - 🖼️ **Full-screen art** on Home and on Steam's game page. Press L1 / R1 there to switch games.
@@ -46,12 +47,32 @@ All taken on a Steam Deck.
     <td align="center"><img src="docs/home-spotlight.jpg" alt="Home in the Spotlight look"><br><b>Spotlight</b></td>
   </tr>
   <tr>
+    <td width="50%" align="center"><img src="docs/home-panorama-curtain.jpg" alt="Home in the Panorama look, Curtain style, with slanted slices of game art"><br><b>Panorama: Curtain</b></td>
+    <td width="50%" align="center"><img src="docs/home-frame.jpg" alt="Home in the Frame look, with art in a rounded window and games down the left"><br><b>Frame</b></td>
+  </tr>
+  <tr>
     <td align="center"><img src="docs/library.jpg" alt="The Wall library, on its Favorites tab"><br><b>Wall library</b></td>
     <td align="center"><img src="docs/launch.jpg" alt="Full-screen art while a non-Steam game starts"><br><b>Starting a non-Steam game</b></td>
   </tr>
   <tr>
     <td align="center"><img src="docs/game-ps5.jpg" alt="Steam's game page in the PS5 look"><br><b>Game page, PS5 look</b></td>
     <td align="center"><img src="docs/game-xbox.jpg" alt="Steam's game page in the Xbox look"><br><b>Game page, Xbox look</b></td>
+  </tr>
+</table>
+
+### More styles
+
+<table>
+  <tr>
+    <td width="50%" align="center"><img src="docs/home-panorama-stack.jpg" alt="Panorama look, Stack style"><br><b>Panorama: Stack</b></td>
+    <td width="50%" align="center"><img src="docs/home-panorama-tilt.jpg" alt="Panorama look, Tilt style, a leaning wall of covers"><br><b>Panorama: Tilt</b></td>
+  </tr>
+  <tr>
+    <td width="50%" align="center"><img src="docs/home-panorama-reel.jpg" alt="Panorama look, Reel style, which scrolls up and down"><br><b>Panorama: Reel</b></td>
+    <td width="50%" align="center"><img src="docs/home-cinema-noir.jpg" alt="Cinema look, Noir style, with art fading into black"><br><b>Cinema: Noir</b></td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center"><img src="docs/home-cinema-premiere.jpg" alt="Cinema look, Premiere style, with everything centered" width="50%"><br><b>Cinema: Premiere</b></td>
   </tr>
 </table>
 
