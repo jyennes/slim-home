@@ -13,9 +13,15 @@ export function patience(task: string): number {
   return task.startsWith("Show") ? SECOND : 6 * SECOND;
 }
 
+/** A launch as Steam tells of it, with Steam's number for it. */
+export interface Begun {
+  gameid: string;
+  action: number;
+}
+
 /** Tells of every game that Steam starts, wherever it was started from. */
-export function onLaunch(started: (gameid: string, action: number) => void): () => void {
-  const it: any = attempt(() => steam.client.Apps.RegisterForGameActionStart((id: number, app: unknown, name: string) => name === "LaunchApp" && started(String(app), id)));
+export function onLaunch(started: (launch: Begun) => void): () => void {
+  const it: any = attempt(() => steam.client.Apps.RegisterForGameActionStart((id: number, app: unknown, name: string) => name === "LaunchApp" && started({ gameid: String(app), action: id })));
   return () => void attempt(() => it?.unregister?.());
 }
 

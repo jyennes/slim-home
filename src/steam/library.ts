@@ -150,12 +150,12 @@ export function readShelves(sort: Settings["sort"]): Shelves | undefined {
   };
 }
 
-/** One game, whether or not it is shown on Home. */
-export function findGame(appid: number): Game | undefined {
-  const known = attempt(() => toGame(steam.apps.GetAppOverviewByAppID(appid)));
+/** The game Steam means by an id, whether or not it is shown on Home. Non-Steam games have two ids. */
+export function findGame(id: string): Game | undefined {
+  const known = attempt(() => toGame(steam.apps.GetAppOverviewByGameID(id))) ?? attempt(() => toGame(steam.apps.GetAppOverviewByAppID(Number(id))));
   if (known) return known;
   const all = readLibrary({ source: "all", sort: "name" });
-  return all && [...all.games, ...all.apps].find((game) => game.appid === appid);
+  return all && [...all.games, ...all.apps].find((game) => game.gameid === id || String(game.appid) === id);
 }
 
 /** The game before or after this one, or none at the ends. A game not in the list leads to its start or end. */
