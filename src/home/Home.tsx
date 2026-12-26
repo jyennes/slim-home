@@ -98,8 +98,8 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
   const bar = ps5 ? "ps5" : xbox ? settings.xboxBar : docked ? "dock" : gallery ? "gallery" : settings.cinemaBar;
   /** The Xbox bar, with buttons or words. */
   const xboxBar = bar === "xbox" || bar === "text";
-  // The PS5 look can hide parts of its bar. In the Cinema look the bar is whole.
-  const media = bar === "ps5" && (!ps5 || settings.media);
+  // Only the PS5 look has the Media tab, and can hide parts of its bar. In the Cinema look the same bar never has Media.
+  const media = ps5 && settings.media;
   const shortcuts = ps5 ? settings.shortcuts : bar !== "none";
   const showCards = xbox ? settings.xboxBottom === "cards" : ps5 && settings.cards;
   const root = useRef<HTMLDivElement>(null);
@@ -135,7 +135,7 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
     return {
       games: [
         ...(library?.games ?? []).map(tile),
-        ...(bar !== "ps5" ? library?.apps ?? [] : []).map(tile),
+        ...(ps5 ? [] : library?.apps ?? []).map(tile),
         // Always leaves something to select, and a way to the library when the shortcuts are hidden.
         ...(library?.games.length && shortcuts ? [] : [{ key: "library", label: "Game Library", icon: "library" as const, open: go.library }]),
       ],
@@ -146,7 +146,7 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
         ...(library?.apps ?? []).map(tile),
       ],
     };
-  }, [library, shortcuts, bar]);
+  }, [library, shortcuts, ps5]);
   const keys = useMemo(() => ({ games: rows.games.map((t) => t.key), media: rows.media.map((t) => t.key) }), [rows]);
 
   const tiles = rows[nav.tab];

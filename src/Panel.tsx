@@ -28,7 +28,7 @@ const XBOX_BARS: { data: Settings["xboxBar"]; label: string }[] = [
 ];
 const CINEMA_BARS: { data: Settings["cinemaBar"]; label: string }[] = [
   ...XBOX_BARS,
-  { data: "ps5", label: "PS5 tabs" },
+  { data: "ps5", label: "PS5" },
   { data: "none", label: "None" },
 ];
 const XBOX_BOTTOMS: { data: Settings["xboxBottom"]; label: string }[] = [
@@ -113,8 +113,6 @@ export function Panel() {
   const mosaic = settings.look === "mosaic";
   const gallery = settings.look === "gallery";
   const lookName = LOOKS.find((look) => look.data === settings.look)?.label;
-  const optionsName = `${lookName} options`;
-  const [options, setOptions] = useState(false);
   // Decided when the panel opens, so nothing above moves while the controller is on it.
   const { update } = useUpdate();
   const [updateFirst] = useState(!!update);
@@ -147,29 +145,23 @@ export function Panel() {
       <PanelSectionRow>
         <DropdownItem label="Color" rgOptions={COLOURS} selectedOption={paletteOf(settings[colour]).id} onChange={(o) => updateSettings({ [colour]: o.data })} />
       </PanelSectionRow>
-      {/* Options for this look only. Opens in place, so the
-          controller's focus stays on this button. */}
+      {/* Options for this look only. Each look has just a few, so they are always shown. */}
+      {xbox && choice("xboxBar", "Top bar", XBOX_BARS)}
+      {xbox && choice("xboxBottom", "Bottom", XBOX_BOTTOMS)}
+      {cinema && choice("cinemaBar", "Top bar", CINEMA_BARS)}
+      {cinema && choice("cinemaBottom", "Bottom", CINEMA_BOTTOMS)}
+      {dock && choice("dockBackground", "Background", BACKGROUNDS)}
+      {mosaic && choice("mosaicBackground", "Background", BACKGROUNDS)}
+      {gallery && choice("galleryLayout", "Layout", GALLERY_LAYOUTS)}
+      {gallery && settings.galleryLayout === "shelf" && choice("galleryBackground", "Background", GALLERY_BACKGROUNDS)}
+      {gallery && toggle("galleryAngled", "Angled covers")}
+      {ps5 && toggle("media", "Media tab")}
+      {ps5 && toggle("shortcuts", "Library and Store buttons")}
+      {ps5 && toggle("buttons", "Play and options buttons")}
+      {ps5 && toggle("cards", "Game info cards")}
       <PanelSectionRow>
-        <ButtonItem layout="below" onClick={() => setOptions(!options)}>{options ? `Hide ${optionsName}` : optionsName}</ButtonItem>
+        <ButtonItem layout="below" onClick={() => restore(`Restore ${lookName} defaults?`, `This resets the ${dock || mosaic ? "theme, color" : "color"} and options of the ${lookName} look. Other looks and settings stay the same.`, () => lookDefaults(settings.look))}>Restore {lookName} defaults</ButtonItem>
       </PanelSectionRow>
-      {options && <>
-        {xbox && choice("xboxBar", "Top bar", XBOX_BARS)}
-        {xbox && choice("xboxBottom", "Bottom", XBOX_BOTTOMS)}
-        {cinema && choice("cinemaBar", "Top bar", CINEMA_BARS)}
-        {cinema && choice("cinemaBottom", "Bottom", CINEMA_BOTTOMS)}
-        {dock && choice("dockBackground", "Background", BACKGROUNDS)}
-        {mosaic && choice("mosaicBackground", "Background", BACKGROUNDS)}
-        {gallery && choice("galleryLayout", "Layout", GALLERY_LAYOUTS)}
-        {gallery && settings.galleryLayout === "shelf" && choice("galleryBackground", "Background", GALLERY_BACKGROUNDS)}
-        {gallery && toggle("galleryAngled", "Angled covers")}
-        {ps5 && toggle("media", "Media tab")}
-        {ps5 && toggle("shortcuts", "Library and Store buttons")}
-        {ps5 && toggle("buttons", "Play and options buttons")}
-        {ps5 && toggle("cards", "Game info cards")}
-        <PanelSectionRow>
-          <ButtonItem layout="below" onClick={() => restore(`Restore ${lookName} defaults?`, `This resets the ${dock || mosaic ? "theme, color" : "color"} and options of the ${lookName} look. Other looks and settings stay the same.`, () => lookDefaults(settings.look))}>Restore {lookName} defaults</ButtonItem>
-        </PanelSectionRow>
-      </>}
     </PanelSection>
     <PanelSection title="Home">
       <PanelSectionRow>
