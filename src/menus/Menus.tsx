@@ -1,4 +1,4 @@
-import { findClassModule, footerClasses, gamepadContextMenuClasses, gamepadDialogClasses, mainMenuAppRunningClasses, quickAccessMenuClasses } from "@decky/ui";
+import { findClassModule, gamepadContextMenuClasses, gamepadDialogClasses, mainMenuAppRunningClasses, quickAccessMenuClasses } from "@decky/ui";
 import { useEffect, useMemo, useState } from "react";
 import { paletteKey, paletteOf } from "../home/palettes";
 import { floating, useSettings } from "../settings";
@@ -8,12 +8,13 @@ import { sideMenuWindows } from "../steam/windows";
 import { type MenuClasses, optionsCSS, promptsCSS, settingsCSS, sidesCSS } from "./css";
 
 const classes = {
-  footer: footerClasses,
   context: gamepadContextMenuClasses,
-  steam: attempt(() => findClassModule((m: any) => m.Menu && m.RunnningAppSeparator)), // Steam's spelling
+  // The running game's panels have copies of all these names, with other classes.
+  steam: attempt(() => findClassModule((m: any) => m.Menu && m.CurrentUserAvatar && !m.AppRunningControls)),
   running: mainMenuAppRunningClasses,
   quick: quickAccessMenuClasses,
   dialog: gamepadDialogClasses,
+  slider: attempt(() => findClassModule((m: any) => m.SliderTrack && m.SliderNotchTick && !m.OverlayTabSetting)),
   paged: attempt(() => findClassModule((m: any) => m.PagedSettingsDialog_PageListItem)),
 } as unknown as MenuClasses;
 
@@ -25,7 +26,7 @@ export function MenuStyles() {
   const palette = paletteOf(settings[paletteKey(look)]);
   const [style, setStyle] = useState<HTMLStyleElement | null>(null);
   const main = style?.ownerDocument;
-  const css = useMemo(() => (enabled ? (floatPrompts ? promptsCSS(classes, palette) : "") + (floatOptions ? optionsCSS(classes, palette) : "") + (floatSides ? settingsCSS(classes, palette) : "") : ""), [enabled, floatPrompts, floatOptions, floatSides, palette]);
+  const css = useMemo(() => (enabled ? (floatPrompts ? promptsCSS(palette) : "") + (floatOptions ? optionsCSS(classes, palette) : "") + (floatSides ? settingsCSS(classes, palette) : "") : ""), [enabled, floatPrompts, floatOptions, floatSides, palette]);
 
   useEffect(() => {
     if (!main || !enabled || !floatSides) return;

@@ -1,11 +1,10 @@
 // Steam's own menus as floating cards and pills, inspired by the Float theme (which has no licence: copy nothing from it).
-// Shapes are cut out with clip-path, and sizes, margins and positions stay as Steam made them (only the button prompts are
-// narrower), so its layout, scrolling and own measuring still work. A menu keeps Steam's style if a name it depends on is gone.
+// Parts are found by Steam's ids and roles, as newer versions of Steam no longer list most of their class names. Names are only
+// for older versions and small details, so a missing one never stops a menu, except where a menu has nothing else to go by.
 import type { Palette } from "../home/palettes.ts";
 
 type Names = Record<string, string> | undefined;
 export interface MenuClasses {
-  footer: Names;
   context: Names;
   /** The Steam menu's list. */
   steam: Names;
@@ -13,114 +12,154 @@ export interface MenuClasses {
   running: Names;
   quick: Names;
   dialog: Names;
+  slider: Names;
   /** Steam's settings and a game's properties: a list of pages at the left. */
   paged: Names;
 }
 
-/** Styles for one menu, or none if a name in `needs` is missing. Rules about any other missing name match nothing. */
-function part(names: Names, needs: string[], build: (c: (name: string) => string) => string): string {
-  const found = (name: string) => (names?.[name] && !/\s/.test(names[name]) ? names[name] : undefined);
-  return needs.every(found) ? build((name) => `.${found(name) ?? "slim-home-none"}`) : "";
-}
+const known = (names: Names, name: string) => (names?.[name] && !/\s/.test(names[name]) ? `.${names[name]}` : undefined);
+/** Selectors for Steam's class names. One that is missing matches nothing. */
+const from = (names: Names) => (name: string) => known(names, name) ?? ".slim-home-none";
 
-const LINE = "rgba(255, 255, 255, .13)";
+const LINE = "rgba(255, 255, 255, .12)";
 const SOFT = "rgba(255, 255, 255, .1)";
 /** Cards are a little lighter than the colour set's shade, so that they stand out from what is behind them. */
 const surface = ({ shade }: Palette) => shade.split(",").map((n) => Number(n) + 15).join(", ");
-/** A rounded shape inside an element, with a thin line at its edge. */
-const card = (inset: number, radius: number) =>
-  `border-radius: ${radius + inset}px !important; clip-path: inset(${inset}px round ${radius}px); box-shadow: inset 0 0 0 ${inset + 1}px ${LINE} !important;`;
+const look = (palette: Palette) => `background: rgb(${surface(palette)}) padding-box !important; box-shadow: inset 0 0 0 1px ${LINE} !important;`;
+/** Space around a card is a clear border, so that the outside size, which Steam sets and animates, stays the same. */
+const gap = (size: number, radius: number) => `box-sizing: border-box !important; border: ${size}px solid transparent !important; border-radius: ${size + radius}px !important;`;
+
+/** For switches and sliders: deep enough for Steam's white knobs. White itself is not, so that set keeps Steam's blue. */
+export function tint({ accent }: Palette): string | undefined {
+  const rgb = accent.split(",").map(Number);
+  return Math.min(...rgb) > 225 ? undefined : rgb.map((n) => Math.round(n * 0.8)).join(", ");
+}
 
 /** Rows in a list, which look the same in every menu: quiet, then a soft fill for the current one, then the colour set's accent. */
-function rows(row: string, focus: string, current: string, shape: string, { accent, onAccent }: Palette) {
+function rows(row: string, focus: string, current: string, { accent, onAccent }: Palette) {
   return `
-${row} { background: none !important; color: rgba(255, 255, 255, .78) !important; transition: none !important; }
-${row}${current}:not(${focus}) { background: ${SOFT} !important; color: #fff !important; ${shape} }
-${row}${focus} { background: rgb(${accent}) !important; animation: none !important; color: rgb(${onAccent}) !important; ${shape} }
-${row} > *, ${row}${focus} * { color: inherit !important; }
+${row} { box-sizing: border-box !important; background: none !important; color: rgba(255, 255, 255, .78) !important; border: 0 !important; border-radius: 11px !important; transform: none !important; animation: none !important; transition: none !important; }
+${row} > * { color: inherit !important; transform: none !important; }
+${row}:is(${current}) { background: ${SOFT} !important; color: #fff !important; }
+${row}:is(${current}) svg { color: rgb(${accent}) !important; }
+${row}${focus} { background: rgb(${accent}) !important; color: rgb(${onAccent}) !important; }
+${row}${focus} :is(div, span, svg) { color: inherit !important; }
 `;
 }
 
-/** The button prompts at the bottom of every page: a pill in the middle. Quick Access has a bar of its own. */
-export const promptsCSS = (classes: MenuClasses, palette: Palette) => part(classes.footer, ["BasicFooter", "FooterLegend", "Spacer"], (c) => {
-  const bar = `[id="Footer"]${c("BasicFooter")}:not(${c("QuickAccessFooter")})`;
+/** The button prompts at the bottom of every page: a pill in the middle. The bar itself keeps its place and height, but is clear. */
+export function promptsCSS(palette: Palette): string {
+  // Quick Access has a bar with the same id.
+  const bar = `[id="Footer"]:not([id="QuickAccess-Menu"] *)`;
   return `
-/* The bar keeps its height, and is as wide as what is in it. */
-${bar} { width: fit-content !important; min-width: 0 !important; left: 0; right: 0; margin-left: auto !important; margin-right: auto !important; padding: 0 18px !important; box-sizing: border-box; background: rgba(${surface(palette)}, .82) !important; ${card(5, 40)} }
-${bar} ${c("FooterLegend")} { width: auto !important; flex: none !important; }
-${bar} ${c("Spacer")} { flex: none !important; width: 14px !important; }
-${bar} > * { opacity: .72; }
+${bar} { justify-content: center !important; padding: 0 8px !important; background: none !important; border: 0 !important; backdrop-filter: none !important; }
+${bar} > div { flex: 0 1 auto !important; box-sizing: border-box; min-height: 32px; padding: 0 8px !important; border-radius: 16px; background: rgba(${surface(palette)}, .92); box-shadow: inset 0 0 0 1px ${LINE}; }
+${bar} > div > div { padding-top: 0 !important; padding-bottom: 0 !important; margin-left: 0 !important; border-radius: 12px !important; }
+${bar} > div > div > :last-child:not(:first-child) { margin-left: 7px !important; color: rgba(255, 255, 255, .82) !important; font-weight: 500 !important; letter-spacing: 0 !important; text-transform: none !important; }
 `;
-});
+}
 
 /** The list of a game's options, and every other list that Steam opens in the same way. */
-export const optionsCSS = (classes: MenuClasses, palette: Palette) => part(classes.context, ["contextMenuContents", "contextMenuItem"], (c) => {
-  const box = c("contextMenuContents"), item = `${box} ${c("contextMenuItem")}`, on = `:is(${c("Focused")}, .gpfocus)`;
-  const shape = "clip-path: inset(1px 6px round 12px);";
+export function optionsCSS(classes: MenuClasses, palette: Palette): string {
+  if (!known(classes.context, "contextMenuContents") || !known(classes.context, "contextMenuItem")) return "";
+  const c = from(classes.context), box = c("contextMenuContents"), item = `${box} ${c("contextMenuItem")}`, on = `:is(${c("Focused")}, .gpfocus)`;
   return `
-${box} { background: rgb(${surface(palette)}) !important; border: 0 !important; border-radius: 20px !important; box-shadow: inset 0 0 0 1px ${LINE}, 0 12px 36px rgba(0, 0, 0, .55) !important; }
-${c("BasicContextMenuHeader")} { background: none !important; color: rgba(255, 255, 255, .55) !important; }
-${rows(item, on, c("active"), shape, palette)}
+${box} { box-sizing: border-box !important; margin: 12px 0 40px !important; padding: 8px !important; max-height: calc(100vh - 150px) !important; scroll-padding: 8px 0 !important; border-radius: 19px !important; filter: none !important; ${look(palette)} }
+${box} > :first-child { margin-top: 0 !important; } ${box} > :last-child { margin-bottom: 0 !important; }
+${c("BasicContextMenuHeader")} { color: rgba(255, 255, 255, .7) !important; font-size: 16px !important; }
+${rows(item, on, c("active"), palette)}
+${item} { min-width: 264px !important; padding: 11px 14px !important; flex-shrink: 0; }
 ${item}${c("Destructive")}:not(${on}) { color: #ff9a9a !important; }
 ${item}${c("Destructive")}${on} { background: #d23b45 !important; color: #fff !important; }
-${c("ContextMenuSeparator")} { opacity: .4; }
+${item}.disabled:not(${on}) { color: rgba(255, 255, 255, .35) !important; }
+${box} ${c("ContextMenuSeparator")} { height: 1px !important; min-height: 1px !important; margin: 6px 14px !important; background: ${LINE} !important; }
 `;
-});
+}
 
 /** What is behind the cards, in the menus' own windows only. In Steam's main window this would hide its background. */
 const CLEAR = `html, body, #MainNavMenuContainer, [id="QuickAccess-NA"] { background: transparent !important; }`;
 
-const steamMenu = (classes: MenuClasses, palette: Palette) => part(classes.steam, ["Menu"], (c) => `
-${c("Menu")} { background: rgb(${surface(palette)}) !important; ${card(6, 20)} }
-${rows(`${c("Menu")} > div > div`, ".gpfocus", `:is(${c("Active")}, :has(> ${c("ActiveDot")}))`, "clip-path: inset(2px 13px round 12px);", palette)}
-${c("Menu")} ${c("ActiveDot")} { opacity: 0; }
-${c("Menu")} > ${c("RunnningAppSeparator")} { opacity: .4; }
-`);
-
-/** The running game's actions, and what the chosen one shows. */
-const runningGame = (classes: MenuClasses, palette: Palette) => part(classes.running, ["NavigationColumn", "AppColumn", "NavigationMenuItem"], (c) => `
-${c("NavigationColumn")}, ${c("AppColumn")} { background: rgb(${surface(palette)}) !important; ${card(6, 20)} }
-${rows(c("NavigationMenuItem"), ".gpfocus", c("Active"), "border-radius: 12px !important;", palette)}
-${c("NavigationMenuItem")}${c("Disabled")} { opacity: .45; }
-`);
-
-/** Steam makes this window wider than the part of it on screen, for chats beside the friends list. */
-const QUICK_WIDTH = 348;
-const quickAccess = (classes: MenuClasses, palette: Palette) => part(classes.quick, ["QuickAccessMenu", "Tab"], (c) => {
-  const menu = `[id="QuickAccess-Menu"]${c("QuickAccessMenu")}`, back = `rgb(${surface(palette)})`, shape = "clip-path: inset(4px 11px round 11px);";
+function steamMenu(classes: MenuClasses, palette: Palette): string {
+  const c = from(classes.running), old = known(classes.steam, "Menu");
+  const root = "#MainNavMenuContainer", list = `${root} :is([role="menu"]${old ? `, ${old}` : ""})`, item = `${list} > div > div`;
   return `
-${menu} { background: ${back} !important; clip-path: inset(6px max(6px, calc(100% - ${QUICK_WIDTH - 6}px)) 6px 6px round 20px); }
-.QAMFriendExpanded ${menu} { clip-path: inset(6px round 20px); }
-${menu} :is(${c("Tabs")}, ${c("PanelOuterNav")}, ${c("TabGroupPanel")}, ${c("TabContentColumn")}) { background: none !important; }
-/* A thin line in place of the darker strip behind the icons. */
-${menu} ${c("Tabs")} { box-shadow: inset -1px 0 0 ${SOFT} !important; }
-/* A title can stay at the top while its page moves under it, so it is not see-through. */
-${menu} ${c("Title")}, [id="Footer"] { background: ${back} !important; }
-${rows(c("Tab"), ".gpfocus", c("Selected"), shape, palette)}
+/* As tall as what is in it, in the middle of the space between Steam's bars. While a game runs, Steam makes it as narrow as its icons. */
+${list} { box-sizing: border-box !important; max-width: 224px; height: fit-content !important; max-height: calc(100% - var(--basicui-header-height, 40px) - 52px) !important; margin: auto 0 auto 8px !important; padding: 8px 0 !important; justify-content: flex-start !important; border-radius: 19px !important; container-type: inline-size; ${look(palette)} }
+${list} > div { flex: none !important; }
+${list} > div:not(:empty) { width: auto !important; margin: 1px 8px !important; border-radius: 11px; }
+${list} > div:empty { width: auto !important; height: 1px !important; margin: 6px 22px !important; background: ${LINE} !important; }
+${list} > div:empty:last-child { display: none !important; }
+${/* Only the current page has a third part, a mark at its side. */ rows(item, ".gpfocus", ":has(> :nth-child(3))", palette)}
+${item} { width: 100% !important; height: 38px !important; min-height: 38px !important; max-height: 38px !important; padding: 0 14px !important; }
+${item} > :first-child:nth-last-child(3) { display: none !important; }
+${item} > :last-child { margin-left: 14px !important; font-size: 16px !important; line-height: 20px !important; font-weight: 500 !important; }
+@container (max-width: 100px) {
+  ${list} > div:not(:empty) { margin: 1px 4px !important; transform: none !important; }
+  ${list} > div:empty { margin: 6px 10px !important; transform: none !important; }
+  ${item} { padding: 0 !important; justify-content: center !important; }
+  ${item} > :last-child { display: none !important; }
+}
+/* The running game's own panel, beside the menu. */
+${list} ~ div { flex-basis: calc(100vw - 52px) !important; overflow: hidden; ${gap(8, 19)} background-clip: padding-box !important; }
+${list} ~ ${c("Visible")} { ${look(palette)} }
+${rows(`${root} ${c("NavigationMenuItem")}`, ".gpfocus", c("Active"), palette)}
+${root} ${c("NavigationMenuItem")}${c("Disabled")} { opacity: .45; }
 `;
-});
-
-/** Settings in Quick Access. */
-const quickRows = (classes: MenuClasses, palette: Palette) => part(classes.dialog, ["Field"], (c) => {
-  const quick = `[id="QuickAccess-Menu"]`;
-  return `
-${quick} ${c("Field")}${c("HighlightOnFocus")}:is(.gpfocus, .gpfocuswithin) { background: ${SOFT} !important; animation: none !important; border-radius: 12px !important; }
-${quick} button.DialogButton { border-radius: 20px !important; }
-${quick} ${c("Toggle")}${c("On")} ${c("ToggleRail")} { background: rgb(${palette.accent}) !important; }
-${quick} ${c("Toggle")}${c("On")} ${c("ToggleSwitch")} { background: rgb(${palette.onAccent}) !important; }
-`;
-});
-
-/** Both side menus. `own` is for a window that holds nothing else. */
-export function sidesCSS(classes: MenuClasses, palette: Palette, own: boolean): string {
-  const steam = steamMenu(classes, palette), quick = quickAccess(classes, palette);
-  if (!steam && !quick) return "";
-  return `${own ? CLEAR : ""}${steam}${steam && runningGame(classes, palette)}${quick}${quick && quickRows(classes, palette)}`;
 }
 
+function quickAccess(classes: MenuClasses, palette: Palette): string {
+  const c = from(classes.quick), old = known(classes.quick, "Tab"), back = `rgb(${surface(palette)})`;
+  const menu = `[id="QuickAccess-Menu"]`, tab = `${menu} :is([id^="quickaccess_tab_"]${old ? `, ${old}` : ""})`;
+  return `
+/* Steam makes this wider than the part on screen, for chats beside the friends list. */
+${menu} { position: relative; width: 348px !important; overflow: hidden !important; ${gap(6, 19)} ${look(palette)} }
+.QAMFriendExpanded ${menu} { width: 100% !important; }
+${menu} :is(${c("Tabs")}, ${c("PanelOuterNav")}, ${c("TabGroupPanel")}, ${c("TabContentColumn")}) { background: none !important; }
+${menu} [id="Footer"] { width: 100% !important; background: ${back} !important; border-image: none !important; border-top: 1px solid ${LINE} !important; backdrop-filter: none !important; }
+/* A title stays at the top while its page moves under it, so it is not see-through. */
+${menu} :is(${c("Title")}, :has(+ [role="tabpanel"])) { ${known(classes.quick, "PanelSection") ? "padding-inline-start: 12px !important; " : ""}background: ${back} !important; box-shadow: 0 0 7px 12px ${back} !important; }
+${rows(tab, ".gpfocus", `[aria-selected="true"], ${c("Selected")}`, palette)}
+${tab} { flex: none !important; width: 34px !important; height: 38px !important; min-height: 38px !important; margin: 2px 5px !important; }
+${tab} svg { width: 22px !important; height: 22px !important; transform: none !important; animation: none !important; }
+${menu} ${c("PanelSection")} { padding-left: 12px !important; padding-right: 12px !important; }
+${menu} ${c("PanelSectionRow")} > :first-child { --field-negative-horizontal-margin: 8px !important; }
+${menu} ${c("PanelSectionTitle")} { color: rgba(255, 255, 255, .55) !important; font-size: 13px !important; line-height: 18px !important; }
+`;
+}
+
+/** Settings in Quick Access. Steam draws its switches and sliders; only their colour is ours. */
+function quickRows(classes: MenuClasses, palette: Palette): string {
+  const c = from(classes.dialog), quick = `[id="QuickAccess-Menu"]`, colour = tint(palette);
+  // Rows end before the card's edge. Steam's own spacing does that where its sections can be found (see above).
+  const inset = known(classes.quick, "PanelSectionRow") ? "" : `${quick} ${c("Field")} { --field-negative-horizontal-margin: 10px !important; }`;
+  return `
+${inset}
+${quick} ${c("Field")}${c("HighlightOnFocus")} { border-radius: 11px !important; }
+${quick} ${c("Field")}${c("HighlightOnFocus")}:is(.gpfocus, .gpfocuswithin) { background: ${SOFT} !important; animation: none !important; transform: none !important; }
+${quick} button.DialogButton { border-radius: 11px !important; }
+${quick} button.DialogButton.gpfocus:not(.Primary, .Destructive, .Disabled, [disabled]) { background: rgb(${palette.accent}) !important; color: rgb(${palette.onAccent}) !important; animation: none !important; }
+${colour ? `${quick} ${c("Toggle")}:not(${c("Disabled")}) ${c("ToggleRail")}::before { background: rgb(${colour}) !important; }
+${quick} ${from(classes.slider)("SliderTrack")} { --left-track-color: rgb(${colour}) !important; }` : ""}
+`;
+}
+
+/** Both side menus. `own` is for a window that holds nothing else. */
+export const sidesCSS = (classes: MenuClasses, palette: Palette, own: boolean): string =>
+  `${own ? CLEAR : ""}${steamMenu(classes, palette)}${quickAccess(classes, palette)}${quickRows(classes, palette)}`;
+
 /** The list of pages in Steam's settings and in a game's properties. */
-export const settingsCSS = (classes: MenuClasses, palette: Palette) => part(classes.paged, ["PagedSettingsDialog_PageListColumn", "PagedSettingsDialog_PageListItem"], (c) => `
-${c("PagedSettingsDialog_PageListColumn")} { background: rgb(${surface(palette)}) !important; ${card(6, 20)} }
-${c("PagedSettingsDialog_PageList")} { background: none !important; }
-${rows(c("PagedSettingsDialog_PageListItem"), ".gpfocus", c("Active"), "clip-path: inset(2px 13px round 12px);", palette)}
-`);
+export function settingsCSS(classes: MenuClasses, palette: Palette): string {
+  if (!known(classes.paged, "PagedSettingsDialog_PageList") || !known(classes.paged, "PagedSettingsDialog_PageListItem")) return "";
+  const c = from(classes.paged), list = c("PagedSettingsDialog_PageList"), item = c("PagedSettingsDialog_PageListItem"), top = "calc(8px + var(--sh-top))";
+  return `
+/* The same colour as the page beside it, so that the card stands on one surface. */
+${c("PagedSettingsDialog")} { background: #1a1c21 !important; } ${c("PagedSettingsDialog_PageListColumn")} { background: none !important; }
+/* The list goes under Steam's top bar, unless it has a title above it or is in a dialog. */
+${list} { --sh-top: var(--basicui-header-height, 0px); ${gap(8, 19)} border-top-width: ${top} !important; border-radius: 27px / calc(27px + var(--sh-top)) calc(27px + var(--sh-top)) 27px 27px !important; padding: 8px !important; scroll-padding: 8px 0 !important; ${look(palette)} }
+${list}:is(${c("PagedSettingsDialog_PageList_ShowTitle")}, ${c("PageSettingsDialog_PageList_NoHeaderPadding")}) { --sh-top: 0px; }
+${rows(item, ".gpfocus", c("Active"), palette)}
+${item} { flex: none; margin: 1px 0 !important; padding: 8px 14px !important; }
+${item}${c("DisabledItem")} { color: rgba(255, 255, 255, .35) !important; }
+${list} ${c("Separator")} { margin-left: 14px !important; margin-right: 14px !important; }
+`;
+}

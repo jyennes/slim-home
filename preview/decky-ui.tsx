@@ -82,7 +82,7 @@ export const appDetailsClasses = names("d", mode.has("renamed") ? "x" : "InnerCo
 export const appDetailsHeaderClasses = names("h", "TopCapsule", "HeaderBackgroundImage", "ImgContainer", "ImgSrc", "ImgBlur", "BoxSizerContainer", "BoxSizerValidRegion", "BoxSizer", "TitleImageContainer", "TitleLogo");
 export const playSectionClasses = names("p", "CloudStatusRow", "MenuButton");
 export const basicAppDetailsSectionStylerClasses = names("b", "AppDetailsRoot", "PlaySection", "AppActionButton", "AppButtons");
-export const gamepadDialogClasses = names("dialog", "ModalPosition", "Field", "HighlightOnFocus", "Toggle", "On", "ToggleRail", "ToggleSwitch");
+export const gamepadDialogClasses = names("dialog", "ModalPosition", "Field", "HighlightOnFocus", "Toggle", "On", "Disabled", "ToggleRail", "ToggleSwitch");
 export const appActionButtonClasses = names("a", "ButtonChild", "Green", "PlayButton", "ButtonText");
 
 // Steam's menus. ?renamedmenus drops a name from each.
@@ -90,8 +90,7 @@ const menuNames = (prefix: string, last: string, ...list: string[]) => names(pre
 export const footerClasses = menuNames("f", "Spacer", "BasicFooter", "QuickAccessFooter", "FooterLegend");
 export const gamepadContextMenuClasses = menuNames("m", "contextMenuItem", "contextMenuContents", "BasicContextMenuHeader", "Focused", "active", "Destructive");
 export const mainMenuAppRunningClasses = names("r", "NavigationColumn", "AppColumn", "NavigationMenuItem", "Active");
-export const quickAccessMenuClasses = menuNames("q", "Tab", "QuickAccessMenu", "Tabs", "Selected", "PanelOuterNav", "TabGroupPanel", "TabContentColumn", "Title");
-const steamMenuClasses = menuNames("s", "Menu", "ItemOuter", "RunnningAppSeparator", "CurrentUserAvatar", "Active", "ActiveDot");
-export const pagedClasses = names("paged", "PagedSettingsDialog_PageListColumn", "PagedSettingsDialog_PageList", "PagedSettingsDialog_PageListItem", "Active");
-export const findClassModule = (test: any) => [steamMenuClasses, pagedClasses].find(test);
+export const quickAccessMenuClasses = menuNames("q", "Tab", "QuickAccessMenu", "PanelSection", "PanelSectionRow", "PanelSectionTitle");
+export const pagedClasses = names("paged", "PagedSettingsDialog", "PagedSettingsDialog_PageListColumn", "PagedSettingsDialog_PageList", "PagedSettingsDialog_PageListItem", "Active");
+export const findClassModule = (test: any) => [pagedClasses].find(test);
 export const getGamepadNavigationTrees = () => (globalThis as any).navTrees;
