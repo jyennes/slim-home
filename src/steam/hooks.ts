@@ -1,8 +1,9 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Settings } from "../settings";
 import { clearArtwork } from "./artwork";
 import { attempt, steam } from "./globals";
-import { librarySignature, readLibrary, readShelves, shelvesSignature } from "./library";
+import { type Game, librarySignature, readLibrary, readShelves, shelvesSignature } from "./library";
+import { statusOf } from "./status";
 
 const GIVE_UP_AFTER = 10_000;
 
@@ -39,6 +40,20 @@ export const useLibrary = ({ source, sort }: Pick<Settings, "source" | "sort">, 
 /** The lists of our Library page. Changing `tab` reads them again, so that a new favorite is there at once. */
 export const useShelves = (sort: Settings["sort"], tab: string, visible: boolean) =>
   useKept(`${sort} ${tab}`, visible, () => readShelves(sort), shelvesSignature, (shelves) => !shelves.all.length);
+
+/** Draws again when the badge of one of these games changes. Pass only the games on screen, as each is read every second. */
+export function useStatusChanges(games: Game[], visible: boolean) {
+  const latest = useRef(games);
+  latest.current = games;
+  const [, setSeen] = useState("");
+  useEffect(() => {
+    if (!visible) return;
+    const look = () => setSeen(latest.current.map(statusOf).join());
+    look();
+    const timer = setInterval(look, 1000);
+    return () => clearInterval(timer);
+  }, [visible]);
+}
 
 export function useClock(visible: boolean): Date {
   const [now, setNow] = useState(() => new Date());

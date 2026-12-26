@@ -21,6 +21,7 @@
 - 🫧 **Floating menus:** rounds off Steam's sidebars and options menu, in your color.
 - 📏 **Thin bars:** slimmer top and bottom bars all over Steam.
 - 📊 **Game info at a glance:** time played, achievements, reviews and last played.
+- 🏷️ **Status badges:** see which game is running, downloading or needs an update.
 - 🔀 **Your games, your order:** show installed, all or favorites, sorted by recent, name or most played.
 - 👆 **Controller and touch,** in every look.
 - ⚡ **Light and quick,** even with a big library.

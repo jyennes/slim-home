@@ -53,6 +53,9 @@ export const CSS = `
 .sh-art img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 22%; }
 .sh-art svg { width: 42%; height: 42%; }
 .sh-art span { padding: ${u(10)}; font-size: ${u(16)}; line-height: 1.15; text-align: center; overflow: hidden; overflow-wrap: anywhere; }
+/* Dark in every look and theme, because it is over art. */
+.sh-badge { position: absolute; top: 0; left: 0; z-index: 1; padding: 0 ${u(9)}; border-radius: ${u(13)}; background: rgba(0,0,0,.8); color: #fff; font-size: ${u(15)}; line-height: ${u(26)}; font-weight: 600;
+  white-space: nowrap; font-variant-numeric: tabular-nums; transform-origin: 0 0; transition: transform .2s cubic-bezier(.2,.7,.3,1); }
 .sh-label { position: absolute; top: ${u(92 + TILE.small + 7)}; left: ${u(TILE.left + TILE.big + 18)}; max-width: ${u(620)}; font-size: ${u(21)}; line-height: ${u(28)};
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 ${u(1)} ${u(5)} rgba(0,0,0,.8); }
 

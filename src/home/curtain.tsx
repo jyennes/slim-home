@@ -83,10 +83,11 @@ export const Slice = memo(function Slice({ item, x, width, first, selected, near
 });
 
 /** The name and facts, in every style of the Panorama look. A note takes the place of the facts. Not memoised, because Steam can load achievements after the library. */
-export function CurtainInfo({ game, title, note }: { game?: Game; title: string; note: string }) {
+export function CurtainInfo({ game, status, title, note }: { game?: Game; status?: string; title: string; note: string }) {
   const earned = game && achievementsOf(game);
   const facts = note || !game ? note
     : [
+        status,
         !game.installed && "Not installed",
         game.playtime > 0 && `${format.playtime(game.playtime)} played`,
         earned && `${Math.floor((earned.unlocked / earned.total) * 100)}% of achievements`,

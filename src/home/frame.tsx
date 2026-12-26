@@ -72,6 +72,8 @@ ${launching} > :is(.sh-back, .sh-shade) { transform: translate(${u(640 - WINDOW.
 
 .sh-row[data-away=true] { opacity: 1; }
 .sh-tile { top: 0; width: ${u(TILE.big)}; height: ${u(TILE.big)}; border-radius: ${u(22)}; }
+/* The longest badge is as wide as a small tile, so it sits over the corner. */
+.sh-badge { margin: ${u(-12)} 0 0 ${u(-12)}; }
 
 .sh-hub { left: ${u(WINDOW.left + 44)}; right: auto; width: ${u(700)}; bottom: calc(var(--fr-foot) + ${u(40)}); }
 .sh-stage[data-footer=false] .sh-hub { bottom: calc(var(--fr-foot) + ${u(40)}); }

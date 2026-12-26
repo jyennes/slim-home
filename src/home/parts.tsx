@@ -60,11 +60,13 @@ interface TileProps extends TileSpot {
   selected: boolean;
   /** Shown over the bottom of the tile. */
   caption?: ReactNode;
+  /** What Steam is doing with the game, the same in every look. */
+  badge?: string;
   focused: boolean;
   onPress: (key: string) => void;
 }
 
-export const Tile = memo(function Tile({ item, x, y = 0, w, h, turn, art, scale, selected, caption, focused, onPress }: TileProps) {
+export const Tile = memo(function Tile({ item, x, y = 0, w, h, turn, art, scale, selected, caption, badge, focused, onPress }: TileProps) {
   // Around the tile's middle, wherever its transform-origin is. Flat tiles list the same steps, or the turn could not be animated.
   const turned = turn === undefined ? "" : ` translateX(50%) perspective(calc(var(--u) * 900)) rotateY(${turn}deg) translateX(-50%)`;
   return (
@@ -80,6 +82,8 @@ export const Tile = memo(function Tile({ item, x, y = 0, w, h, turn, art, scale,
         {item.game ? <Cover key={`${item.game.appid}${art}`} game={item.game} art={art} /> : <Icon name={item.icon ?? "library"} />}
         {caption && <div className="sh-caption">{caption}</div>}
       </div>
+      {/* Undoes the tile's scale, so that it is one size on every tile. */}
+      {badge && <div className="sh-badge" style={{ transform: `scale(${1 / scale}) translate(${u(8)}, ${u(8)})` }}>{badge}</div>}
     </div>
   );
 });

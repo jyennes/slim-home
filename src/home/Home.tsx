@@ -3,9 +3,10 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { floating, useSettings } from "../settings";
 import { go, playSound } from "../steam/actions";
 import { openGameMenu, openMenu } from "../steam/gameMenu";
-import { useBattery, useClock, useLibrary } from "../steam/hooks";
+import { useBattery, useClock, useLibrary, useStatusChanges } from "../steam/hooks";
 import { achievementsOf, Game } from "../steam/library";
 import { useProfile } from "../steam/profile";
+import { statusOf } from "../steam/status";
 import { onHomePage, useHiddenFooter, useHiddenTopBar, useSideMenuOpen, useVisible } from "../steam/shell";
 import { useButtons, useLaunch, useSwipe } from "./controls";
 import * as format from "./format";
@@ -292,6 +293,7 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
   // Only tiles near the selection exist, however large the library is.
   const [from, to] = cinema ? cinemaRange(settings.cinemaStyle, selected) : frame ? frameRange(selected) : mosaic ? mosaicRange(selected) : style === "curtain" ? sliceRange(selected, tiles.length) : tilt ? wallRange(selected, tiles.length) : reel ? [selected - 2, selected + 2] : shelf ? [selected - SHELF_REACH, selected + SHELF_REACH] : shown ? [firstShown - 2, firstShown + shown + 1] : [selected - 2, selected + 13];
   const places = stack ? stackPlaces(loop ? shelfAt : selected, tiles.length) : loop ? placesAround(shelfAt, tiles.length, SHELF_REACH) : tiles.map((_, i) => i).filter((i) => i >= from && i <= to);
+  useStatusChanges(places.flatMap((place) => tiles[wrap(place, tiles.length)].game ?? []), visible);
   return (
     <div className="sh-root" data-slim-home="" ref={root} style={paletteVars(paletteOf(settings[paletteKey(settings.look)]))}>
       <style>{lookCSS(settings.look, xboxBar)}</style>
@@ -356,6 +358,7 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
               {...(cinema ? cinemaSpot(settings.cinemaStyle, place, loop ? shelfAt : selected) : frame ? frameSpot(i, selected) : xbox ? xboxSpot(i, selected, firstShown) : dock ? dockSpot(i, selected, firstShown) : mosaic ? mosaicSpot(i, selected, i === selected && nav.zone === "row") : gallery ? gallerySpot(layout, place, loop ? shelfAt : selected, firstShown, settings.galleryAngled) : ps5Spot(i, selected))}
               selected={i === selected}
               caption={i !== selected ? undefined : xbox && bottom !== "details" ? <b>{name}</b> : dock && tile.game ? <DockCaption game={tile.game} verb={verb} /> : undefined}
+              badge={tile.game && statusOf(tile.game)}
               focused={i === selected && nav.zone === "row"}
               onPress={tapTile}
             />
@@ -374,7 +377,7 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
         {dock && empty && <div className="dk-note">{empty}</div>}
         {library && gallery && <GalleryInfo game={game} title={item.label} note={empty} />}
         {tilt && <div className="pn-floor" />}
-        {library && curtain && <CurtainInfo game={game} title={item.label} note={empty} />}
+        {library && curtain && <CurtainInfo game={game} status={game && statusOf(game)} title={item.label} note={empty} />}
         {xbox && cards.length > 0 && <div className="sh-cards">{cardList}</div>}
         {xbox && library && bottom === "details" && <div className="xb-details"><div key={item.key}>
           <b>{name}</b>

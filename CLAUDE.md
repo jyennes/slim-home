@@ -3,12 +3,13 @@
 A Decky Loader plugin that replaces Steam's Home on a Steam Deck with a small console-style screen (PS5, Xbox, Cinema, Switch Dock, Tiile U, Spotlight, Panorama or Frame look; in code and saved settings Switch Dock to Panorama are `dock`, `mosaic`, `gallery` and `curtain`), and restyles Steam's game page to match. Speed and simplicity come first: no feature that slows the home, no bundled console logos, sounds or fonts.
 
 ## Commands
-- `npm run preview`: the real plugin code in a browser at http://127.0.0.1:5178 with a pretend Steam (`preview/`). Options: `?games=2000`, `?games=0`, `?broken`, `?brokenlibrary`, `?nofavorites`, `?nocollections`, `?update`, `?testupdate`, `?offline`, `?steammenu`, `?menucrash`, `?renamed`, `?renamedmenus`, `?launch` (Steam opens its own pages on launch, as a Deck does; also `=cancel`, `=ask`, `=slow`, `=silent`). In the console, `sideMenu(1)`, `sideMenu(2)` and `sideMenu(0)` open and close Steam's menus.
+- `npm run preview`: the real plugin code in a browser at http://127.0.0.1:5178 with a pretend Steam (`preview/`). Options: `?games=2000`, `?games=0`, `?broken`, `?brokenlibrary`, `?nofavorites`, `?nocollections`, `?update`, `?testupdate`, `?offline`, `?steammenu`, `?menucrash`, `?renamed`, `?renamedmenus`, `?launch` (Steam opens its own pages on launch, as a Deck does; also `=cancel`, `=ask`, `=slow`, `=silent`), `?status` (badges on tiles). In the console, `sideMenu(1)`, `sideMenu(2)` and `sideMenu(0)` open and close Steam's menus.
 - `npm test`, `npm run typecheck`
 - `npm run package`: checks, builds and zips to `out/`.
 
 ## Where things are
 - `src/steam/`: everything that touches Steam. These are undocumented globals that any Steam update can change, so guard every read (`attempt`) and keep Steam access out of other folders.
+- `src/steam/status.ts`: the badge on a tile (Running, download percent, Paused, Queued, Update). It is drawn once, in `Tile`, and looks the same in every look: do not style it per look (Frame only moves it, as its tiles are tiny). Panorama has its own tiles, which overlap, so there it is the first of the facts under the selected game's name (`CurtainInfo`).
 - `src/home/nav.ts`: controller navigation as a pure function. Change it together with `tests/nav.test.ts`.
 - `src/home/swipe.ts`: touch scrolling for every look, without React. Change it together with `tests/swipe.test.ts`. The listeners are on our own root element, not on Steam's `Focusable`.
 - `src/home/Home.tsx`, `styles.ts`: layout. Sizes are in `u()` units, 1/1280 of the screen width.

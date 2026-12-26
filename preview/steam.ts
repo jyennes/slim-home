@@ -26,6 +26,13 @@ const apps = Array.from({ length: count }, (_, i) => ({
   minutes_playtime_forever: i === 3 ? 0 : 3100 - (i % 14) * 217, rt_last_time_played: i === 3 ? 0 : now - i * i * day,
   minutes_playtime_last_two_weeks: i < 4 && i !== 3 ? 340 - i * 95 : 0, review_percentage: 96 - (i % 14) * 3, size_on_disk: (6 + (i % 14) * 4.3) * 1024 ** 3, i,
 }));
+// ?status: a game that is running, one downloading, one paused, one that needs an update, and one queued.
+if (query.has("status")) {
+  [4, 7, 22, 20, 19].forEach((display_status, i) => apps[i] && Object.assign(apps[i], { local_per_client_data: { display_status, status_percentage: 0 } }));
+  const active = { update_appid: apps[1]?.appid, overall_percent_complete: 40 };
+  g.downloadsStore = { LocalDownloadOverview: active, GetDownloadItem: () => undefined };
+  setInterval(() => (active.overall_percent_complete = (active.overall_percent_complete + 1) % 101), 1500);
+}
 const software = { appid: 8000001, app_type: 2, display_name: "Pixel Editor", installed: true, i: 20 };
 if (!query.has("broken")) {
   const favorites = query.has("nofavorites") ? [] : apps.slice(0, 3);
