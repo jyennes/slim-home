@@ -3,10 +3,10 @@ import { createRoot } from "react-dom/client";
 import { useEffect, useRef } from "react";
 import { log, navigate } from "./steam";
 
-export const GamepadButton = { OK: 1, CANCEL: 2, SECONDARY: 3, OPTIONS: 4, BUMPER_LEFT: 5, BUMPER_RIGHT: 6, DIR_UP: 9, DIR_DOWN: 10, DIR_LEFT: 11, DIR_RIGHT: 12, START: 14 };
+export const GamepadButton = { OK: 1, CANCEL: 2, SECONDARY: 3, OPTIONS: 4, BUMPER_LEFT: 5, BUMPER_RIGHT: 6, TRIGGER_LEFT: 7, TRIGGER_RIGHT: 8, DIR_UP: 9, DIR_DOWN: 10, DIR_LEFT: 11, DIR_RIGHT: 12, START: 14 };
 const KEYS: Record<string, [string, number]> = {
   ArrowUp: ["onGamepadDirection", 9], ArrowDown: ["onGamepadDirection", 10], ArrowLeft: ["onGamepadDirection", 11], ArrowRight: ["onGamepadDirection", 12],
-  Enter: ["onOKButton", 1], Escape: ["onButtonDown", 2], q: ["onButtonDown", 5], e: ["onButtonDown", 6],
+  Enter: ["onOKButton", 1], Escape: ["onButtonDown", 2], q: ["onButtonDown", 5], e: ["onButtonDown", 6], z: ["onButtonDown", 7], c: ["onButtonDown", 8],
   x: ["onSecondaryButton", 3], y: ["onOptionsButton", 4], m: ["onMenuButton", 14],
 };
 

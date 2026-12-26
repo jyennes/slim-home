@@ -7,8 +7,8 @@ export interface Settings {
   sort: "recent" | "name" | "playtime";
   /** Our Library, in place of Steam's. */
   library: boolean;
-  /** Covers side by side, pages of square tiles that go with the Mosaic look, or names with the selected game's art beside them. */
-  libraryStyle: "wall" | "tiles" | "list";
+  /** Read it with `libraryStyleOf`. "auto" goes with the look. Covers side by side, pages of square tiles that go with the Mosaic look, or names with the selected game's art beside them. */
+  libraryStyle: "auto" | "wall" | "tiles" | "list";
   /** Its own order. Unset until chosen there: the same as Home. */
   librarySort?: Settings["sort"];
   /** The selected cover opens into wide art, in Wall. */
@@ -94,7 +94,7 @@ export const DEFAULTS: Settings = {
   source: "installed",
   sort: "recent",
   library: false,
-  libraryStyle: "wall",
+  libraryStyle: "auto",
   libraryWide: false,
   instantLaunch: true,
   clock24: false,
@@ -151,6 +151,9 @@ export const LOOK_SETTINGS: Record<Settings["look"], (keyof Settings)[]> = {
 export const lookDefaults = (look: Settings["look"]): Partial<Settings> => Object.fromEntries(LOOK_SETTINGS[look].map((key) => [key, DEFAULTS[key]]));
 /** Everything, for every look. Test versions stay as chosen: they are about which version is installed. */
 export const allDefaults = (): Partial<Settings> => ({ ...DEFAULTS, librarySort: undefined });
+
+/** The style our Library is in: unless one is chosen, Tiles with the Mosaic look, which it is made for, and Wall with the others. */
+export const libraryStyleOf = ({ libraryStyle, look }: Settings) => (libraryStyle !== "auto" ? libraryStyle : look === "mosaic" ? "tiles" : "wall");
 
 const FLOATS = ["floatSides", "floatOptions"] as const;
 /** Which menus float now. */

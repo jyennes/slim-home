@@ -61,18 +61,20 @@ export function moveOn(index: number, way: Way, count: number, grid = COVERS): n
 
 const initial = (name: string) => (/^\p{L}/u.test(name) ? name[0].normalize("NFD")[0].toUpperCase() : "#");
 
+/** L2 and R2: past a whole screen of games, or to the first or last one. */
+export function skip(index: number, by: 1 | -1, count: number, { columns, rows = ROWS_SHOWN } = COVERS): number | undefined {
+  const next = Math.max(0, Math.min(index + by * columns * rows, count - 1));
+  return next === index ? undefined : next;
+}
+
 /** Left and right in the List style: to the next letter, or back to the start of this one and then the one before. Without names, by a screen.
  * Undefined at an end. */
 export function leap(index: number, by: 1 | -1, count: number, names?: string[]): number | undefined {
-  let next = index + by * LIST.rows;
-  if (names) {
-    const starts = (i: number) => i === 0 || initial(names[i]) !== initial(names[i - 1]);
-    next = index + by;
-    while (next > 0 && next < count && !starts(next)) next += by;
-    if (next >= count) next = index; // already in the last letter
-  }
-  next = Math.max(0, Math.min(next, count - 1));
-  return next === index ? undefined : next;
+  if (!names) return skip(index, by, count, LIST);
+  const starts = (i: number) => i === 0 || initial(names[i]) !== initial(names[i - 1]);
+  let next = index + by;
+  while (next > 0 && next < count && !starts(next)) next += by;
+  return next < 0 || next >= count ? undefined : next; // already in the last letter
 }
 
 /** The first row to show, moved only as far as it takes to fit the selected one. */

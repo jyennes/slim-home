@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { COLUMNS, COVER, coverRange, coverSpot, firstRow, GROUPS, leap, LIST, moveOn, moveTile, OPEN, ROWS_SHOWN, rowOf, tilePage, tileRange, TILES, turnTiles, type Way } from "../src/library/wall.ts";
+import { COLUMNS, COVER, coverRange, coverSpot, firstRow, GROUPS, leap, LIST, moveOn, moveTile, OPEN, ROWS_SHOWN, rowOf, skip, tilePage, tileRange, TILES, turnTiles, type Way } from "../src/library/wall.ts";
 
 test("every game can be reached, however full the last row is", () => {
   for (let count = 1; count <= 30; count++) {
@@ -106,4 +106,13 @@ test("a page of tiles turns as a whole, and only nearby pages are drawn", () => 
   assert.equal(tilePage(21), 1);
   assert.deepEqual(tileRange(0, 5), [0, 5]);
   assert.deepEqual(tileRange(1000, 2000), [966, 966 + 3 * TILES.page]);
+});
+test("the triggers skip a screen, and stop at the first and last game", () => {
+  assert.equal(skip(3, 1, 60), 3 + COLUMNS * ROWS_SHOWN);
+  assert.equal(skip(5, -1, 60), 0);
+  assert.equal(skip(55, 1, 60), 59);
+  assert.equal(skip(59, 1, 60), undefined);
+  assert.equal(skip(0, 1, 0), undefined);
+  assert.equal(skip(0, 1, 60, LIST), LIST.rows);
+  assert.equal(skip(1, 1, 60, GROUPS), 1 + GROUPS.columns * ROWS_SHOWN);
 });

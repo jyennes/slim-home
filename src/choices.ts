@@ -71,6 +71,7 @@ export const GALLERY_BACKGROUNDS: { data: Settings["galleryBackground"]; label: 
 ];
 
 export const LIBRARY_STYLES: { data: Settings["libraryStyle"]; label: string }[] = [
+  { data: "auto", label: "Match look" },
   { data: "wall", label: "Wall" },
   { data: "tiles", label: "Tiles" },
   { data: "list", label: "List" },

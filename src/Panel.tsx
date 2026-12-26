@@ -4,7 +4,7 @@ import { Icon } from "./home/icons";
 import { paletteKey, PALETTES, paletteOf } from "./home/palettes";
 import { BACKGROUNDS, CINEMA_BARS, CINEMA_BOTTOMS, CINEMA_STYLES, CURTAIN_BARS, CURTAIN_STYLES, FRAME_BORDERS, GALLERY_BACKGROUNDS, GALLERY_LAYOUTS, GAME_PAGE_STYLES, LIBRARY_STYLES, THEMES, XBOX_BARS, XBOX_BOTTOMS } from "./choices";
 import { lastError } from "./HomeSwitch";
-import { allDefaults, lookDefaults, Settings, SORTS, updateSettings, useSettings } from "./settings";
+import { libraryStyleOf, allDefaults, lookDefaults, Settings, SORTS, updateSettings, useSettings } from "./settings";
 import { Support } from "./Support";
 import { check, CURRENT, offer, setTestVersions, useUpdate } from "./update/updater";
 
@@ -145,7 +145,7 @@ export function Panel() {
         <PanelSectionRow>
           <DropdownItem label="Sort by" rgOptions={SORTS} selectedOption={settings.librarySort ?? settings.sort} onChange={(o) => updateSettings({ librarySort: o.data })} />
         </PanelSectionRow>
-        {settings.libraryStyle === "wall" && toggle("libraryWide", "Widen selected game")}
+        {libraryStyleOf(settings) === "wall" && toggle("libraryWide", "Widen selected game")}
       </>}
     </PanelSection>
     <PanelSection title="Playing games">

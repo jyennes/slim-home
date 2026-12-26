@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { paletteKey } from "../src/home/palettes.ts";
-import { allDefaults, DEFAULTS, floating, LOOK_SETTINGS, lookDefaults, type Settings, upgrade } from "../src/settings.ts";
+import { libraryStyleOf, allDefaults, DEFAULTS, floating, LOOK_SETTINGS, lookDefaults, type Settings, upgrade } from "../src/settings.ts";
 
 test("a new install gets the defaults", () => assert.deepEqual(upgrade({}), DEFAULTS));
 
@@ -62,4 +62,11 @@ test("restoring a look resets its colour and options, and nothing else", () => {
 test("restoring everything keeps only the choice about test versions", () => {
   const changed = upgrade({ look: "gallery", librarySort: "name", palette: "rose", testVersions: true });
   assert.deepEqual(JSON.parse(JSON.stringify({ ...changed, ...allDefaults() })), { ...DEFAULTS, testVersions: true });
+});
+
+test("the library goes with the look until a style is chosen", () => {
+  assert.equal(libraryStyleOf(upgrade({ look: "mosaic" })), "tiles");
+  assert.equal(libraryStyleOf(upgrade({ look: "ps5" })), "wall");
+  assert.equal(libraryStyleOf(upgrade({ look: "mosaic", libraryStyle: "wall" })), "wall");
+  assert.equal(libraryStyleOf(upgrade({ look: "ps5", libraryStyle: "tiles" })), "tiles");
 });

@@ -17,7 +17,7 @@
 - 🎮 **Eight looks:** PS5, Xbox, Cinema, Switch Dock, Tiile U, Spotlight, Panorama and Frame, each with its own layout and eight colors. Switch Dock and Tiile U also have light, dark and OLED themes.
 - 🎨 **More styles inside them:** Panorama comes as Curtain, Stack, Tilt or Reel, Cinema as Classic, Noir or Premiere, and Spotlight as Shelf, Banner or Logos.
 - 🚀 **Full-screen launch art:** the game's art and logo stay up while it starts, in place of Steam's loading screen. It works for **non-Steam games** too, and wherever you press Play.
-- 📚 **Slim Home library (optional):** all your games in place of Steam's Library, Steam and non-Steam together. Choose a Wall of covers, pages of Tiles that match Tiile U, or a List with big art. It has tabs for Great on Deck, Favorites, Collections, Non-Steam and All games.
+- 📚 **Slim Home library (optional):** all your games in place of Steam's Library, Steam and non-Steam together. Choose a Wall of covers, pages of Tiles that match Tiile U, or a List with big art. Left on Match look, it is Tiles with Tiile U and the Wall with every other look. It has tabs for Great on Deck, Favorites, Collections, Non-Steam and All games.
 - 🖼️ **Full-screen art** on Home and on Steam's game page, with a play bar or a list like a game's own menu. Press L1 / R1 there to switch games.
 - 🫧 **Floating menus:** rounds off Steam's sidebars and options menu, in your color.
 - 📏 **Thin bars:** slimmer top and bottom bars all over Steam.
@@ -110,6 +110,7 @@ To go back to Steam's Home, turn off **Use Slim Home**.
 | **Y** or **Menu** | Game options |
 | **L1 / R1** | Switch between Games and Media (PS5 look, with its Media tab on) |
 | **L1 / R1** in the Slim Home library | Next or previous tab |
+| **L2 / R2** in the Slim Home library | Skip a page |
 | **Left / right** in its List style | Next or previous letter when sorted by name, or a screen of games |
 | **X** in the Slim Home library | Sort |
 | **L1 / R1** on a game page | Previous or next game |

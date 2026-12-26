@@ -10,7 +10,7 @@ import { type Button } from "../home/nav";
 import { Backdrop, Cover, Logo, Starting } from "../home/parts";
 import { paletteKey, paletteOf, paletteVars } from "../home/palettes";
 import { CSS, u } from "../home/styles";
-import { SORTS, updateSettings, useSettings } from "../settings";
+import { libraryStyleOf, SORTS, updateSettings, useSettings } from "../settings";
 import { go, playSound } from "../steam/actions";
 import { openGameMenu, openMenu } from "../steam/gameMenu";
 import { useBattery, useClock, useShelves, useStatusChanges } from "../steam/hooks";
@@ -19,7 +19,7 @@ import { onLibraryPage, useHiddenFooter, useHiddenTopBar, useSideMenuOpen, useVi
 import { LIBRARY_CSS } from "./css";
 import { List, LIST_CSS, ListArt, ListInfo } from "./list";
 import { Tiles, TILES_CSS, TilesBack, tilesBackground, TilesFoot } from "./tiles";
-import { coverRange, COVERS, coverSpot, firstRow, GROUPS, leap, LIST, moveOn, moveTile, ROW_PITCH, rowOf, TILES, tileRange, turnTiles, type Way } from "./wall";
+import { coverRange, COVERS, coverSpot, firstRow, GROUPS, leap, LIST, moveOn, moveTile, ROW_PITCH, rowOf, skip, TILES, tileRange, turnTiles, type Way } from "./wall";
 
 type Tab = keyof Shelves;
 /** A tab without `empty` is only there when it has something in it, as in Steam. */
@@ -44,6 +44,8 @@ let remembered: Place = { tab: "installed", group: "", focus: {} };
 let first = 0;
 const listOf = ({ tab, group }: Place) => (tab === "collections" && group ? `collections/${group}` : tab);
 const NONE: never[] = [];
+/** The orders, where there is little room. */
+const SHORT = { recent: "Recent", name: "Name", playtime: "Playtime" };
 /** How long the selection rests before the cover opens. Longer than closing takes (css.ts), so one is shut before the next opens. */
 const REST_MS = 280;
 /** The same before a list shows the game's logo and facts, together with its art. */
@@ -115,7 +117,7 @@ const WallGroup = memo(function WallGroup({ group, x, y, gone, selected, onPress
 export function Library({ onShowSteamLibrary }: { onShowSteamLibrary: () => void }) {
   const settings = useSettings();
   const { look } = settings;
-  const listed = settings.libraryStyle === "list", tiled = settings.libraryStyle === "tiles";
+  const libraryStyle = libraryStyleOf(settings), listed = libraryStyle === "list", tiled = libraryStyle === "tiles";
   /** The looks that have themes keep them here. The Dock look's dark theme over art is like the looks without any. */
   const theme = look === "mosaic" ? settings.mosaicTheme : look === "dock" && (settings.dockBackground === "plain" || settings.dockTheme !== "dark") ? settings.dockTheme : undefined;
   const root = useRef<HTMLDivElement>(null);
@@ -213,6 +215,12 @@ export function Library({ onShowSteamLibrary }: { onShowSteamLibrary: () => void
     openMenu("Sort by", SORTS.map(({ data, label }) => ({ label: data === sort ? `${label}  ✓` : label, run: () => updateSettings({ librarySort: data }) })), root.current ?? undefined);
   };
 
+  /** Past everything on screen. */
+  const page = (by: 1 | -1) => {
+    const next = tiled ? turnTiles(indexNow(), by, keys.length) : skip(indexNow(), by, keys.length, grid);
+    if (next !== undefined) select(next);
+  };
+
   const press = (button: Button): boolean => {
     if (!onLibraryPage()) return false;
     swipe.current?.stop();
@@ -227,6 +235,7 @@ export function Library({ onShowSteamLibrary }: { onShowSteamLibrary: () => void
     const at = indexNow(); // the newest, even if two presses arrive before a render
     if (button === "y" || button === "menu") return options(games[at]), true;
     if (button === "a") return groups?.[at] ? open(groups[at]) : games[at] && activate(games[at]), true;
+    if (button === "l2" || button === "r2") return page(button === "l2" ? -1 : 1), true;
     const by = listed && (button === "left" ? -1 : button === "right" ? 1 : 0);
     const next = by ? leap(at, by, keys.length, groups || sort === "name" ? rows.map(({ name }) => name) : undefined) : (tiled ? moveTile : moveOn)(at, button as Way, keys.length, grid);
     if (next !== undefined) select(next);
@@ -284,7 +293,7 @@ export function Library({ onShowSteamLibrary }: { onShowSteamLibrary: () => void
         className="sh-stage"
         data-footer={settings.footer}
         data-theme={theme}
-        data-style={settings.libraryStyle}
+        data-style={libraryStyle}
         data-covered={background === "blurred"}
         data-launching={launching}
         style={{ outline: "none" }}
@@ -317,7 +326,7 @@ export function Library({ onShowSteamLibrary }: { onShowSteamLibrary: () => void
             <div className="ms-title"><span key={here}>{game?.name ?? groups?.[selected]?.name}</span></div>
             <div className="ms-side" data-end="true"><div className="ms-chip">{status}</div></div>
           </div>
-          <TilesFoot order={groups ? undefined : order} selected={selected} count={keys.length} onOrder={groups ? undefined : chooseOrder}>{tabBar}</TilesFoot>
+          <TilesFoot order={groups ? undefined : SHORT[sort]} selected={selected} count={keys.length} onPage={page} onOrder={groups ? undefined : chooseOrder}>{tabBar}</TilesFoot>
         </> : <div className="lb-bar">
           {tabBar}
           <div className="sh-space" />

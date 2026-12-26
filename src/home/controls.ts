@@ -15,6 +15,8 @@ const BUTTONS: Partial<Record<GamepadButton, Button>> = {
   [GamepadButton.CANCEL]: "b",
   [GamepadButton.BUMPER_LEFT]: "l1",
   [GamepadButton.BUMPER_RIGHT]: "r1",
+  [GamepadButton.TRIGGER_LEFT]: "l2",
+  [GamepadButton.TRIGGER_RIGHT]: "r2",
 };
 
 /** Handlers for Steam's Focusable. It may hold on to its first ones, so these never change. `press` returns false to leave a button to Steam. */
