@@ -14,7 +14,7 @@
 
 ## ✨ Features
 
-- 🎮 **Three looks:** PS5, Xbox or Showcase, each with its own layout and eight colours.
+- 🎮 **Three looks:** PS5, Xbox or Cinema, each with its own layout and eight colours.
 - 🖼️ **Full-screen art** on Home and on Steam's game page.
 - ⚡ **Light and quick,** even with a big library.
 - 📊 **Game info at a glance:** time played, achievements, reviews and last played.

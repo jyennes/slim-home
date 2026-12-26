@@ -77,6 +77,12 @@ test("with no tabs, buttons or cards there is only the row and the top bar", () 
   assert.equal(step(top, "a", plain).event, "top");
   assert.equal(run(["down"], top, plain).zone, "row");
 });
+test("without a top bar, up stays on the row and nothing is trapped", () => {
+  const none: NavContext = { ...ctx, tabs: [], topCount: 0, actionCount: 0, cardCount: 0 };
+  assert.equal(run(["up"], start, none).zone, "row");
+  assert.equal(step(start, "up", none).handled, true);
+  assert.equal(step(run(["up"]), "a", none).state.zone, "row");
+});
 test("a still row scrolls only when the selection would leave it", () => {
   assert.equal(scrollRow(0, 7, 20, 8), 0);
   assert.equal(scrollRow(0, 8, 20, 8), 1);

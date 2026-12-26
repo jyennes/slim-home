@@ -34,7 +34,7 @@ export const PALETTES: Palette[] = [
 export const paletteOf = (id: string): Palette => PALETTES.find((p) => p.id === id) ?? PALETTES[0];
 
 /** Each look remembers its own colour. */
-export const paletteKey = (look: Settings["look"]) => (({ ps5: "palette", xbox: "xboxPalette", showcase: "showcasePalette" }) as const)[look] ?? "palette";
+export const paletteKey = (look: Settings["look"]) => (({ ps5: "palette", xbox: "xboxPalette", cinema: "cinemaPalette" }) as const)[look] ?? "palette";
 
 export const paletteVars = (p: Palette) =>
   ({

@@ -20,7 +20,13 @@ const SORTS: { data: Settings["sort"]; label: string }[] = [
 const LOOKS: { data: Settings["look"]; label: string }[] = [
   { data: "ps5", label: "PS5" },
   { data: "xbox", label: "Xbox" },
-  { data: "showcase", label: "Showcase" },
+  { data: "cinema", label: "Cinema" },
+];
+
+const BARS: { data: Settings["cinemaBar"]; label: string }[] = [
+  { data: "xbox", label: "Xbox" },
+  { data: "ps5", label: "PS5" },
+  { data: "none", label: "None" },
 ];
 
 const COLOURS = PALETTES.map(({ id, name }) => ({ data: id, label: name }));
@@ -41,12 +47,13 @@ export function Panel() {
   const settings = useSettings();
   const colour = paletteKey(settings.look);
   const ps5 = settings.look === "ps5";
-  const optionsName = ps5 ? "PS5 options" : "Xbox options";
+  const cinema = settings.look === "cinema";
+  const optionsName = `${LOOKS.find((look) => look.data === settings.look)?.label} options`;
   const [options, setOptions] = useState(false);
   // Decided when the panel opens, so the button never moves while the controller is on it.
   const { update } = useUpdate();
   const [updateFirst] = useState(!!update);
-  const toggle = (key: "enabled" | "instantLaunch" | "xboxCards" | "tileStats" | "clock24" | "cards" | "media" | "shortcuts" | "buttons" | "footer" | "gamePage" | "autoUpdate", label: string) => (
+  const toggle = (key: "enabled" | "instantLaunch" | "xboxCards" | "tileStats" | "cinemaProgress" | "clock24" | "cards" | "media" | "shortcuts" | "buttons" | "footer" | "gamePage" | "autoUpdate", label: string) => (
     <PanelSectionRow>
       <ToggleField label={label} checked={settings[key]} onChange={(on: boolean) => updateSettings({ [key]: on })} />
     </PanelSectionRow>
@@ -67,17 +74,21 @@ export function Panel() {
         <DropdownItem label="Colour" rgOptions={COLOURS} selectedOption={paletteOf(settings[colour]).id} onChange={(o) => updateSettings({ [colour]: o.data })} />
       </PanelSectionRow>
       {/* Options for this look only. Opens in place, so the
-          controller's focus stays on this button. Showcase has none. */}
-      {settings.look !== "showcase" && <PanelSectionRow>
+          controller's focus stays on this button. */}
+      <PanelSectionRow>
         <ButtonItem layout="below" onClick={() => setOptions(!options)}>{options ? `Hide ${optionsName}` : optionsName}</ButtonItem>
-      </PanelSectionRow>}
-      {options && settings.look !== "showcase" && <>
+      </PanelSectionRow>
+      {options && <>
+        {cinema && <PanelSectionRow>
+          <DropdownItem label="Top bar" rgOptions={BARS} selectedOption={settings.cinemaBar} onChange={(o) => updateSettings({ cinemaBar: o.data })} />
+        </PanelSectionRow>}
+        {cinema && toggle("cinemaProgress", "Game count and progress bar")}
         {ps5 && toggle("media", "Media tab")}
         {ps5 && toggle("shortcuts", "Library and Store buttons")}
         {ps5 && toggle("buttons", "Play and options buttons")}
-        {toggle(ps5 ? "cards" : "xboxCards", "Game info cards")}
+        {!cinema && toggle(ps5 ? "cards" : "xboxCards", "Game info cards")}
         {/* The cards show the same numbers in the same place. */}
-        {!ps5 && !settings.xboxCards && toggle("tileStats", "Stats under games")}
+        {!ps5 && !cinema && !settings.xboxCards && toggle("tileStats", "Stats under games")}
       </>}
     </PanelSection>
     <PanelSection title="Games">

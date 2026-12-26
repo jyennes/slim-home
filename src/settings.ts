@@ -2,7 +2,7 @@ import { useSyncExternalStore } from "react";
 
 export interface Settings {
   enabled: boolean;
-  look: "ps5" | "xbox" | "showcase";
+  look: "ps5" | "xbox" | "cinema";
   source: "installed" | "all" | "favorites";
   sort: "recent" | "name" | "playtime";
   /** Choosing a game starts it. Off opens its page first. */
@@ -19,6 +19,10 @@ export interface Settings {
   xboxCards: boolean;
   /** Hours and achievements under each game in the Xbox look. The cards take their place. */
   tileStats: boolean;
+  /** The Cinema look can use either of the other looks' top bars, or none. */
+  cinemaBar: "xbox" | "ps5" | "none";
+  /** Arrows, a bar and the game's number under the cards in the Cinema look. */
+  cinemaProgress: boolean;
   /** Steam's footer bar, with its button prompts. */
   footer: boolean;
   /** Full-screen art on Steam's game page. */
@@ -26,7 +30,7 @@ export interface Settings {
   /** Colour of the PS5 look. The name is from before there were others. */
   palette: string;
   xboxPalette: string;
-  showcasePalette: string;
+  cinemaPalette: string;
   autoUpdate: boolean;
   /** Offer test versions too. Unset until chosen, or until a test version is installed. */
   testVersions?: boolean;
@@ -45,11 +49,13 @@ export const DEFAULTS: Settings = {
   buttons: true,
   xboxCards: true,
   tileStats: false,
+  cinemaBar: "xbox",
+  cinemaProgress: true,
   footer: true,
   gamePage: true,
   palette: "midnight",
   xboxPalette: "green",
-  showcasePalette: "amber",
+  cinemaPalette: "amber",
   autoUpdate: true,
 };
 
@@ -60,6 +66,9 @@ let current: Settings = read();
 function read(): Settings {
   try {
     const { hints, ...saved } = JSON.parse(localStorage.getItem(KEY) ?? "{}");
+    // The first test versions of 0.8.0 called the Cinema look "showcase".
+    if (saved.look === "showcase") saved.look = "cinema";
+    if (saved.showcasePalette) saved.cinemaPalette ??= saved.showcasePalette;
     // 0.4.0 called the footer setting "hints".
     return { ...DEFAULTS, ...(typeof hints === "boolean" && { footer: hints }), ...saved };
   } catch {

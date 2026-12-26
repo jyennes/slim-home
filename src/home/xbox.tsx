@@ -61,7 +61,7 @@ export function TileStats({ game, x, selected }: { game: Game; x: number; select
   );
 }
 
-/** Also used by the Showcase look. */
+/** Also used by the Cinema look. */
 export const TOP_CSS = `
 .sh-top { top: ${u(36)}; left: ${u(TILE.left)}; right: ${u(TILE.left)}; height: ${u(48)}; }
 .xb-side { flex: 1 1 0; min-width: 0; display: flex; align-items: center; gap: ${u(12)}; }

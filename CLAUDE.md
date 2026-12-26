@@ -1,6 +1,6 @@
 # Slim Home
 
-A Decky Loader plugin that replaces Steam's Home on a Steam Deck with a small console-style screen (PS5, Xbox or Showcase look), and restyles Steam's game page to match. Speed and simplicity come first: no feature that slows the home, no bundled console logos, sounds or fonts.
+A Decky Loader plugin that replaces Steam's Home on a Steam Deck with a small console-style screen (PS5, Xbox or Cinema look), and restyles Steam's game page to match. Speed and simplicity come first: no feature that slows the home, no bundled console logos, sounds or fonts.
 
 ## Commands
 - `npm run preview`: the real plugin code in a browser at http://127.0.0.1:5178 with a pretend Steam (`preview/`). Options: `?games=2000`, `?games=0`, `?broken`, `?update`, `?testupdate`, `?offline`, `?steammenu`, `?menucrash`, `?renamed`. In the console, `sideMenu(1)`, `sideMenu(2)` and `sideMenu(0)` open and close Steam's menus.
@@ -13,7 +13,7 @@ A Decky Loader plugin that replaces Steam's Home on a Steam Deck with a small co
 - `src/home/swipe.ts`: touch scrolling for every look, without React. Change it together with `tests/swipe.test.ts`. The listeners are on our own root element, not on Steam's `Focusable`.
 - `src/home/Home.tsx`, `styles.ts`: layout. Sizes are in `u()` units, 1/1280 of the screen width.
 - `src/home/xbox.tsx`: the Xbox look's layout and styles, added after `styles.ts`. All looks share `Home.tsx` and `nav.ts`.
-- `src/home/showcase.tsx`: the Showcase look. The selected game is the background and the first card, and the next games follow it.
+- `src/home/cinema.tsx`: the Cinema look. The selected game is the background and the first card, and the next games follow it.
 - `src/home/palettes.ts`: colour sets. Each look remembers its own. Tests enforce contrast.
 - `src/gamepage/`: CSS and L1 / R1 to switch games, over Steam's own game page, using Decky's list of Steam class names. If any name is missing it does nothing. Never rebuild that page.
 - `src/update/`: finds GitHub releases and opens Decky's update prompt.
