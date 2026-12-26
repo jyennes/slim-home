@@ -1,25 +1,24 @@
-// The Showcase look: the selected game fills the screen, with a big title at the left and the games after it as tall cards at
-// the right. Moving on grows the next card into the background. Home.tsx does the work; this is only layout and motion.
+// The Showcase look: the selected game fills the screen, with a big title at the left. At the right is its card, then the games
+// after it. Moving grows the new game's art out of its card into the background. Home.tsx does the work; this is only layout and motion.
 import { memo, useEffect, useRef, useState } from "react";
 import { artworkOf, firstLoadable } from "../steam/artwork";
 import { achievementsOf, type Game } from "../steam/library";
 import * as format from "./format";
 import { Icon } from "./icons";
-import { changeArt, type Layer, settleArt, SLOTS, titleSize } from "./layers";
+import { changeArt, finishArt, GROW, type Layer, SLOTS, titleSize } from "./layers";
 import type { TileSpot } from "./parts";
 import { u } from "./styles";
 
-const CARD = { width: 190, height: 285, gap: 22, left: 600 };
+const CARD = { big: 210, small: 176, height: 315, gap: 20, left: 600 };
+const SMALL = CARD.small / CARD.big;
 const TITLE_WIDTH = 490;
-/** Milliseconds for a card to fill the screen. */
-const GROW = 550;
 
-const slotX = (slot: number) => CARD.left + slot * (CARD.width + CARD.gap);
+/** The selected game is in the first place. Those before it leave to the left. */
+const slotX = (slot: number) => CARD.left + slot * (CARD.small + CARD.gap) + (slot > 0 ? CARD.big - CARD.small : 0);
 
-/** The selected game has no card: it is the background. Its card waits, unseen, in the first place. */
-export const showcaseSpot = (index: number, selected: number): TileSpot => ({ x: slotX(Math.max(0, index - selected - 1)), scale: 1 });
-/** The games to draw: the selected one, those on screen, and one more ready to slide in. */
-export const showcaseRange = (selected: number) => [selected, selected + SLOTS + 1];
+export const showcaseSpot = (index: number, selected: number): TileSpot => ({ x: slotX(index - selected), scale: index === selected ? 1 : SMALL });
+/** The games to draw: those on screen, and one ready to slide in at each side. */
+export const showcaseRange = (selected: number) => [selected - 1, selected + SLOTS];
 
 /** A single move changes the art at once. While the selection is running along, it waits until that stops. */
 export const ShowcaseBackdrop = memo(function ShowcaseBackdrop({ game, index, next }: { game?: Game; index: number; next?: Game }) {
@@ -37,15 +36,15 @@ export const ShowcaseBackdrop = memo(function ShowcaseBackdrop({ game, index, ne
     const settle = setTimeout(async () => {
       const url = game && (await firstLoadable(artworkOf(game).hero));
       if (cancelled) return;
+      // Its card has only just left its old place, unless this had to wait.
       const by = index - shown.current.index;
+      const slot = running ? 0 : Math.max(0, by);
       shown.current = { id, index };
-      if (!url || id === undefined) return setLayers([]);
-      setLayers((old) => changeArt(old, { id, url }, by));
-      cleanup = setTimeout(() => {
-        setLayers(settleArt);
-        // Ready for the likeliest move, so its card can grow without a wait.
-        if (next) void firstLoadable(artworkOf(next).hero);
-      }, GROW + 100);
+      setLayers((old) => changeArt(old, { id, url }, slot));
+      // Only needed when animations are turned off, and so never say that they have finished.
+      cleanup = setTimeout(() => setLayers((old) => finishArt(old, old.at(-1)?.key)), 2000);
+      // Ready for the likeliest move, so it can start without a wait.
+      if (next) void firstLoadable(artworkOf(next).hero);
     }, running ? 220 : 0);
     return () => {
       cancelled = true;
@@ -56,8 +55,8 @@ export const ShowcaseBackdrop = memo(function ShowcaseBackdrop({ game, index, ne
   return (
     <div className="sh-back">
       {layers.map((layer) => (
-        <div key={layer.id} className="sc-art" data-move={layer.move} style={{ "--sc-x": `calc(var(--u) * ${slotX(layer.slot)})` } as Record<string, string>}>
-          <div><img src={layer.url} alt="" /></div>
+        <div key={layer.key} className="sc-art" data-move={layer.move} onAnimationEnd={(event) => event.target === event.currentTarget && setLayers((old) => finishArt(old, layer.key))} style={{ "--sc-x": `calc(var(--u) * ${slotX(layer.slot)})` } as Record<string, string>}>
+          <div>{layer.url ? <img src={layer.url} alt="" decoding="sync" /> : <div className="sc-blank" />}</div>
         </div>
       ))}
     </div>
@@ -68,12 +67,11 @@ interface InfoProps {
   game?: Game;
   title: string;
   verb: string;
-  focused: boolean;
   onPlay: () => void;
 }
 
 /** Not memoised, because Steam can load achievements after the library. */
-export function ShowcaseInfo({ game, title, verb, focused, onPlay }: InfoProps) {
+export function ShowcaseInfo({ game, title, verb, onPlay }: InfoProps) {
   const earned = game && achievementsOf(game);
   const details = game
     ? [
@@ -89,7 +87,7 @@ export function ShowcaseInfo({ game, title, verb, focused, onPlay }: InfoProps) 
         <div className="sc-title" style={{ fontSize: u(titleSize(title, TITLE_WIDTH)) }}>{title}</div>
         <div className="sc-details">{details}</div>
       </div>
-      <div className="sc-play" role="button" data-focus={focused} onClick={onPlay}>
+      <div className="sc-play" role="button" onClick={onPlay}>
         <i><Icon name={game ? "play" : "library"} /></i>
         <span>{verb}</span>
       </div>
@@ -120,36 +118,31 @@ export const SHOWCASE_CSS = `
 /* The art shows through a window the size of a card, which opens to the whole screen. Two boxes that hide what is outside
    them slide apart, one for the left and top edges and one for the right and bottom, while the picture slides back by the
    same amount and so stays still. That keeps it sharp and undistorted using transform alone. */
-.sc-art, .sc-art > div { position: absolute; inset: 0; overflow: hidden; }
+.sc-art, .sc-art > div, .sc-blank { position: absolute; inset: 0; overflow: hidden; }
+.sc-blank { background: radial-gradient(ellipse at 72% 24%, rgb(var(--sh-glow)), rgb(var(--sh-shade)) 68%); }
 .sh-back .sc-art img { animation: none; }
-.sc-art[data-move=fade] { animation: sh-in .45s ease-out both; }
-.sc-art[data-move=grow], .sc-art[data-move=shrink] { animation: sc-outer ${GROW}ms ${ease} both; }
-.sc-art[data-move=grow] > div, .sc-art[data-move=shrink] > div { animation: sc-inner ${GROW}ms ${ease} both; }
-.sh-back .sc-art[data-move=grow] img, .sh-back .sc-art[data-move=shrink] img { animation: sc-still ${GROW}ms ${ease} both; }
-/* Shrinking plays the same frames to the card instead of from it. */
-.sc-art[data-move=shrink] { animation-name: sc-outer-back; }
-.sc-art[data-move=shrink] > div { animation-name: sc-inner-back; }
-.sh-back .sc-art[data-move=shrink] img { animation-name: sc-still-back; }
-${["from", "to"].map((end) => {
-  const back = end === "to" ? "-back" : "";
-  return `
-@keyframes sc-outer${back} { ${end} { transform: translate3d(var(--sc-x), calc(100% - var(--sc-low) - ${u(CARD.height)}), 0); } }
-@keyframes sc-inner${back} { ${end} { transform: translate3d(calc(${u(CARD.width)} - 100%), calc(${u(CARD.height)} - 100%), 0); } }
-@keyframes sc-still${back} { ${end} { transform: translate3d(calc(100% - ${u(CARD.width)} - var(--sc-x)), var(--sc-low), 0); } }`;
-}).join("")}
+.sc-art[data-move=fade] { animation: sh-in ${GROW}ms ease-out both; }
+.sc-art[data-move=grow] { animation: sc-outer ${GROW}ms ${ease} both; }
+.sc-art[data-move=grow] > div { animation: sc-inner ${GROW}ms ${ease} both; }
+.sh-back .sc-art[data-move=grow] > div > * { animation: sc-still ${GROW}ms ${ease} both; }
+/* The window starts as a small card, so it is hidden behind the card it comes from. */
+@keyframes sc-outer { from { transform: translate3d(var(--sc-x), calc(100% - var(--sc-low) - ${u(CARD.height * SMALL)}), 0); } }
+@keyframes sc-inner { from { transform: translate3d(calc(${u(CARD.small)} - 100%), calc(${u(CARD.height * SMALL)} - 100%), 0); } }
+@keyframes sc-still { from { transform: translate3d(calc(100% - ${u(CARD.small)} - var(--sc-x)), var(--sc-low), 0); } }
 
 .sh-row[data-away=true] { opacity: 1; }
-.sh-tile { top: auto; bottom: var(--sc-low); width: ${u(CARD.width)}; height: ${u(CARD.height)}; border-radius: ${u(12)};
-  transition: transform ${GROW}ms ${ease}, opacity .2s ease-out .3s; }
-.sh-tile[data-selected=true] { opacity: 0; pointer-events: none; transition: transform ${GROW}ms ${ease}, opacity .25s ease-out; }
-.sh-tile::before { display: none; }
+.sh-tile { top: auto; bottom: var(--sc-low); width: ${u(CARD.big)}; height: ${u(CARD.height)}; border-radius: ${u(14)}; transform-origin: 0 100%;
+  opacity: 0; pointer-events: none; transition: transform ${GROW}ms ${ease}, opacity .2s ease-out; }
+/* The selected card and those after it. Cards before it have left. */
+.sh-tile[data-selected=true], .sh-tile[data-selected=true] ~ .sh-tile { opacity: 1; pointer-events: auto; }
+.sh-tile::before { border-radius: ${u(20)}; }
 .sh-art { box-shadow: 0 ${u(8)} ${u(24)} rgba(0,0,0,.45); }
 .sh-art span { font-size: ${u(21)}; }
 
 .sc-info { position: absolute; left: ${u(69)}; bottom: var(--sc-base); width: ${u(TITLE_WIDTH)}; }
-.sc-info > div:first-child > div { animation: sc-rise .4s ${ease} both; }
-.sc-info > div:first-child > div:nth-child(2) { animation-delay: .05s; }
-.sc-info > div:first-child > div:nth-child(3) { animation-delay: .1s; }
+.sc-info > div:first-child > div { animation: sc-rise .3s ${ease} both; }
+.sc-info > div:first-child > div:nth-child(2) { animation-delay: .03s; }
+.sc-info > div:first-child > div:nth-child(3) { animation-delay: .06s; }
 @keyframes sc-rise { from { opacity: 0; transform: translate3d(0, ${u(26)}, 0); } }
 .sc-kicker { font-size: ${u(20)}; line-height: ${u(26)}; ${shadow} }
 .sc-kicker::before { content: ""; display: block; width: ${u(34)}; height: ${u(3)}; margin-bottom: ${u(12)}; border-radius: ${u(2)}; background: var(--sh-focus); }
@@ -161,7 +154,6 @@ ${["from", "to"].map((end) => {
 .sc-play svg { width: ${u(26)}; height: ${u(26)}; }
 .sc-play span { min-width: ${u(150)}; height: ${u(52)}; padding: 0 ${u(28)}; display: grid; place-items: center; border-radius: ${u(26)}; border: ${u(2)} solid rgba(255,255,255,.55);
   background: rgba(var(--sh-shade), .45); font-size: ${u(19)}; font-weight: 600; }
-.sc-play[data-focus=true] span { border-color: transparent; box-shadow: 0 0 0 ${u(3)} var(--sh-focus); }
 
 .sc-note { position: absolute; left: ${u(69)}; top: ${u(124)}; font-size: ${u(20)}; ${shadow} }
 

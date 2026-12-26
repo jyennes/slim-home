@@ -306,7 +306,7 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
         {xbox && empty && <div className="xb-note">{empty}</div>}
         {library && showcase && <>
           {empty && <div className="sc-note">{empty}</div>}
-          <ShowcaseInfo game={game} title={item.label} verb={verb} focused={nav.zone === "row"} onPlay={() => activate(item)} />
+          <ShowcaseInfo game={game} title={item.label} verb={verb} onPlay={() => activate(item)} />
           {tiles.length > 1 && <ShowcaseProgress index={selected} count={tiles.length} onMove={(by) => tiles[selected + by] && tapTile(tiles[selected + by].key)} />}
         </>}
         {library && ps5 && <div className="sh-hub">
