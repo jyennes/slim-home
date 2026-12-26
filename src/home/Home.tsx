@@ -1,6 +1,6 @@
 import { Focusable, GamepadButton } from "@decky/ui";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { useSettings } from "../settings";
+import { floating, useSettings } from "../settings";
 import { go, play, playSound } from "../steam/actions";
 import { openGameMenu, openMenu } from "../steam/gameMenu";
 import { useBattery, useClock, useLibrary } from "../steam/hooks";
@@ -107,9 +107,10 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
   const docked = dock || mosaic;
   /** Tiles that fit, in the looks where the row stands still while the selection moves along it. */
   const shown = xbox ? SHOWN : dock ? DOCK_SHOWN : gallery ? galleryShown(layout) : 0;
+  const floats = floating(settings);
   const ownBar = ps5 ? "ps5" : xbox ? settings.xboxBar : docked ? "dock" : gallery ? "gallery" : settings.cinemaBar;
   /** The Gallery look's bar in another look. With tabs, they stay at the left. The dock stays where it is. */
-  const float = settings.floatBar && !gallery && ownBar !== "none";
+  const float = floats.floatBar && !gallery && ownBar !== "none";
   const bar = float && (ownBar === "xbox" || ownBar === "text") ? "gallery" : ownBar;
   /** The Xbox bar, with buttons or words. */
   const xboxBar = bar === "xbox" || bar === "text";
@@ -122,7 +123,8 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
   useEffect(() => setDoc(root.current?.ownerDocument ?? null), []);
 
   const visible = useVisible(doc);
-  const menuOpen = useSideMenuOpen();
+  // Steam's bars come back while a side menu is open, or there would be gaps above and below it. A floating one is meant to have them.
+  const menuOpen = useSideMenuOpen() && !floats.floatSides;
   useHiddenTopBar(doc, visible && !menuOpen);
   useHiddenFooter(doc, visible && !menuOpen && !settings.footer);
   const now = useClock(visible);

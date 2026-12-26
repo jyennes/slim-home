@@ -1,5 +1,5 @@
 // The parts of Steam's window around the home: which page is showing, and Steam's top bar.
-import { gamepadDialogClasses } from "@decky/ui";
+import { footerClasses, gamepadDialogClasses } from "@decky/ui";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { attempt, steam } from "./globals";
 
@@ -88,14 +88,14 @@ function findTopBars(doc: Document): HTMLElement[] {
   return bars;
 }
 
-/** Steam's footer: the bar with STEAM, A, B and other button prompts. Quick Access has one with the same id, so check its shape. */
+/** Steam's footer: the bar with STEAM, A, B and other button prompts. Quick Access has one with the same id. Only the place of its
+ * bottom edge is checked, because floating prompts are as wide as what is in them. */
 function findFooter(doc: Document): HTMLElement[] {
-  const { innerWidth = 1280, innerHeight = 800 } = doc.defaultView ?? {};
+  const { innerHeight = 800 } = doc.defaultView ?? {};
+  const quick = attempt(() => footerClasses.QuickAccessFooter);
   return Array.from(doc.querySelectorAll<HTMLElement>('[id="Footer"]')).filter((el) => {
     const box = el.getBoundingClientRect();
-    // With floating prompts it is only as wide as what is in it, in the middle.
-    const placed = box.width >= innerWidth * 0.8 || Math.abs(box.left + box.right - innerWidth) <= 8;
-    return placed && box.height > 0 && box.height <= 110 && Math.abs(box.bottom - innerHeight) <= 4 && !el.closest('[data-slim-home], [id^="QuickAccess"]');
+    return !(quick && el.classList.contains(quick)) && box.width > 0 && box.height > 0 && box.height <= 110 && Math.abs(box.bottom - innerHeight) <= 4 && !el.closest('[data-slim-home], [id^="QuickAccess"]');
   });
 }
 

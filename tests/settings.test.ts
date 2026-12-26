@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { DEFAULTS, upgrade } from "../src/settings.ts";
+import { DEFAULTS, floating, upgrade } from "../src/settings.ts";
 
 test("a new install gets the defaults", () => assert.deepEqual(upgrade({}), DEFAULTS));
 
@@ -25,4 +25,14 @@ test("Mosaic's old background becomes a theme and a background", () => {
   assert.deepEqual(from("dark"), ["dark", "plain"]);
   assert.deepEqual(from("art"), ["dark", "sharp"]);
   assert.deepEqual(upgrade({ mosaicTheme: "oled", mosaicBackground: "blurred" }).mosaicBackground, "blurred");
+});
+
+test("one switch turns every floating menu on or off", () => {
+  assert.ok(Object.values(floating(upgrade({ floatMenus: true }))).every(Boolean));
+  assert.ok(!Object.values(floating(upgrade({ floatMenus: false }))).some(Boolean));
+  // 0.8.0-beta.15 saved four switches. Those who never turned one on still get all of them from the new switch.
+  const off = { floatBar: false, floatPrompts: false, floatSides: false, floatOptions: false };
+  assert.equal(upgrade(off).floatMenus, false);
+  assert.ok(Object.values(floating({ ...upgrade(off), floatMenus: true })).every(Boolean));
+  assert.deepEqual(floating(upgrade({ ...off, floatSides: true })), { ...off, floatSides: true });
 });

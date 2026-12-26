@@ -17,7 +17,7 @@
 - 🎮 **Six looks:** PS5, Xbox, Cinema, Dock, Mosaic or Gallery, each with its own layout and eight colours. Dock can use game art or a plain dark or light background, Mosaic has light, dark and OLED themes with a plain, blurred art or sharp art background, and Gallery has two layouts.
 - 🖼️ **Full-screen art** on Home and on Steam's game page.
 - ⚡ **Light and quick,** even with a big library.
-- 🫧 **Floating menus:** optional rounded styles for Home's buttons, Steam's button prompts, the Steam menu, Quick Access and the options menu.
+- 🫧 **Floating menus:** one switch rounds off Home's buttons, Steam's button prompts, its sidebars and the options menu, in your colour. Choose which ones if you like.
 - 📊 **Game info at a glance:** time played, achievements, reviews and last played.
 - 🔀 **Your games, your order:** show installed, all or favorites, sorted by recent, name or most played.
 - 🔄 **Updates itself:** offers new versions on Home, never during a game.

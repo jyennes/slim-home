@@ -33,8 +33,9 @@ export interface Settings {
   galleryLayout: "shelf" | "banner";
   /** The art behind the shelf. The banner's is always sharp. */
   galleryBackground: "blurred" | "sharp";
-  /** Menus as floating pills and cards, in any look: Home's own buttons, Steam's button prompts, the Steam menu and Quick
-   * Access, and the options of a game. */
+  /** Menus as floating pills and cards, in any look. Read the parts with `floating`, as this turns all of them off. */
+  floatMenus: boolean;
+  /** Home's own buttons, Steam's button prompts, its sidebars, and the options of a game. */
   floatBar: boolean;
   floatPrompts: boolean;
   floatSides: boolean;
@@ -75,10 +76,11 @@ export const DEFAULTS: Settings = {
   mosaicBackground: "plain",
   galleryLayout: "shelf",
   galleryBackground: "blurred",
-  floatBar: false,
-  floatPrompts: false,
-  floatSides: false,
-  floatOptions: false,
+  floatMenus: false,
+  floatBar: true,
+  floatPrompts: true,
+  floatSides: true,
+  floatOptions: true,
   footer: true,
   gamePage: true,
   palette: "midnight",
@@ -89,6 +91,11 @@ export const DEFAULTS: Settings = {
   galleryPalette: "midnight",
   autoUpdate: true,
 };
+
+const FLOATS = ["floatBar", "floatPrompts", "floatSides", "floatOptions"] as const;
+/** Which menus float now. */
+export const floating = (settings: Settings) =>
+  Object.fromEntries(FLOATS.map((part) => [part, settings.floatMenus && settings[part]])) as Record<(typeof FLOATS)[number], boolean>;
 
 const KEY = "slim-home:settings";
 const listeners = new Set<() => void>();
@@ -106,6 +113,11 @@ export function upgrade({ hints, xboxCards, tileStats, cinemaProgress, ...saved 
   if (["light", "dark", "art"].includes(saved.mosaicBackground)) {
     saved.mosaicTheme ??= saved.mosaicBackground === "light" ? "light" : "dark";
     saved.mosaicBackground = saved.mosaicBackground === "art" ? "sharp" : "plain";
+  }
+  // 0.8.0-beta.15 had a switch for each menu, all off, and none for the whole.
+  if (saved.floatMenus === undefined && "floatBar" in saved) {
+    saved.floatMenus = FLOATS.some((part) => saved[part]);
+    if (!saved.floatMenus) for (const part of FLOATS) delete saved[part];
   }
   // 0.4.0 called the footer setting "hints".
   return { ...DEFAULTS, ...(typeof hints === "boolean" && { footer: hints }), ...saved };

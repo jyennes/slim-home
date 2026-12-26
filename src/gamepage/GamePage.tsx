@@ -1,7 +1,7 @@
 import { appActionButtonClasses, appDetailsClasses, appDetailsHeaderClasses, basicAppDetailsSectionStylerClasses, playSectionClasses } from "@decky/ui";
 import { useMemo, useState } from "react";
 import { paletteKey, paletteOf } from "../home/palettes";
-import { useSettings } from "../settings";
+import { floating, useSettings } from "../settings";
 import { useOnGamePage, useSideMenuOpen } from "../steam/shell";
 import { useBumpers } from "./bumpers";
 import { footerCSS, gamePageCSS, SteamClasses } from "./css";
@@ -16,7 +16,7 @@ export function GamePageStyle() {
   const css = useMemo(() => gamePageCSS(classes, paletteOf(palette), look), [palette, look]);
   // Steam may keep a game page around under others, and its side menus need the footer.
   const onGamePage = useOnGamePage();
-  const menuOpen = useSideMenuOpen();
+  const menuOpen = useSideMenuOpen() && !floating(settings).floatSides;
   const [style, setStyle] = useState<HTMLStyleElement | null>(null);
   useBumpers(style?.ownerDocument ?? null, onGamePage, classes);
   if (!enabled || !gamePage || !css) return null;

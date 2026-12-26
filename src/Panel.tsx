@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Icon } from "./home/icons";
 import { paletteKey, PALETTES, paletteOf } from "./home/palettes";
 import { lastError } from "./HomeSwitch";
-import { Settings, updateSettings, useSettings } from "./settings";
+import { floating, Settings, updateSettings, useSettings } from "./settings";
 import { Support } from "./Support";
 import { check, CURRENT, offer, setTestVersions, useUpdate } from "./update/updater";
 
@@ -121,10 +121,11 @@ export function Panel() {
   const gallery = settings.look === "gallery";
   const optionsName = `${LOOKS.find((look) => look.data === settings.look)?.label} options`;
   const [options, setOptions] = useState(false);
+  const [menus, setMenus] = useState(false);
   // Decided when the panel opens, so nothing above moves while the controller is on it.
   const { update } = useUpdate();
   const [updateFirst] = useState(!!update);
-  const toggle = (key: "enabled" | "instantLaunch" | "clock24" | "cards" | "media" | "shortcuts" | "buttons" | "footer" | "floatBar" | "floatPrompts" | "floatSides" | "floatOptions" | "gamePage" | "autoUpdate", label: string) => (
+  const toggle = (key: "enabled" | "instantLaunch" | "clock24" | "cards" | "media" | "shortcuts" | "buttons" | "footer" | "floatMenus" | "floatBar" | "floatPrompts" | "floatSides" | "floatOptions" | "gamePage" | "autoUpdate", label: string) => (
     <PanelSectionRow>
       <ToggleField label={label} checked={settings[key]} onChange={(on: boolean) => updateSettings({ [key]: on })} />
     </PanelSectionRow>
@@ -155,7 +156,7 @@ export function Panel() {
         <ButtonItem layout="below" onClick={() => setOptions(!options)}>{options ? `Hide ${optionsName}` : optionsName}</ButtonItem>
       </PanelSectionRow>
       {options && <>
-        {xbox && !settings.floatBar && choice("xboxBar", "Top bar", XBOX_BARS)}
+        {xbox && !floating(settings).floatBar && choice("xboxBar", "Top bar", XBOX_BARS)}
         {xbox && choice("xboxBottom", "Bottom", XBOX_BOTTOMS)}
         {cinema && choice("cinemaBar", "Top bar", CINEMA_BARS)}
         {cinema && choice("cinemaBottom", "Bottom", CINEMA_BOTTOMS)}
@@ -184,12 +185,18 @@ export function Panel() {
       {toggle("footer", "Steam footer")}
       {toggle("clock24", "24-hour clock")}
     </PanelSection>
-    <PanelSection title="Floating menus">
-      {/* The Gallery look always has this bar. */}
-      {!gallery && toggle("floatBar", "Home buttons")}
-      {toggle("floatPrompts", "Button prompts")}
-      {toggle("floatSides", "Steam menu and Quick Access")}
-      {toggle("floatOptions", "Options menu")}
+    <PanelSection title="Menus">
+      {toggle("floatMenus", "Floating menus")}
+      {settings.floatMenus && <PanelSectionRow>
+        <ButtonItem layout="below" onClick={() => setMenus(!menus)}>{menus ? "Hide menus" : "Choose menus"}</ButtonItem>
+      </PanelSectionRow>}
+      {settings.floatMenus && menus && <>
+        {/* The Gallery look always has this bar. */}
+        {!gallery && toggle("floatBar", "Home buttons")}
+        {toggle("floatPrompts", "Button prompts")}
+        {toggle("floatSides", "Sidebars")}
+        {toggle("floatOptions", "Options menu")}
+      </>}
     </PanelSection>
     <PanelSection title="Updates">
       <CheckButton />

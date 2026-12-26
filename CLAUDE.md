@@ -20,7 +20,7 @@ A Decky Loader plugin that replaces Steam's Home on a Steam Deck with a small co
 - `src/home/cover.ts`: keeps a copy of Home's launch art above Steam's game page and loading circle. `src/steam/launch.ts` decides when it goes; change it together with `tests/launch.test.ts`. A press while it is up must only remove it, never reach Steam, because a question may be behind it.
 - `src/home/palettes.ts`: colour sets. Each look remembers its own. Tests enforce contrast.
 - `src/gamepage/`: CSS and L1 / R1 to switch games, over Steam's own game page, using Decky's list of Steam class names. If any name is missing it does nothing. Never rebuild that page.
-- `src/menus/`: the "Floating menus" settings: Steam's button prompts, Steam menu, Quick Access and options menu as rounded cards, also inspired by Float (copy nothing from it). Cards are cut with `clip-path`, so no size or place of Steam's changes. If a name is missing, that menu alone keeps Steam's style. The Steam menu and Quick Access are in windows of their own (`src/steam/windows.ts`). `src/home/floating.ts` puts Gallery's bar in the other looks.
+- `src/menus/`: the "Floating menus" setting: Steam's button prompts, sidebars (Steam menu, Quick Access, the list in Steam's settings) and options menu as rounded cards in the colour set, also inspired by Float (copy nothing from it). Read its parts with `floating` in `settings.ts`. Cards are cut with `clip-path`, so sizes and places stay Steam's. If a name in a part's `needs` is missing, that menu alone keeps Steam's style. The Steam menu and Quick Access are in windows of their own (`src/steam/windows.ts`). `src/home/floating.ts` puts Gallery's bar in the other looks.
 - `src/update/`: finds GitHub releases and opens Decky's update prompt.
 - `src/handover.ts`: lets a new version take over the screen, and settings that are open, straight after an update. The route patch is added once and never removed, because Steam can redraw between the old version stopping and the new one starting. Keep the registry shape.
 - `src/HomeSwitch.tsx`: falls back to Steam's own home if ours fails. Keep that working.
@@ -32,7 +32,7 @@ A Decky Loader plugin that replaces Steam's Home on a Steam Deck with a small co
 - Settings: titled sections, no tabs. Colour sits under Look, and each look keeps its own. Toggles for one look only go in that look's options; anything the looks share goes in Games or Display.
 - Steam no longer uses webpack, so older plugin lookups fail. `src/steam/gameMenu.tsx` finds the game menu with Decky's `findVar`.
 - Steam's footer bar is `#Footer` in Steam's window; hide it with `visibility` so Steam's keyboard can still measure it.
-- Steam sizes the Steam menu and Quick Access to fit between its top bar and footer, so show both while either menu is open (`useSideMenuOpen`).
+- Steam sizes the Steam menu and Quick Access to fit between its top bar and footer, so show both while either menu is open (`useSideMenuOpen`), except with floating sidebars, which are meant to have gaps.
 - Steam's `Focusable` can keep its first handlers, so pass stable ones that read a ref.
 
 ## Releasing

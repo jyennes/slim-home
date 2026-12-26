@@ -82,7 +82,7 @@ export const appDetailsClasses = names("d", mode.has("renamed") ? "x" : "InnerCo
 export const appDetailsHeaderClasses = names("h", "TopCapsule", "HeaderBackgroundImage", "ImgContainer", "ImgSrc", "ImgBlur", "BoxSizerContainer", "BoxSizerValidRegion", "BoxSizer", "TitleImageContainer", "TitleLogo");
 export const playSectionClasses = names("p", "CloudStatusRow", "MenuButton");
 export const basicAppDetailsSectionStylerClasses = names("b", "AppDetailsRoot", "PlaySection", "AppActionButton", "AppButtons");
-export const gamepadDialogClasses = names("dialog", "ModalPosition", "Field", "HighlightOnFocus");
+export const gamepadDialogClasses = names("dialog", "ModalPosition", "Field", "HighlightOnFocus", "Toggle", "On", "ToggleRail", "ToggleSwitch");
 export const appActionButtonClasses = names("a", "ButtonChild", "Green", "PlayButton", "ButtonText");
 
 // Steam's menus. ?renamedmenus drops a name from each.
@@ -92,5 +92,6 @@ export const gamepadContextMenuClasses = menuNames("m", "contextMenuItem", "cont
 export const mainMenuAppRunningClasses = names("r", "NavigationColumn", "AppColumn", "NavigationMenuItem", "Active");
 export const quickAccessMenuClasses = menuNames("q", "Tab", "QuickAccessMenu", "Tabs", "Selected", "PanelOuterNav", "TabGroupPanel", "TabContentColumn", "Title");
 const steamMenuClasses = menuNames("s", "Menu", "ItemOuter", "RunnningAppSeparator", "CurrentUserAvatar", "Active", "ActiveDot");
-export const findClassModule = (test: any) => [steamMenuClasses].find(test);
+export const pagedClasses = names("paged", "PagedSettingsDialog_PageListColumn", "PagedSettingsDialog_PageList", "PagedSettingsDialog_PageListItem", "Active");
+export const findClassModule = (test: any) => [steamMenuClasses, pagedClasses].find(test);
 export const getGamepadNavigationTrees = () => (globalThis as any).navTrees;
