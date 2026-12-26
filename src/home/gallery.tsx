@@ -2,6 +2,7 @@
 // so that there are games at both sides.
 // "banner" has the art sharp, with the covers along the bottom. Home.tsx does the work; this is only layout. Sizes are in u() units.
 import type { Settings } from "../settings";
+import type { Battery } from "../steam/hooks";
 import type { Game } from "../steam/library";
 import type { Profile } from "../steam/profile";
 import type { ReactNode } from "react";
@@ -24,10 +25,13 @@ export const galleryShown = (layout: Layout) => (layout === "shelf" ? 0 : 7);
 /** Covers to draw at each side of the selected one on the shelf: those on screen, and one ready to slide in. */
 export const SHELF_REACH = 4;
 
-export function gallerySpot(layout: Layout, index: number, selected: number, first: number): TileSpot {
+/** Degrees. The outer edge of a cover is the near one. */
+const TURN = 20;
+
+export function gallerySpot(layout: Layout, index: number, selected: number, first: number, angled: boolean): TileSpot {
   const { big, small } = layout === "shelf" ? SHELF : BANNER;
   const start = layout === "shelf" ? 640 - big / 2 + (index - selected) * galleryPitch(layout) : BANNER.left + (index - first) * galleryPitch(layout);
-  return { x: start + (index > selected ? big - small : 0), scale: index === selected ? 1 : small / big };
+  return { x: start + (index > selected ? big - small : 0), scale: index === selected ? 1 : small / big, turn: angled ? Math.sign(selected - index) * TURN : undefined };
 }
 
 interface TopProps {
@@ -38,8 +42,8 @@ interface TopProps {
   children: ReactNode;
 }
 
-/** Everything in one pill at the right. */
-export function GalleryTop({ profile, items, focused, children }: TopProps) {
+/** Everything in one pill at the right. For the other looks, with "Floating menus": this look has its own bar. */
+export function PillTop({ profile, items, focused, children }: TopProps) {
   return (
     <div className="sh-top">
       {items.map(({ icon, label, open }, i) => (
@@ -50,6 +54,38 @@ export function GalleryTop({ profile, items, focused, children }: TopProps) {
       ))}
       {children}
       {profile?.avatar && <img className="gl-avatar" src={profile.avatar} alt="" />}
+    </div>
+  );
+}
+
+interface BarProps extends Omit<TopProps, "children"> {
+  clock: string;
+  battery?: Battery;
+}
+
+/** Who is playing and the time at the left, and the buttons and battery at the right, straight on the art. */
+export function GalleryTop({ profile, items, focused, clock, battery }: BarProps) {
+  return (
+    <div className="sh-top">
+      {profile?.avatar && <img className="gl-me" src={profile.avatar} alt="" />}
+      <span>{clock}</span>
+      <div className="sh-space" />
+      {items.map(({ icon, label, open }, i) => (
+        <div key={icon} className="gl-button" role="button" aria-label={label} data-focus={focused === i} onClick={open}>
+          <Icon name={icon} />
+          <span>{label}</span>
+        </div>
+      ))}
+      {battery && (
+        <div className="gl-battery">
+          {battery.charging ? "⚡ " : ""}{battery.percent}%
+          <svg viewBox="0 0 34 18" fill="currentColor" aria-hidden="true">
+            <rect width="29" height="18" rx="4.5" opacity=".35" />
+            <rect width={Math.max(5, 29 * battery.percent / 100)} height="18" rx="4.5" />
+            <path d="M31 6a3 3 0 0 1 0 6Z" opacity=".5" />
+          </svg>
+        </div>
+      )}
     </div>
   );
 }
@@ -73,7 +109,7 @@ export function GalleryInfo({ game, title, note }: { game?: Game; title: string;
 const shelf = ".sh-stage[data-layout=shelf]";
 const banner = ".sh-stage[data-layout=banner]";
 
-/** Also used by the other looks, from floating.ts. */
+/** The pill, for the other looks: see floating.ts. */
 export const BAR_CSS = `
 /* Translucent, not a live blur of what is behind it, which would slow the home. */
 .sh-top { top: ${u(14)}; left: auto; right: ${u(20)}; height: ${u(46)}; gap: ${u(5)}; padding: 0 ${u(6)}; border-radius: ${u(23)}; background: rgba(var(--sh-shade), .62); box-shadow: inset 0 0 0 ${u(1)} rgba(255,255,255,.14), 0 ${u(4)} ${u(16)} rgba(0,0,0,.22); }
@@ -89,8 +125,18 @@ export const BAR_CSS = `
 `;
 
 export const GALLERY_CSS = `
-${BAR_CSS}
-.sh-shade { background: linear-gradient(180deg, rgba(var(--sh-shade), .4), transparent 20%, transparent 40%, rgba(var(--sh-shade), .88) 68%, rgb(var(--sh-shade))); }
+.sh-top { top: ${u(18)}; left: ${u(24)}; right: ${u(24)}; height: ${u(52)}; gap: ${u(8)}; font-size: ${u(24)}; font-weight: 600; font-variant-numeric: tabular-nums; text-shadow: 0 ${u(1)} ${u(5)} rgba(0,0,0,.6); }
+.gl-me { flex: none; width: ${u(48)}; height: ${u(48)}; margin: 0 ${u(18)} 0 ${u(3)}; border-radius: ${u(6)}; object-fit: cover; box-shadow: 0 0 0 ${u(3)} var(--sh-focus), 0 ${u(3)} ${u(12)} rgba(0,0,0,.5); }
+.gl-button { position: relative; flex: none; width: ${u(44)}; height: ${u(44)}; border-radius: 50%; display: grid; place-items: center; }
+.gl-button svg { width: ${u(29)}; height: ${u(29)}; stroke-width: 2.2; filter: drop-shadow(0 ${u(1)} ${u(3)} rgba(0,0,0,.6)); }
+.gl-button span { position: absolute; top: ${u(50)}; left: 50%; transform: translateX(-50%); font-size: ${u(17)}; line-height: ${u(22)}; white-space: nowrap; opacity: 0; }
+.gl-button[data-focus=true] { background: var(--sh-focus); color: var(--sh-on-focus); }
+.gl-button[data-focus=true] svg { filter: none; }
+.gl-button[data-focus=true] span { color: var(--sh-text); opacity: 1; }
+.gl-battery { flex: none; display: flex; align-items: center; gap: ${u(8)}; margin-left: ${u(12)}; }
+.gl-battery svg { width: ${u(34)}; height: ${u(18)}; }
+
+.sh-shade { background: linear-gradient(180deg, rgba(var(--sh-shade), .5), transparent 20%, transparent 40%, rgba(var(--sh-shade), .88) 68%, rgb(var(--sh-shade))); }
 /* Sharp art on the shelf: darker behind the row, so that the covers stand out. */
 ${shelf} .sh-shade { background: linear-gradient(180deg, rgba(var(--sh-shade), .5), rgba(var(--sh-shade), .3) 25%, rgba(var(--sh-shade), .4) 55%, rgba(var(--sh-shade), .9) 80%, rgb(var(--sh-shade))); }
 /* The blurred art is over the sharp art, and fades to show it when a game starts. */

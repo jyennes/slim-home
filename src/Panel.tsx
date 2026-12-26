@@ -125,7 +125,7 @@ export function Panel() {
   // Decided when the panel opens, so nothing above moves while the controller is on it.
   const { update } = useUpdate();
   const [updateFirst] = useState(!!update);
-  const toggle = (key: "enabled" | "instantLaunch" | "clock24" | "cards" | "media" | "shortcuts" | "buttons" | "footer" | "floatMenus" | "floatBar" | "floatPrompts" | "floatSides" | "floatOptions" | "gamePage" | "autoUpdate", label: string) => (
+  const toggle = (key: "enabled" | "instantLaunch" | "clock24" | "cards" | "media" | "shortcuts" | "buttons" | "footer" | "floatMenus" | "floatBar" | "floatPrompts" | "floatSides" | "floatOptions" | "gamePage" | "galleryAngled" | "autoUpdate", label: string) => (
     <PanelSectionRow>
       <ToggleField label={label} checked={settings[key]} onChange={(on: boolean) => updateSettings({ [key]: on })} />
     </PanelSectionRow>
@@ -165,6 +165,7 @@ export function Panel() {
         {mosaic && choice("mosaicBackground", "Background", MOSAIC_BACKGROUNDS)}
         {gallery && choice("galleryLayout", "Layout", GALLERY_LAYOUTS)}
         {gallery && settings.galleryLayout === "shelf" && choice("galleryBackground", "Background", GALLERY_BACKGROUNDS)}
+        {gallery && toggle("galleryAngled", "Angled covers")}
         {ps5 && toggle("media", "Media tab")}
         {ps5 && toggle("shortcuts", "Library and Store buttons")}
         {ps5 && toggle("buttons", "Play and options buttons")}

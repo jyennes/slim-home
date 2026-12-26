@@ -27,6 +27,8 @@ export interface TileSpot {
   y?: number;
   w?: number;
   h?: number;
+  /** Degrees the tile is turned, as a door is. Unset in looks where tiles never turn. */
+  turn?: number;
   /** Which art fits the tile's shape. Hero art gets the game's logo over it. */
   art?: "cover" | "wide" | "hero";
 }
@@ -61,14 +63,16 @@ interface TileProps extends TileSpot {
   onPress: (key: string) => void;
 }
 
-export const Tile = memo(function Tile({ item, x, y = 0, w, h, art, scale, selected, caption, focused, onPress }: TileProps) {
+export const Tile = memo(function Tile({ item, x, y = 0, w, h, turn, art, scale, selected, caption, focused, onPress }: TileProps) {
+  // Around the tile's middle, wherever its transform-origin is. Flat tiles list the same steps, or the turn could not be animated.
+  const turned = turn === undefined ? "" : ` translateX(50%) perspective(calc(var(--u) * 900)) rotateY(${turn}deg) translateX(-50%)`;
   return (
     <div
       className="sh-tile"
       data-key={item.key}
       data-selected={selected}
       data-focus={focused}
-      style={{ transform: `translate3d(calc(var(--u) * ${x}), calc(var(--u) * ${y}), 0) scale(${scale})`, ...(w && h && { width: u(w), height: u(h) }) }}
+      style={{ transform: `translate3d(calc(var(--u) * ${x}), calc(var(--u) * ${y}), 0) scale(${scale})${turned}`, ...(w && h && { width: u(w), height: u(h) }) }}
       onClick={() => onPress(item.key)}
     >
       <div className="sh-art">

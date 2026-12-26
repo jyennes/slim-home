@@ -20,7 +20,7 @@ import { Dock, DOCK_CSS, DockCaption, DockName, DOCK_PITCH, DOCK_SHOWN, dockSpot
 import { neighbourOf, turnPage } from "./grid";
 import { MOSAIC_CSS, MOSAIC_PITCH, MosaicFoot, mosaicRange, mosaicSpot, MosaicTop, Wells } from "./mosaic";
 import { FLOAT_BAR_CSS, FLOAT_DOCK_CSS } from "./floating";
-import { GALLERY_CSS, GalleryInfo, galleryPitch, galleryShown, gallerySpot, GalleryTop, SHELF_REACH } from "./gallery";
+import { GALLERY_CSS, GalleryInfo, galleryPitch, galleryShown, gallerySpot, GalleryTop, PillTop, SHELF_REACH } from "./gallery";
 import { SHOWN, TileStats, TOP_CSS, XBOX_CSS, XBOX_PITCH, xboxSpot, XboxTop } from "./xbox";
 
 const BUTTONS: Partial<Record<GamepadButton, Button>> = {
@@ -109,9 +109,9 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
   const shown = xbox ? SHOWN : dock ? DOCK_SHOWN : gallery ? galleryShown(layout) : 0;
   const floats = floating(settings);
   const ownBar = ps5 ? "ps5" : xbox ? settings.xboxBar : docked ? "dock" : gallery ? "gallery" : settings.cinemaBar;
-  /** The Gallery look's bar in another look. With tabs, they stay at the left. The dock stays where it is. */
+  /** One pill at the right in place of the look's own bar. With tabs, they stay at the left. The dock stays where it is. */
   const float = floats.floatBar && !gallery && ownBar !== "none";
-  const bar = float && (ownBar === "xbox" || ownBar === "text") ? "gallery" : ownBar;
+  const bar = float && (ownBar === "xbox" || ownBar === "text") ? "pill" : ownBar;
   /** The Xbox bar, with buttons or words. */
   const xboxBar = bar === "xbox" || bar === "text";
   // The PS5 look can hide parts of its bar. In the Cinema look the bar is whole.
@@ -134,7 +134,7 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
 
   const [saved, setNav] = useState(remembered);
   const tabs = bar !== "ps5" ? NO_TABS : media ? TABS : ONLY_GAMES;
-  const topItems = bar === "none" ? NO_ITEMS : bar === "text" ? TEXT_TOP : xboxBar || docked ? FULL_TOP : bar === "gallery" ? GALLERY_TOP : shortcuts ? [...SHORTCUTS, ...TOP_ICONS] : TOP_ICONS;
+  const topItems = bar === "none" ? NO_ITEMS : bar === "text" ? TEXT_TOP : xboxBar || docked ? FULL_TOP : bar === "gallery" || bar === "pill" ? GALLERY_TOP : shortcuts ? [...SHORTCUTS, ...TOP_ICONS] : TOP_ICONS;
   const topCount = tabs.length + topItems.length;
   // Settings can take away the part of the screen that was selected.
   const nav: NavState = {
@@ -377,9 +377,9 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
         {mosaic && art && <div className="ms-over">{background === "blurred" && <Backdrop game={game} soft />}</div>}
         {shelf && settings.galleryBackground === "blurred" && <div className="gl-soft"><Backdrop game={game} soft /></div>}
 
-        {bar === "none" ? null : bar === "gallery" || (float && bar === "ps5") ? <>
+        {bar === "none" ? null : bar === "gallery" ? <GalleryTop profile={profile} items={topItems} focused={nav.zone === "top" ? nav.top : -1} clock={format.clock(now, settings.clock24)} battery={battery} /> : bar === "pill" || (float && bar === "ps5") ? <>
           {tabs.length > 0 && <div className="sh-top fl-tabs">{tabList}</div>}
-          <GalleryTop profile={profile} items={topItems} focused={nav.zone === "top" ? nav.top - tabs.length : -1}>{status}</GalleryTop>
+          <PillTop profile={profile} items={topItems} focused={nav.zone === "top" ? nav.top - tabs.length : -1}>{status}</PillTop>
         </> : mosaic ? <MosaicTop profile={profile} title={nav.zone === "top" ? topItems[nav.top].label : item.label} note={nav.zone === "top" ? "" : empty || ""}>{status}</MosaicTop> : dock ? <XboxTop profile={profile} items={NO_ITEMS} text={false} focused={-1}>{status}</XboxTop> : xboxBar ? <XboxTop profile={profile} items={topItems} text={bar === "text"} focused={nav.zone === "top" ? nav.top : -1}>{status}</XboxTop> : <div className="sh-top">
           {tabList}
           {shortcuts && SHORTCUTS.map(({ icon, label, open }, i) => (
@@ -406,7 +406,7 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
               // Going round, a tile that changes sides is a new one, or it would fly across the screen.
               key={`${nav.tab}:${tile.key}:${Math.floor(place / tiles.length)}`}
               item={tile}
-              {...(cinema ? cinemaSpot(i, selected) : xbox ? xboxSpot(i, selected, firstShown) : dock ? dockSpot(i, selected, firstShown) : mosaic ? mosaicSpot(i, selected, i === selected && nav.zone === "row") : gallery ? gallerySpot(layout, place, loop ? shelfAt : selected, firstShown) : ps5Spot(i, selected))}
+              {...(cinema ? cinemaSpot(i, selected) : xbox ? xboxSpot(i, selected, firstShown) : dock ? dockSpot(i, selected, firstShown) : mosaic ? mosaicSpot(i, selected, i === selected && nav.zone === "row") : gallery ? gallerySpot(layout, place, loop ? shelfAt : selected, firstShown, settings.galleryAngled) : ps5Spot(i, selected))}
               selected={i === selected}
               caption={i !== selected ? undefined : xbox && bottom !== "details" ? <b>{name}</b> : dock && tile.game ? <DockCaption game={tile.game} verb={verb} /> : undefined}
               focused={i === selected && nav.zone === "row"}

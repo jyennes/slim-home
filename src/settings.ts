@@ -33,6 +33,8 @@ export interface Settings {
   galleryLayout: "shelf" | "banner";
   /** The art behind the shelf. The banner's is always sharp. */
   galleryBackground: "blurred" | "sharp";
+  /** Covers beside the selected one are turned towards it. */
+  galleryAngled: boolean;
   /** Menus as floating pills and cards, in any look. Read the parts with `floating`, as this turns all of them off. */
   floatMenus: boolean;
   /** Home's own buttons, Steam's button prompts, its sidebars, and the options of a game. */
@@ -76,6 +78,7 @@ export const DEFAULTS: Settings = {
   mosaicBackground: "plain",
   galleryLayout: "shelf",
   galleryBackground: "blurred",
+  galleryAngled: false,
   floatMenus: false,
   floatBar: true,
   floatPrompts: true,
