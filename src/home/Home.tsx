@@ -17,6 +17,7 @@ import { CSS } from "./styles";
 import { createSwipe } from "./swipe";
 import { CINEMA_CSS, CinemaInfo, CinemaProgress, CINEMA_PITCH, cinemaRange, cinemaSpot } from "./cinema";
 import { Dock, DOCK_CSS, DockCaption, DockName, DOCK_PITCH, DOCK_SHOWN, dockSpot } from "./dock";
+import { GALLERY_CSS, GalleryInfo, galleryPitch, galleryShown, gallerySpot, GalleryTop, shelfRange } from "./gallery";
 import { SHOWN, TileStats, TOP_CSS, XBOX_CSS, XBOX_PITCH, xboxSpot, XboxTop } from "./xbox";
 
 const BUTTONS: Partial<Record<GamepadButton, Button>> = {
@@ -47,6 +48,9 @@ const FULL_TOP: TopItem[] = [
   { icon: "downloads", label: "Downloads", open: go.downloads },
   ...TOP_ICONS,
 ];
+
+/** The Gallery look has the least on screen. */
+const GALLERY_TOP: TopItem[] = [...SHORTCUTS, ...TOP_ICONS];
 
 /** As words there is only room for a few. The rest are in Steam's own menu. */
 const TEXT_TOP = FULL_TOP.filter(({ icon }) => ["library", "store", "settings", "power"].includes(icon));
@@ -89,10 +93,13 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
   const xbox = settings.look === "xbox";
   const cinema = settings.look === "cinema";
   const dock = settings.look === "dock";
-  const ps5 = !xbox && !cinema && !dock;
+  const gallery = settings.look === "gallery";
+  const layout = settings.galleryLayout;
+  const shelf = gallery && layout === "shelf";
+  const ps5 = !xbox && !cinema && !dock && !gallery;
   /** Tiles that fit, in the looks where the row stands still while the selection moves along it. */
-  const shown = xbox ? SHOWN : dock ? DOCK_SHOWN : 0;
-  const bar = ps5 ? "ps5" : xbox ? settings.xboxBar : dock ? "dock" : settings.cinemaBar;
+  const shown = xbox ? SHOWN : dock ? DOCK_SHOWN : gallery ? galleryShown(layout) : 0;
+  const bar = ps5 ? "ps5" : xbox ? settings.xboxBar : dock ? "dock" : gallery ? "gallery" : settings.cinemaBar;
   /** The Xbox bar, with buttons or words. */
   const xboxBar = bar === "xbox" || bar === "text";
   // The PS5 look can hide parts of its bar. In the Cinema look the bar is whole.
@@ -110,17 +117,17 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
   const now = useClock(visible);
   const battery = useBattery();
   const library = useLibrary(settings, visible);
-  const profile = useProfile((xboxBar || dock) && visible);
+  const profile = useProfile((xboxBar || dock || gallery) && visible);
 
   const [saved, setNav] = useState(remembered);
   const tabs = bar !== "ps5" ? NO_TABS : media ? TABS : ONLY_GAMES;
-  const topItems = bar === "none" ? NO_ITEMS : bar === "text" ? TEXT_TOP : xboxBar || dock ? FULL_TOP : shortcuts ? [...SHORTCUTS, ...TOP_ICONS] : TOP_ICONS;
+  const topItems = bar === "none" ? NO_ITEMS : bar === "text" ? TEXT_TOP : xboxBar || dock ? FULL_TOP : gallery ? GALLERY_TOP : shortcuts ? [...SHORTCUTS, ...TOP_ICONS] : TOP_ICONS;
   const topCount = tabs.length + topItems.length;
   // Settings can take away the part of the screen that was selected.
   const nav: NavState = {
     ...saved,
     tab: tabs.includes(saved.tab) ? saved.tab : "games",
-    zone: (!ps5 && saved.zone === "actions") || ((cinema || dock) && saved.zone === "cards") || (saved.zone === "top" && !topCount) ? "row" : saved.zone,
+    zone: (!ps5 && saved.zone === "actions") || ((cinema || dock || gallery) && saved.zone === "cards") || (saved.zone === "top" && !topCount) ? "row" : saved.zone,
     top: Math.max(0, Math.min(saved.top, topCount - 1)),
   };
   remembered = nav;
@@ -244,7 +251,7 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
 
   // ───── touch ─────
   const swipe = useRef<ReturnType<typeof createSwipe>>(undefined);
-  const pitch = cinema ? CINEMA_PITCH : xbox ? XBOX_PITCH : dock ? DOCK_PITCH : PS5_PITCH;
+  const pitch = cinema ? CINEMA_PITCH : xbox ? XBOX_PITCH : dock ? DOCK_PITCH : gallery ? galleryPitch(layout) : PS5_PITCH;
   const latestSwipe = useRef({ pitch, move: (_by: 1 | -1) => false as boolean });
   latestSwipe.current = {
     pitch,
@@ -318,10 +325,10 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
   const art = !dock || settings.dockBackground === "art";
   const empty = library && !library.games.length && nav.tab === "games" ? "No games to show. Change which games appear in Quick Access → Slim Home." : "";
   // Only tiles near the selection exist, however large the library is.
-  const [from, to] = cinema ? cinemaRange(selected) : shown ? [firstShown - 2, firstShown + shown + 1] : [selected - 2, selected + 13];
+  const [from, to] = cinema ? cinemaRange(selected) : shelf ? shelfRange(selected) : shown ? [firstShown - 2, firstShown + shown + 1] : [selected - 2, selected + 13];
   return (
     <div className="sh-root" data-slim-home="" ref={root} style={paletteVars(paletteOf(settings[paletteKey(settings.look)]))}>
-      <style>{cinema ? CSS + (xboxBar ? TOP_CSS : "") + CINEMA_CSS : xbox ? CSS + XBOX_CSS : dock ? CSS + DOCK_CSS : CSS}</style>
+      <style>{cinema ? CSS + (xboxBar ? TOP_CSS : "") + CINEMA_CSS : xbox ? CSS + XBOX_CSS : dock ? CSS + DOCK_CSS : gallery ? CSS + GALLERY_CSS : CSS}</style>
       <Focusable
         {...handlers}
         autoFocus
@@ -330,6 +337,7 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
         data-footer={settings.footer}
         data-bottom={bottom}
         data-background={dock ? settings.dockBackground : "art"}
+        data-layout={gallery ? layout : undefined}
         data-launching={launching}
         style={{ outline: "none" }}
         onOKActionDescription={nav.zone === "row" ? verb : "Select"}
@@ -338,8 +346,9 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
         {(art || launching) && <Backdrop game={game} />}
         <div className="sh-shade" />
         {!art && <div className="dk-plain" />}
+        {shelf && <div className="gl-soft"><Backdrop game={game} soft /></div>}
 
-        {bar === "none" ? null : dock ? <XboxTop profile={profile} items={NO_ITEMS} text={false} focused={-1}>{status}</XboxTop> : xboxBar ? <XboxTop profile={profile} items={topItems} text={bar === "text"} focused={nav.zone === "top" ? nav.top : -1}>{status}</XboxTop> : <div className="sh-top">
+        {bar === "none" ? null : gallery ? <GalleryTop profile={profile} items={topItems} focused={nav.zone === "top" ? nav.top : -1}>{status}</GalleryTop> : dock ? <XboxTop profile={profile} items={NO_ITEMS} text={false} focused={-1}>{status}</XboxTop> : xboxBar ? <XboxTop profile={profile} items={topItems} text={bar === "text"} focused={nav.zone === "top" ? nav.top : -1}>{status}</XboxTop> : <div className="sh-top">
           {tabs.map((tab, i) => (
             <div key={tab} className="sh-tab" data-current={nav.tab === tab} data-focus={nav.zone === "top" && nav.top === i} onClick={() => tap({ tab, zone: "row", action: 0, card: 0 })}>
               {tab === "games" ? "Games" : "Media"}
@@ -366,7 +375,7 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
             <Tile
               key={`${nav.tab}:${tile.key}`}
               item={tile}
-              {...(cinema ? cinemaSpot(i, selected) : xbox ? xboxSpot(i, selected, firstShown) : dock ? dockSpot(i, selected, firstShown) : ps5Spot(i, selected))}
+              {...(cinema ? cinemaSpot(i, selected) : xbox ? xboxSpot(i, selected, firstShown) : dock ? dockSpot(i, selected, firstShown) : gallery ? gallerySpot(layout, i, selected, firstShown) : ps5Spot(i, selected))}
               selected={i === selected}
               caption={i !== selected ? undefined : xbox && bottom !== "details" ? <b>{name}</b> : dock && tile.game ? <DockCaption game={tile.game} verb={verb} /> : undefined}
               focused={i === selected && nav.zone === "row"}
@@ -383,6 +392,7 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
 
         {dock && <Dock items={topItems} focused={nav.zone === "top" ? nav.top : -1} />}
         {dock && empty && <div className="dk-note">{empty}</div>}
+        {library && gallery && <GalleryInfo game={game} title={item.label} note={empty} />}
         {xbox && cards.length > 0 && <div className="sh-cards">{cardList}</div>}
         {xbox && library && bottom === "details" && <div className="xb-details"><div key={item.key}>
           <b>{name}</b>
@@ -395,7 +405,7 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
           {bottom === "details" && game && <div className="cn-facts"><GameFacts game={game} /></div>}
           {bottom === "progress" && <CinemaProgress index={selected} count={tiles.length} onMove={(by) => tiles[selected + by] && tapTile(tiles[selected + by].key)} />}
         </>}
-        {(xbox || dock) && launching && <div className="xb-launch">
+        {(xbox || dock || gallery) && launching && <div className="xb-launch">
           <div className="sh-logo"><Logo key={game.appid} game={game} /></div>
           <div className="sh-meta">Starting…</div>
         </div>}

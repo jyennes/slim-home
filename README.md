@@ -14,7 +14,7 @@
 
 ## ✨ Features
 
-- 🎮 **Four looks:** PS5, Xbox, Cinema or Dock, each with its own layout and eight colours. Dock can use game art or a plain dark or light background.
+- 🎮 **Five looks:** PS5, Xbox, Cinema, Dock or Gallery, each with its own layout and eight colours. Dock can use game art or a plain dark or light background, and Gallery has two layouts.
 - 🖼️ **Full-screen art** on Home and on Steam's game page.
 - ⚡ **Light and quick,** even with a big library.
 - 📊 **Game info at a glance:** time played, achievements, reviews and last played.
@@ -75,6 +75,10 @@ To go back to Steam's Home, turn off **Use Slim Home**.
 Slim Home is free. If you enjoy it, a tip helps keep it going. Found a problem? [Open an issue](https://github.com/jyennes/slim-home/issues).
 
 [![Tip on Ko-fi](https://img.shields.io/badge/Tip_on-Ko--fi-ff6433?style=for-the-badge&logo=kofi&logoColor=white)](https://ko-fi.com/checkpointdb)
+
+## 🙏 Thanks
+
+The Gallery look is inspired by [Float](https://github.com/andrefgneves/float), a CSS Loader theme by andrefgneves.
 
 ## 📄 License
 

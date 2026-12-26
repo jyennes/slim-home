@@ -1,4 +1,4 @@
-import { memo, type ReactNode, useEffect, useState } from "react";
+import { memo, type ReactNode, useEffect, useRef, useState } from "react";
 import { artworkOf, firstLoadable } from "../steam/artwork";
 import { achievementsOf, type Game } from "../steam/library";
 import * as format from "./format";
@@ -72,8 +72,28 @@ export const Tile = memo(function Tile({ item, x, scale, selected, caption, focu
   );
 });
 
+/** The art, blurred. Drawn once at a tiny size and stretched, because a CSS blur of the whole screen would be worked out again on every frame. */
+function SoftArt({ url }: { url: string }) {
+  const canvas = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const image = new Image();
+    image.onload = () => {
+      const el = canvas.current, brush = el?.getContext("2d");
+      if (!el || !brush) return;
+      el.width = 128;
+      el.height = Math.max(1, Math.round((128 * image.naturalHeight) / image.naturalWidth));
+      brush.filter = "blur(4px)";
+      // Past the edges, or they would blur into nothing.
+      brush.drawImage(image, -8, -8, el.width + 16, el.height + 16);
+    };
+    image.src = url;
+    return () => void (image.onload = null);
+  }, [url]);
+  return <canvas ref={canvas} />;
+}
+
 /** Waits for the selection to settle, then fades the new art over the old once it is decoded. */
-export const Backdrop = memo(function Backdrop({ game }: { game?: Game }) {
+export const Backdrop = memo(function Backdrop({ game, soft }: { game?: Game; soft?: boolean }) {
   const [layers, setLayers] = useState<{ key: number; id?: number; url?: string }[]>([]);
   const id = game?.appid;
   useEffect(() => {
@@ -97,7 +117,7 @@ export const Backdrop = memo(function Backdrop({ game }: { game?: Game }) {
   }, [id]);
   return (
     <div className="sh-back">
-      {layers.map(({ key, url }) => (url ? <img key={key} src={url} alt="" /> : <div key={key} className="sh-blank" />))}
+      {layers.map(({ key, url }) => (url ? soft ? <SoftArt key={key} url={url} /> : <img key={key} src={url} alt="" /> : <div key={key} className="sh-blank" />))}
     </div>
   );
 });

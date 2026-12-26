@@ -39,6 +39,9 @@ export function showCover(home: HTMLElement, gameid: string) {
   // Only what is new fades in. The rest is already on screen, so draw it at once.
   cover.querySelectorAll<HTMLElement>("*").forEach((el) => !el.matches(".xb-launch") && el.style?.setProperty("animation", "none"));
   cover.querySelectorAll("img").forEach((img) => (img.decoding = "sync"));
+  // A copied canvas is empty.
+  const drawn = home.querySelectorAll("canvas");
+  cover.querySelectorAll("canvas").forEach((copy, i) => drawn[i].width && drawn[i].height && copy.getContext("2d")?.drawImage(drawn[i], 0, 0));
   stage.dataset.launching = "false";
   doc.body.append(cover);
   void stage.offsetWidth; // so that the change below is animated

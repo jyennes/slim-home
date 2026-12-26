@@ -25,8 +25,8 @@ export function gamePageCSS(classes: SteamClasses, palette: Palette, look: Setti
     return `.${value}`;
   };
   const page = c("page", "InnerContainer");
-  // Home's art is dark at the side in the PS5 look, and only at the bottom in the Xbox look.
-  const side = look === "xbox" ? "" : `linear-gradient(90deg, rgba(${palette.shade}, .7), rgba(${palette.shade}, .1) 60%),`;
+  // Home's art is dark at the side in the PS5 look, and only at the bottom in the Xbox and Gallery looks.
+  const side = look === "xbox" || look === "gallery" ? "" : `linear-gradient(90deg, rgba(${palette.shade}, .7), rgba(${palette.shade}, .1) 60%),`;
   const ps5 = () => `/* Buttons like the ones on Home. Only the plain Play button takes the colour set. */
 ${page} ${c("basic", "AppActionButton")}, ${page} ${c("basic", "AppActionButton")} ${c("action", "ButtonChild")} { border-radius: 24px !important; }
 ${page} ${c("basic", "AppActionButton")} ${c("action", "ButtonChild")}.gpfocus { box-shadow: 0 0 0 3px rgba(255, 255, 255, .5) !important; }

@@ -23,6 +23,7 @@ const LOOKS: { data: Settings["look"]; label: string }[] = [
   { data: "xbox", label: "Xbox" },
   { data: "cinema", label: "Cinema" },
   { data: "dock", label: "Dock" },
+  { data: "gallery", label: "Gallery" },
 ];
 
 const XBOX_BARS: { data: Settings["xboxBar"]; label: string }[] = [
@@ -50,6 +51,11 @@ const DOCK_BACKGROUNDS: { data: Settings["dockBackground"]; label: string }[] = 
   { data: "art", label: "Game art" },
   { data: "dark", label: "Dark" },
   { data: "light", label: "Light" },
+];
+
+const GALLERY_LAYOUTS: { data: Settings["galleryLayout"]; label: string }[] = [
+  { data: "shelf", label: "Shelf" },
+  { data: "banner", label: "Banner" },
 ];
 
 const COLOURS = PALETTES.map(({ id, name }) => ({ data: id, label: name }));
@@ -94,6 +100,7 @@ export function Panel() {
   const xbox = settings.look === "xbox";
   const cinema = settings.look === "cinema";
   const dock = settings.look === "dock";
+  const gallery = settings.look === "gallery";
   const optionsName = `${LOOKS.find((look) => look.data === settings.look)?.label} options`;
   const [options, setOptions] = useState(false);
   // Decided when the panel opens, so nothing above moves while the controller is on it.
@@ -104,7 +111,7 @@ export function Panel() {
       <ToggleField label={label} checked={settings[key]} onChange={(on: boolean) => updateSettings({ [key]: on })} />
     </PanelSectionRow>
   );
-  const choice = (key: "xboxBar" | "xboxBottom" | "cinemaBar" | "cinemaBottom" | "dockBackground", label: string, choices: { data: string; label: string }[]) => (
+  const choice = (key: "xboxBar" | "xboxBottom" | "cinemaBar" | "cinemaBottom" | "dockBackground" | "galleryLayout", label: string, choices: { data: string; label: string }[]) => (
     <PanelSectionRow>
       <DropdownItem label={label} rgOptions={choices} selectedOption={settings[key]} onChange={(o) => updateSettings({ [key]: o.data })} />
     </PanelSectionRow>
@@ -135,6 +142,7 @@ export function Panel() {
         {cinema && choice("cinemaBar", "Top bar", CINEMA_BARS)}
         {cinema && choice("cinemaBottom", "Bottom", CINEMA_BOTTOMS)}
         {dock && choice("dockBackground", "Background", DOCK_BACKGROUNDS)}
+        {gallery && choice("galleryLayout", "Layout", GALLERY_LAYOUTS)}
         {ps5 && toggle("media", "Media tab")}
         {ps5 && toggle("shortcuts", "Library and Store buttons")}
         {ps5 && toggle("buttons", "Play and options buttons")}
