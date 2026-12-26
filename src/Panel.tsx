@@ -125,7 +125,7 @@ export function Panel() {
   // Decided when the panel opens, so nothing above moves while the controller is on it.
   const { update } = useUpdate();
   const [updateFirst] = useState(!!update);
-  const toggle = (key: "enabled" | "instantLaunch" | "clock24" | "cards" | "media" | "shortcuts" | "buttons" | "footer" | "floatMenus" | "floatBar" | "floatPrompts" | "floatSides" | "floatOptions" | "gamePage" | "galleryAngled" | "autoUpdate", label: string) => (
+  const toggle = (key: "enabled" | "library" | "instantLaunch" | "clock24" | "cards" | "media" | "shortcuts" | "buttons" | "footer" | "floatMenus" | "floatBar" | "floatPrompts" | "floatSides" | "floatOptions" | "gamePage" | "galleryAngled" | "autoUpdate", label: string) => (
     <PanelSectionRow>
       <ToggleField label={label} checked={settings[key]} onChange={(on: boolean) => updateSettings({ [key]: on })} />
     </PanelSectionRow>
@@ -139,7 +139,7 @@ export function Panel() {
     <>
     <PanelSection>
       {toggle("enabled", "Use Slim Home")}
-      {lastError && <PanelSectionRow><div style={{ fontSize: 12, color: "#ffb4a8" }}>Showing Steam's home because Slim Home failed: {lastError}</div></PanelSectionRow>}
+      {lastError.home && <PanelSectionRow><div style={{ fontSize: 12, color: "#ffb4a8" }}>Showing Steam's home because Slim Home failed: {lastError.home}</div></PanelSectionRow>}
       {/* A waiting update is worth seeing first. It is under Updates too, where a check finds it. */}
       {updateFirst && <InstallUpdate />}
     </PanelSection>
@@ -180,6 +180,8 @@ export function Panel() {
         <DropdownItem label="Sort by" rgOptions={SORTS} selectedOption={settings.sort} onChange={(o) => updateSettings({ sort: o.data })} />
       </PanelSectionRow>
       {toggle("instantLaunch", "Launch games instantly")}
+      {toggle("library", "Slim Library page")}
+      {settings.library && lastError.library && <PanelSectionRow><div style={{ fontSize: 12, color: "#ffb4a8" }}>Showing Steam's Library because ours failed: {lastError.library}</div></PanelSectionRow>}
     </PanelSection>
     <PanelSection title="Display">
       {toggle("gamePage", "Full-art game page")}

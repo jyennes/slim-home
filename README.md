@@ -20,6 +20,7 @@
 - 🫧 **Floating menus:** one switch rounds off Home's buttons, Steam's button prompts, its sidebars and the options menu, in your colour. Choose which ones if you like.
 - 📊 **Game info at a glance:** time played, achievements, reviews and last played.
 - 🔀 **Your games, your order:** show installed, all or favorites, sorted by recent, name or most played.
+- 📚 **Slim Library page (optional):** Steam and non-Steam games on one wall of covers, and the selected one opens into wide art. Matches your look's colours.
 - 🔄 **Updates itself:** offers new versions on Home, never during a game.
 - 🛟 **Safe:** if anything goes wrong, Steam's own Home comes back.
 
@@ -66,9 +67,12 @@ To go back to Steam's Home, turn off **Use Slim Home**.
 | **A** | Play or open |
 | **Y** or **Menu** | Game options |
 | **L1 / R1** | Switch between Games and Media (PS5 look) |
+| **L1 / R1** in the Slim Library | Installed, All or Favorites |
 | **L1 / R1** on a game page | Previous or next game |
 
 > [!TIP]
+> Want Steam's own Library for a moment, with its collections? Press **Y** in the Slim Library and choose **Show Steam's Library**.
+>
 > Want to see a game's page before it starts? Turn off **Launch games instantly**.
 
 ## ☕ Support

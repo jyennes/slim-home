@@ -12,22 +12,24 @@ let instance = (plugin as any)();
 // redraw in between, so call redraw() there to try both.
 (globalThis as any).stopPlugin = () => instance.onDismount();
 (globalThis as any).startPlugin = () => void (instance = (plugin as any)());
+const steamLibrary = <div className="page"><h2>Steam's own Library</h2><button autoFocus onClick={() => navigate("/library/home")}>Back to home</button></div>;
+const route = (path: string, children: any) => (patches.get(path) ?? []).reduce((r, patch) => patch(r), { children } as any).children;
 const steamHome = <div className="native">Steam's own home</div>;
 
 function Steam() {
   const [, render] = useReducer((n: number) => n + 1, 0);
   (globalThis as any).redraw = render;
   useEffect(() => onNavigate(render), []);
-  const route = patches.reduce((r, patch) => patch(r), { children: steamHome } as any);
   return (
     <>
       <div className="steam-top">Steam's top bar</div>
-      <main>{route.children}</main>
+      <main>{route("/library/home", steamHome)}</main>
+      {page() === "/library" && <div className="library">{route("/library", steamLibrary)}</div>}
       {[...globals].map(([name, Component]) => <Component key={name} />)}
       {/^\/library\/app\/\d+$/.test(page()) ? <GamePage appid={Number(page().split("/")[3])} /> : page() === "/settings" ? <div className="page" style={{ display: "block", background: "#23262e" }}>
         <div className="paged-PagedSettingsDialog" style={{ position: "absolute", inset: "40px 0 60px" }}><div className="paged-PagedSettingsDialog_PageListColumn" style={{ width: 260, height: "100%", background: "#2b2d33", display: "flex", flexDirection: "column" }}><div className="paged-PagedSettingsDialog_PageList" style={{ flex: 1, padding: "16px 0", font: "15px Arial", overflow: "hidden" }}>
           {["System", "Internet", "Storage", "Bluetooth", "Display", "Power", "Audio"].map((label, i) => <div key={label} className={`paged-PagedSettingsDialog_PageListItem ${i === 1 ? "gpfocus" : i === 0 ? "paged-Active" : ""}`} style={{ padding: "10px 24px" }}>{label}</div>)}
-        </div></div></div></div> : page() !== "/library/home" && <div className="page"><h2>{page()}</h2><button autoFocus onClick={() => { navigate("/library/home"); setTimeout(() => document.querySelector<HTMLElement>(".sh-stage")?.focus()); }}>Back to home</button></div>}
+        </div></div></div></div> : !["/library/home", "/library"].includes(page()) && <div className="page"><h2>{page()}</h2><button autoFocus onClick={() => { navigate("/library/home"); setTimeout(() => document.querySelector<HTMLElement>(".sh-stage")?.focus()); }}>Back to home</button></div>}
       <div id="Footer"><div className="legend"><div><b>≡</b><span>Menu</span></div><div className="space" /><div id="hints" /></div></div>
     </>
   );

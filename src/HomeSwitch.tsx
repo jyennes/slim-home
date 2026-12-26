@@ -3,16 +3,16 @@ import { Home } from "./home/Home";
 import { useSettings } from "./settings";
 import { onHomePage, watchPage } from "./steam/shell";
 
-/** The last failure, shown in Quick Access so falling back to Steam's home is never a mystery. */
-export let lastError = "";
+/** The last failure of each screen, shown in Quick Access so falling back to Steam's own is never a mystery. */
+export const lastError = { home: "", library: "" };
 
-class Boundary extends Component<{ fallback: ReactNode; children: ReactNode }, { failed: boolean }> {
+export class Boundary extends Component<{ of: keyof typeof lastError; fallback: ReactNode; children: ReactNode }, { failed: boolean }> {
   state = { failed: false };
   static getDerivedStateFromError() {
     return { failed: true };
   }
   componentDidCatch(error: unknown) {
-    lastError = error instanceof Error ? error.message : String(error);
+    lastError[this.props.of] = error instanceof Error ? error.message : String(error);
     console.error("[Slim Home]", error);
   }
   render() {
@@ -32,8 +32,8 @@ export function HomeSwitch({ original }: { original: ReactNode }) {
       const isHome = onHomePage();
       if (wasHome && !isHome) {
         setDismissed(false);
-        if (lastError) {
-          lastError = "";
+        if (lastError.home) {
+          lastError.home = "";
           setVisit((n) => n + 1);
         }
       }
@@ -42,7 +42,7 @@ export function HomeSwitch({ original }: { original: ReactNode }) {
   }, []);
   if (!enabled || dismissed) return <>{original}</>;
   return (
-    <Boundary key={visit} fallback={original}>
+    <Boundary key={visit} of="home" fallback={original}>
       <Home onShowSteamHome={() => setDismissed(true)} />
     </Boundary>
   );

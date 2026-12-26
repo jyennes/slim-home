@@ -7,7 +7,7 @@ import { Library, librarySignature, readLibrary } from "./library";
 const GIVE_UP_AFTER = 10_000;
 
 /** The library, kept current while visible. Undefined until Steam has loaded it. */
-export function useLibrary({ source, sort }: Settings, visible: boolean): Library | undefined {
+export function useLibrary({ source, sort }: Pick<Settings, "source" | "sort">, visible: boolean): Library | undefined {
   const [library, setLibrary] = useState<Library>();
   const [unavailable, setUnavailable] = useState(false);
 

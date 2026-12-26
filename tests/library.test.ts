@@ -30,6 +30,10 @@ test("filters by source and leaves out hidden games, tools and duplicates", () =
   assert.deepEqual(names("all", "name"), [1, 2]);
   assert.deepEqual(names("favorites"), [2]);
 });
+test("non-Steam and installed games are in one list", () => {
+  steam([app(1), app(2, { app_type: 1073741824, installed: false }), app(3, { installed: false })]);
+  assert.deepEqual(names("installed", "name"), [1, 2]);
+});
 test("sorts by recent, name and playtime", () => {
   steam([
     app(1, { display_name: "B", rt_last_time_played: 10, minutes_playtime_forever: 5 }),
