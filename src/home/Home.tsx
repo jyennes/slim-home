@@ -1,5 +1,5 @@
 import { Focusable, GamepadButton } from "@decky/ui";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useSettings } from "../settings";
 import { go, play, playSound } from "../steam/actions";
 import { openGameMenu, openMenu } from "../steam/gameMenu";
@@ -7,6 +7,7 @@ import { useBattery, useClock, useLibrary } from "../steam/hooks";
 import { achievementsOf, Game } from "../steam/library";
 import { useProfile } from "../steam/profile";
 import { onHomePage, useHiddenFooter, useHiddenTopBar, useSideMenuOpen, useVisible } from "../steam/shell";
+import { closeCover, showCover } from "./cover";
 import * as format from "./format";
 import { Icon } from "./icons";
 import { Button, focusedIndex, NavContext, NavState, scrollRow, step, Tab, TABS } from "./nav";
@@ -157,18 +158,22 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
   const [starting, setStarting] = useState<number>();
   useEffect(() => {
     if (starting === undefined) return;
-    // Once Steam's own loading screen is up, get Home ready for coming back. If it never comes, the launch failed or was cancelled.
-    const timer = setTimeout(() => setStarting(undefined), visible ? 5000 : 500);
+    // Once Steam has left for its own pages, get Home ready for coming back. If it never comes, the launch failed or was cancelled.
+    const timer = setTimeout(() => setStarting(undefined), visible ? 5000 : 2000);
     return () => clearTimeout(timer);
   }, [starting, visible]);
   /** Only the art and the name are on screen. Games that are not installed open Steam's install dialog instead. */
   const launching = !!game?.installed && starting === game.appid;
+  // Steam opens its game page and then a loading circle at once, so keep this picture above them.
+  useLayoutEffect(() => {
+    if (launching && root.current) showCover(root.current, game.gameid);
+  }, [launching]);
 
   const launch = (target: Game) => {
     if (starting === target.appid) return; // already on its way
     setStarting(target.appid);
     playSound("launch");
-    void play(target);
+    void play(target).then((asked) => asked || closeCover());
   };
 
   const activate = (target: TileItem) => {

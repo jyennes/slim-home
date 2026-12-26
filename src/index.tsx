@@ -1,6 +1,7 @@
 import { definePlugin, routerHook } from "@decky/api";
 import { GamePageStyle } from "./gamepage/GamePage";
 import { PanelSlot, takeOver } from "./handover";
+import { closeCover } from "./home/cover";
 import { Icon } from "./home/icons";
 import { HomeSwitch } from "./HomeSwitch";
 import { Panel } from "./Panel";
@@ -20,6 +21,7 @@ export default definePlugin(() => {
     icon: <span style={{ display: "inline-block", width: "1em", height: "1em" }}><Icon name="library" /></span>,
     onDismount() {
       stopUpdates();
+      closeCover();
       routerHook.removeGlobalComponent(GAME_PAGE);
       giveBack();
     },

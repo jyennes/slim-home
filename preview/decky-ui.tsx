@@ -82,4 +82,5 @@ export const appDetailsClasses = names("d", mode.has("renamed") ? "x" : "InnerCo
 export const appDetailsHeaderClasses = names("h", "TopCapsule", "HeaderBackgroundImage", "ImgContainer", "ImgSrc", "ImgBlur", "BoxSizerContainer", "BoxSizerValidRegion", "BoxSizer", "TitleImageContainer", "TitleLogo");
 export const playSectionClasses = names("p", "CloudStatusRow", "MenuButton");
 export const basicAppDetailsSectionStylerClasses = names("b", "AppDetailsRoot", "PlaySection", "AppActionButton", "AppButtons");
+export const gamepadDialogClasses = { ModalPosition: "dialog-ModalPosition" };
 export const appActionButtonClasses = names("a", "ButtonChild", "Green", "PlayButton", "ButtonText");

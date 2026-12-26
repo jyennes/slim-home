@@ -1,4 +1,5 @@
 // The parts of Steam's window around the home: which page is showing, and Steam's top bar.
+import { gamepadDialogClasses } from "@decky/ui";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { attempt, steam } from "./globals";
 
@@ -41,10 +42,10 @@ export function useVisible(doc: Document | null): boolean {
   return onHome && shown;
 }
 
-const sideMenuOpen = () => attempt(() => mainWindow()?.MenuStore?.m_eOpenSideMenu > 0) ?? false;
+export const sideMenuOpen = () => attempt(() => mainWindow()?.MenuStore?.m_eOpenSideMenu > 0) ?? false;
 
 /** Steam's menu state is a MobX object, which offers no public way to listen, so use its internals. */
-function watchSideMenus(notify: () => void): () => void {
+export function watchSideMenus(notify: () => void): () => void {
   const stop = attempt(() => {
     const store = mainWindow().MenuStore;
     const mobx = store[Object.getOwnPropertySymbols(store).find((s) => s.description === "mobx administration")!];
@@ -67,6 +68,9 @@ export function useSideMenuOpen(): boolean {
   }, [open]);
   return open || shown;
 }
+
+/** How many of Steam's dialogs are open. Steam may keep some elements around, so compare with an earlier count. */
+export const dialogCount = (doc: Document): number => attempt(() => (gamepadDialogClasses.ModalPosition ? doc.querySelectorAll(`.${gamepadDialogClasses.ModalPosition}`).length : 0)) ?? 0;
 
 const MARK = "data-slim-home-hidden";
 

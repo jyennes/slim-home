@@ -37,8 +37,36 @@ g.appStore = {
 };
 g.appAchievementProgressCache = { m_achievementProgress: { mapCache: new Map(apps.filter((a) => a.i % 5 !== 4).map((a) => [a.appid, { unlocked: 31 - (a.i % 14) * 2, total: 42 }])) } };
 g.friendStore = { currentUserSteamID: 1, GetFriendState: () => ({ persona: { m_strPlayerName: "DeckPlayer", avatar_url_medium: scene(9, 64, 64) } }) };
+// ?launch makes Steam open its game page and loading screen, as a Deck does. ?launch=cancel, =ask, =slow and =silent stand in
+// for a cancelled launch, one with a question, one stuck on a step, and a Steam that no longer reports its steps.
+const watchers: Record<string, Set<(...args: any[]) => void>> = {};
+const register = (name: string) => (f: any) => ((watchers[name] ??= new Set()).add(f), { unregister: () => watchers[name].delete(f) });
+export const launchWatchers = () => Object.values(watchers).reduce((n, set) => n + set.size, 0);
+g.launchWatchers = launchWatchers;
+async function launch(id: string) {
+  const mode = query.get("launch");
+  if (mode === null) return;
+  const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
+  const tell = (name: string, ...args: unknown[]) => mode !== "silent" && [...(watchers[name] ?? [])].forEach((f) => f(...args));
+  const task = (name: string) => tell("TaskChange", 7, id, "LaunchApp", name, "");
+  await wait(30);
+  tell("Start", 7, id, "LaunchApp", 100);
+  navigate(`/library/app/${id}`);
+  await wait(500);
+  task("ShowLaunchOption"), task("SynchronizingCloud");
+  if (mode === "cancel") return task("Cancelled"), tell("End", 7);
+  if (mode === "slow") return task("ProcessingShaderCache");
+  if (mode === "ask") return void document.body.insertAdjacentHTML("beforeend", '<div class="dialog-ModalPosition menu-back">Which save?</div>');
+  navigate("/apprunning");
+  task("CreatingProcess");
+  await wait(1000);
+  task("WaitingGameWindow");
+  tell("Lifetime", { bRunning: true });
+  g.quitGame = () => (tell("Lifetime", { bRunning: false }), navigate("/library/home"));
+}
 g.SteamClient = {
-  Apps: { RunGame: async (id: string) => log(`RunGame ${id}`) },
+  Apps: { RunGame: async (id: string) => (log(`RunGame ${id}`), launch(id)), ...Object.fromEntries(["Start", "TaskChange", "UserRequest", "ShowError", "End"].map((n) => [`RegisterForGameAction${n}`, register(n)])) },
+  GameSessions: { RegisterForAppLifetimeNotifications: register("Lifetime") },
   System: { RegisterForBatteryStateChanges: (f: any) => (f({ bHasBattery: true, flLevel: 0.82, eACState: 1 }), { unregister() {} }) },
 };
 

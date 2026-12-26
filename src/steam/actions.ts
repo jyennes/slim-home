@@ -32,14 +32,16 @@ export function showGameInstead(game: Game) {
   }
 }
 
-/** Start the game, or Steam's install dialog if it is not installed. */
-export async function play(game: Game) {
+/** Start the game, or Steam's install dialog if it is not installed. False if Steam could not be asked. */
+export async function play(game: Game): Promise<boolean> {
   try {
     const { Apps } = steam.client;
     await Apps.RunGame(game.gameid, "", -1, 100);
+    return true;
   } catch (error) {
     console.error("[Slim Home] could not start the game, opening its page", error);
     go.game(game);
+    return false;
   }
 }
 
