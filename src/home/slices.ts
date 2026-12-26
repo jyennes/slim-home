@@ -53,14 +53,15 @@ export function wallAt(selected: number, count: number) {
   const column = wallColumn(selected), last = wallColumn(count - 1);
   return { x: Math.max(Math.min(230 + column * COLUMN, 620), 1060 - (last - column) * COLUMN), y: selected % ROWS ? 390 : 330 };
 }
-/** The middle of any cover. Every other column is a little higher. */
-export function wallSpot(index: number, selected: number, count: number) {
-  const at = wallAt(selected, count);
-  const high = (i: number) => (wallColumn(i) % 2 ? -70 : 0);
-  const across = (wallColumn(index) - wallColumn(selected)) * COLUMN;
-  const down = ((index % ROWS) - (selected % ROWS)) * (WALL.height + WALL.gap) + high(index) - high(selected);
-  return { x: at.x + across * Math.cos(turn) - down * Math.sin(turn), y: at.y + across * Math.sin(turn) + down * Math.cos(turn) };
+/** The middle of any cover on the wall itself, before it leans. It never changes, so that only the wall has to move. Every other column is a little higher. */
+export const wallPlace = (index: number) => ({ x: wallColumn(index) * COLUMN, y: (index % ROWS) * (WALL.height + WALL.gap) - (wallColumn(index) % 2 ? 70 : 0) });
+/** Where the wall's corner goes, for the selected cover to be in its place. The wall leans around this corner. */
+export function wallShift(selected: number, count: number) {
+  const at = wallAt(selected, count), { x, y } = wallPlace(selected);
+  return { x: at.x - x * Math.cos(turn) + y * Math.sin(turn), y: at.y - x * Math.sin(turn) - y * Math.cos(turn) };
 }
+/** Too far to slide: the covers on the way are not drawn. */
+export const wallLeap = (from: number, to: number) => Math.abs(wallColumn(from) - wallColumn(to)) > 2;
 /** The covers to draw: whole columns, those on screen and one more at each side. */
 export function wallRange(selected: number, count: number): [number, number] {
   const { x } = wallAt(selected, count), column = wallColumn(selected);

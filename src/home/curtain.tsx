@@ -68,12 +68,12 @@ export const Slice = memo(function Slice({ item, x, width, first, selected, near
       onClick={() => onPress(item.key)}
     >
       <div className="cu-cut">
-        <div className="cu-flat">
+        <div className="cu-clip"><div className="cu-flat">
           <div className="cu-cover" style={{ transform: selected ? "none" : `translateX(calc(var(--u) * ${(SLICE - width) / 2}))` }}>
             {item.game ? <Cover game={item.game} /> : <Icon name={item.icon ?? "library"} />}
           </div>
           {near && item.game && <WideArt key={item.game.appid} game={item.game} open={selected} />}
-        </div>
+        </div></div>
         <div className="cu-dim" />
         <div className="cu-low" />
       </div>
@@ -117,8 +117,10 @@ export const CURTAIN_CSS = `
 .sh-row[data-away=true] { opacity: 1; }
 .sh-tile { top: 0; height: 100%; border-radius: 0; transition: transform ${slide}; }
 .sh-tile::before { display: none; }
-/* Cut at a slant, with what is inside set upright again. */
-.cu-cut { position: absolute; inset: 0; overflow: hidden; transform: skewX(-${SLANT}deg); border-left: ${u(3)} solid rgb(var(--sh-shade)); background: rgb(var(--sh-shade)); }
+/* Cut at a slant, with what is inside set upright again. Nothing inside .cu-clip may animate, not even by a fade: a slanted
+ * edge then needs a mask on every frame, which was most of the work of this look. The shades are slanted too, so they need no cutting. */
+.cu-clip { position: absolute; inset: 0; overflow: hidden; }
+.cu-cut { position: absolute; inset: 0; transform: skewX(-${SLANT}deg); border-left: ${u(3)} solid rgb(var(--sh-shade)); background: rgb(var(--sh-shade)); }
 .cu-flat { position: absolute; inset: 0; transform: skewX(${SLANT}deg); }
 /* The first slice reaches past the corner of the screen. */
 .sh-tile[data-first=true] .cu-cut { left: ${u(-LEAN)}; }
@@ -126,14 +128,13 @@ export const CURTAIN_CSS = `
 /* Both edges of the open slice take the color while it has the focus. */
 .sh-tile[data-focus=true] .cu-cut, .sh-tile[data-focus=true] + .sh-tile .cu-cut { border-left-color: var(--sh-focus); }
 
-.cu-cover { position: absolute; top: 0; bottom: 0; left: ${u(-LEAN)}; right: ${u(-LEAN)}; transition: transform ${slide}; display: grid; place-items: center; background: linear-gradient(145deg, rgb(var(--sh-glow)), rgb(var(--sh-shade))); }
+.cu-cover { position: absolute; top: 0; bottom: 0; left: ${u(-LEAN)}; right: ${u(-LEAN)}; display: grid; place-items: center; background: linear-gradient(145deg, rgb(var(--sh-glow)), rgb(var(--sh-shade))); }
 .cu-cover img { position: absolute; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
 .cu-cover svg { width: ${u(120)}; height: ${u(120)}; }
 /* A game without art has its name at the bottom of the slice already. */
 .cu-cover span { display: none; }
-.cu-hero { position: absolute; top: 0; left: 50%; width: ${u(ART)}; max-width: none; height: 100%; margin-left: ${u(-(ART + LEAN) / 2)}; object-fit: cover; object-position: 50% 20%; opacity: 0; transition: opacity .2s; }
-/* At once when a slice opens. It fades back to the cover only as the slice closes. */
-.sh-tile[data-selected=true] .cu-hero { opacity: 1; transition: none; }
+.cu-hero { position: absolute; top: 0; left: 50%; width: ${u(ART)}; max-width: none; height: 100%; margin-left: ${u(-(ART + LEAN) / 2)}; object-fit: cover; object-position: 50% 20%; opacity: 0; }
+.sh-tile[data-selected=true] .cu-hero { opacity: 1; }
 .cu-dim, .cu-low { position: absolute; inset: 0; transition: opacity .25s; }
 .cu-dim { background: rgba(var(--sh-shade), .46); }
 .cu-low { background: linear-gradient(180deg, transparent 50%, rgba(var(--sh-shade), .9)); opacity: 0; }

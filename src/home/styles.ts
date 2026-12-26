@@ -22,6 +22,8 @@ export const CSS = `
 .sh-back, .sh-back img, .sh-blank, .sh-shade { position: absolute; inset: 0; width: 100%; height: 100%; }
 .sh-back, .sh-blank { background: radial-gradient(ellipse at 72% 24%, rgb(var(--sh-glow)), rgb(var(--sh-shade)) 68%); }
 .sh-back img { object-fit: cover; object-position: 50% 20%; }
+/* Sharp art under blurred art is ready for when a game starts, and costs nothing until then. */
+.sh-stage[data-covered=true][data-launching=false] > .sh-back { visibility: hidden; }
 .sh-back img, .sh-blank { animation: sh-in .25s ease-out both; }
 .sh-shade { background:
   linear-gradient(90deg, rgba(var(--sh-shade), .8), rgba(var(--sh-shade), .28) 56%, rgba(var(--sh-shade), .08)),

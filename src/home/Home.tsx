@@ -21,8 +21,8 @@ import { neighbourOf, turnPage } from "./grid";
 import { lookCSS, styleOf } from "./looks";
 import { MOSAIC_PITCH, MosaicFoot, mosaicRange, mosaicSpot, MosaicTop, Wells } from "./mosaic";
 import { GalleryInfo, galleryPitch, galleryShown, gallerySpot, GalleryTop, SHELF_REACH } from "./gallery";
-import { Card, cardSpot, panoramaPitch } from "./panorama";
-import { jump, openAt, openWidth, reelMove, sliceAt, sliceRange, stackPlaces, wallMove, wallRange } from "./slices";
+import { Card, cardSpot, panoramaPitch, wallStyle } from "./panorama";
+import { jump, openAt, openWidth, reelMove, sliceAt, sliceRange, stackPlaces, wallLeap, wallMove, wallRange } from "./slices";
 import { SHOWN, TileStats, XBOX_PITCH, xboxSpot, XboxTop } from "./xbox";
 
 const SHORTCUTS: TopItem[] = [
@@ -84,6 +84,8 @@ let remembered: NavState = { zone: "row", tab: "games", focus: { games: "", medi
 let firstShown = 0;
 /** The selected tile's place on a shelf that goes round. */
 let shelfAt = 0;
+/** The selection on the wall when it was last drawn. */
+let wallFrom = 0;
 
 export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
   const settings = useSettings();
@@ -166,6 +168,8 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
   const open = { at: openAt(selected, tiles.length), width: openWidth(tiles.length) };
   const loop = (shelf && tiles.length >= LOOP_LEAST) || (premiere && tiles.length >= LOOP_LEAST) || (stack && tiles.length > 1);
   if (loop) shelfAt = turnTo(shelfAt, selected, tiles.length);
+  const leap = tilt && wallLeap(wallFrom, selected);
+  wallFrom = selected;
   const game = item.game;
   const bottom = xbox ? settings.xboxBottom : !cinema || (settings.cinemaBottom === "progress" && tiles.length < 2) ? "none" : settings.cinemaBottom;
   const cards = useMemo(() => (game && showCards ? cardsFor(game, xbox) : []), [game, showCards, xbox]);
@@ -282,6 +286,8 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
   ));
   const background = dock ? settings.dockBackground : mosaic ? settings.mosaicBackground : "sharp";
   const art = background !== "plain";
+  /** Blurred art is over the sharp art. */
+  const covered = (docked && background === "blurred") || (shelf && settings.galleryBackground === "blurred") || (curtain && style !== "curtain");
   const empty = library && !library.games.length && nav.tab === "games" ? "No games to show. Change which games appear in Quick Access → Slim Home." : "";
   // Only tiles near the selection exist, however large the library is.
   const [from, to] = cinema ? cinemaRange(settings.cinemaStyle, selected) : frame ? frameRange(selected) : mosaic ? mosaicRange(selected) : style === "curtain" ? sliceRange(selected, tiles.length) : tilt ? wallRange(selected, tiles.length) : reel ? [selected - 2, selected + 2] : shelf ? [selected - SHELF_REACH, selected + SHELF_REACH] : shown ? [firstShown - 2, firstShown + shown + 1] : [selected - 2, selected + 13];
@@ -301,6 +307,7 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
         data-layout={gallery ? layout : undefined}
         data-style={style || undefined}
         data-end={reel && tiles.length > 1 && selected === tiles.length - 1}
+        data-covered={covered}
         data-launching={launching}
         style={{ outline: "none", ...(style === "curtain" && curtainVars(open.at, open.width)) }}
         onOKActionDescription={nav.zone === "row" ? verb : "Select"}
@@ -311,9 +318,9 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
         <div className="sh-shade" />
         {!art && <div className="dk-plain" />}
         {docked && art && <div className="dk-over">{background === "blurred" && <Backdrop game={game} soft />}</div>}
-        {shelf && settings.galleryBackground === "blurred" && <div className="gl-soft"><Backdrop game={game} soft /></div>}
+        {shelf && covered && <div className="gl-soft"><Backdrop game={game} soft /></div>}
 
-        {curtain && style !== "curtain" && <div className="pn-soft"><Backdrop game={game} soft /></div>}
+        {curtain && covered && <div className="pn-soft"><Backdrop game={game} soft /></div>}
 
         {bar === "none" ? null : bar === "gallery" ? <GalleryTop profile={profile} items={topItems} focused={nav.zone === "top" ? nav.top : -1} clock={format.clock(now, settings.clock24)} battery={battery} /> : mosaic ? <MosaicTop profile={profile} title={nav.zone === "top" ? topItems[nav.top].label : item.label} note={nav.zone === "top" ? "" : empty || ""}>{status}</MosaicTop> : dock ? <XboxTop profile={profile} items={NO_ITEMS} text={false} focused={-1}>{status}</XboxTop> : xboxBar ? <XboxTop profile={profile} items={topItems} text={bar === "text"} focused={nav.zone === "top" ? nav.top : -1}>{status}</XboxTop> : <div className="sh-top">
           {tabList}
@@ -332,7 +339,7 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
           {status}
         </div>}
 
-        <div className="sh-row" data-away={nav.zone === "actions" || nav.zone === "cards"}>
+        <div className="sh-row" data-away={nav.zone === "actions" || nav.zone === "cards"} style={tilt ? wallStyle(selected, tiles.length, leap) : undefined}>
         {library && places.map((place) => {
           const i = wrap(place, tiles.length);
           const tile = tiles[i];

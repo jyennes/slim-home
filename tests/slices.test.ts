@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { jump, openAt, openWidth, reelMove, SLICE, sliceAt, sliceRange, stackPlaces, stackSpot, WALL, wallAt, wallMove, wallRange, wallSpot } from "../src/home/slices.ts";
+import { jump, openAt, openWidth, reelMove, SLICE, sliceAt, sliceRange, stackPlaces, stackSpot, WALL, wallAt, wallLeap, wallMove, wallPlace, wallRange, wallShift } from "../src/home/slices.ts";
 
 test("the slices fill the screen, however many games there are and whichever is open", () => {
   for (let count = 1; count <= 40; count++) for (let selected = 0; selected < count; selected++) {
@@ -54,10 +54,22 @@ test("the first game leads up to the top bar", () => {
   assert.equal(wallMove(0, "up", 30), undefined);
   assert.equal(reelMove(0, "up", 30), undefined);
 });
+/** The middle of a cover on screen: its place on the wall, turned and moved as the page does it. */
+const wallSpot = (index: number, selected: number, count: number) => {
+  const { x, y } = wallPlace(index), shift = wallShift(selected, count), turn = (WALL.lean * Math.PI) / 180;
+  return { x: shift.x + x * Math.cos(turn) - y * Math.sin(turn), y: shift.y + x * Math.sin(turn) + y * Math.cos(turn) };
+};
+test("the wall only slides as far as covers are drawn", () => {
+  assert.equal(wallLeap(4, 5), false);
+  assert.equal(wallLeap(4, 6), false);
+  assert.equal(wallLeap(4, 12), true);
+  assert.equal(wallLeap(12, 4), true);
+});
 test("the selected cover on the wall is on screen, and few covers are drawn", () => {
   for (const count of [1, 2, 3, 4, 9, 40, 2000]) for (const selected of [0, 1, 2, 3, count >> 1, count - 2, count - 1].filter((i) => i >= 0 && i < count)) {
     const { x, y } = wallSpot(selected, selected, count);
-    assert.deepEqual({ x, y }, wallAt(selected, count));
+    const at = wallAt(selected, count);
+    assert.ok(Math.abs(x - at.x) < 0.001 && Math.abs(y - at.y) < 0.001);
     assert.ok(x - WALL.width / 2 > 0 && x + WALL.width / 2 < 1280);
     const [from, to] = wallRange(selected, count);
     assert.ok(from <= selected && to >= selected && to < count && to - from < 18);
