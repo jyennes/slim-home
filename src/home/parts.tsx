@@ -3,7 +3,7 @@ import { artworkOf, firstLoadable } from "../steam/artwork";
 import { achievementsOf, type Game } from "../steam/library";
 import * as format from "./format";
 import { Icon, IconName } from "./icons";
-import { TILE } from "./styles";
+import { TILE, u } from "./styles";
 
 export interface TileItem {
   key: string;
@@ -23,13 +23,20 @@ export interface TopItem {
 export interface TileSpot {
   x: number;
   scale: number;
+  /** For looks whose tiles are not all one size: units from the top of the row, and the size. */
+  y?: number;
+  w?: number;
+  h?: number;
+  /** Which art fits the tile's shape. Hero art gets the game's logo over it. */
+  art?: "cover" | "wide" | "hero";
 }
 
-function Cover({ game }: { game: Game }) {
-  const { cover } = artworkOf(game);
+function Cover({ game, art = "cover" }: { game: Game; art?: TileSpot["art"] }) {
+  const cover = artworkOf(game)[art!];
   const [attempt, setAttempt] = useState(0);
   if (attempt >= cover.length) return <span>{game.name}</span>;
-  return <img src={cover[attempt]} alt="" decoding="async" onError={() => setAttempt(attempt + 1)} />;
+  const image = <img src={cover[attempt]} alt="" decoding="async" onError={() => setAttempt(attempt + 1)} />;
+  return art === "hero" ? <>{image}<div className="ms-logo"><Logo game={game} /></div></> : image;
 }
 
 /** Units from one tile to the next. */
@@ -54,18 +61,18 @@ interface TileProps extends TileSpot {
   onPress: (key: string) => void;
 }
 
-export const Tile = memo(function Tile({ item, x, scale, selected, caption, focused, onPress }: TileProps) {
+export const Tile = memo(function Tile({ item, x, y = 0, w, h, art, scale, selected, caption, focused, onPress }: TileProps) {
   return (
     <div
       className="sh-tile"
       data-key={item.key}
       data-selected={selected}
       data-focus={focused}
-      style={{ transform: `translate3d(calc(var(--u) * ${x}), 0, 0) scale(${scale})` }}
+      style={{ transform: `translate3d(calc(var(--u) * ${x}), calc(var(--u) * ${y}), 0) scale(${scale})`, ...(w && h && { width: u(w), height: u(h) }) }}
       onClick={() => onPress(item.key)}
     >
       <div className="sh-art">
-        {item.game ? <Cover key={item.game.appid} game={item.game} /> : <Icon name={item.icon ?? "library"} />}
+        {item.game ? <Cover key={`${item.game.appid}${art}`} game={item.game} art={art} /> : <Icon name={item.icon ?? "library"} />}
         {caption && <div className="sh-caption">{caption}</div>}
       </div>
     </div>

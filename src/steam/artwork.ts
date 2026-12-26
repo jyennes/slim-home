@@ -4,6 +4,8 @@ import type { Game } from "./library.ts";
 export interface Artwork {
   cover: string[];
   hero: string[];
+  /** About twice as wide as it is tall, with the name on it. */
+  wide: string[];
   logo: string[];
 }
 
@@ -35,13 +37,15 @@ export function artworkOf(game: Game): Artwork {
     ...fromSteam(game, "GetCustomLandcapeImageURLs", "GetCustomLandscapeImageURLs", "GetLandscapeImageURLForApp"),
     ...hosted(game, "header.jpg"),
   ];
+  const hero = unique([...fromSteam(game, "GetCustomHeroImageURLs"), ...hosted(game, "library_hero.jpg"), ...wide]);
   const art: Artwork = {
     cover: unique([
       ...fromSteam(game, "GetCustomVerticalCapsuleURLs", "GetVerticalCapsuleURLForApp", "GetCachedVerticalImageURLForApp"),
       ...hosted(game, "library_600x900.jpg"),
       ...wide,
     ]),
-    hero: unique([...fromSteam(game, "GetCustomHeroImageURLs"), ...hosted(game, "library_hero.jpg"), ...wide]),
+    hero,
+    wide: unique([...wide, ...hero]),
     logo: unique([...fromSteam(game, "GetCustomLogoImageURLs"), ...hosted(game, "logo.png")]),
   };
   cache.set(game.appid, art);

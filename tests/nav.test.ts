@@ -106,3 +106,15 @@ test("with cards but no buttons, down goes from the row to the cards and back", 
   assert.equal(step(last, "a", cards).event, "card");
   assert.equal(run(["b"], last, cards).zone, "row");
 });
+test("in a grid, up and down move between tiles before leaving it, and bumpers turn pages", () => {
+  // Two rows of two, one page each.
+  const grid: NavContext["grid"] = { move: (i, way) => ({ up: [, , 0, 1], down: [2, 3], left: [, 0, , 2], right: [1, , 3] })[way][i], page: (i, by) => (by > 0 ? (i < 2 ? 2 : undefined) : i > 1 ? 0 : undefined) };
+  const c: NavContext = { ...ctx, tabs: [], actionCount: 0, cardCount: 0, dock: true, grid };
+  assert.equal(run(["right", "down"], start, c).focus.games, "library");
+  assert.equal(run(["down", "down"], start, c).zone, "top");
+  assert.equal(run(["down", "down", "up"], start, c).focus.games, "3");
+  assert.equal(run(["up"], start, c).zone, "row");
+  assert.equal(run(["r1"], start, c).focus.games, "3");
+  assert.equal(step(start, "l1", c).sound, undefined);
+  assert.equal(run(["down", "down", "r1"], start, c).zone, "top");
+});

@@ -2,7 +2,7 @@ import { useSyncExternalStore } from "react";
 
 export interface Settings {
   enabled: boolean;
-  look: "ps5" | "xbox" | "cinema" | "dock";
+  look: "ps5" | "xbox" | "cinema" | "dock" | "mosaic";
   source: "installed" | "all" | "favorites";
   sort: "recent" | "name" | "playtime";
   /** Choosing a game starts it. Off opens its page first. */
@@ -25,6 +25,8 @@ export interface Settings {
   cinemaBottom: "progress" | "details" | "none";
   /** Behind the games in the Dock look: the selected game's art, or a plain colour. */
   dockBackground: "art" | "dark" | "light";
+  /** Behind the tiles in the Mosaic look: dotted paper, light or dark, or the selected game's art. */
+  mosaicBackground: "light" | "dark" | "art";
   /** Steam's footer bar, with its button prompts. */
   footer: boolean;
   /** Full-screen art on Steam's game page. */
@@ -34,6 +36,7 @@ export interface Settings {
   xboxPalette: string;
   cinemaPalette: string;
   dockPalette: string;
+  mosaicPalette: string;
   autoUpdate: boolean;
   /** Offer test versions too. Unset until chosen, or until a test version is installed. */
   testVersions?: boolean;
@@ -55,12 +58,14 @@ export const DEFAULTS: Settings = {
   cinemaBar: "xbox",
   cinemaBottom: "progress",
   dockBackground: "art",
+  mosaicBackground: "light",
   footer: true,
   gamePage: true,
   palette: "midnight",
   xboxPalette: "green",
   cinemaPalette: "amber",
   dockPalette: "midnight",
+  mosaicPalette: "violet",
   autoUpdate: true,
 };
 

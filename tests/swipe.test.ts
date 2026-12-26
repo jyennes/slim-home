@@ -68,3 +68,15 @@ test("touching a running row stops it without pressing anything", async () => {
   await wait(150);
   assert.equal(row.at, at);
 });
+test("with whole pages, one swipe turns one page however fast it is", async () => {
+  for (const [to, time] of [[300, 20], [760, 20]]) { // a long flick and a short one
+    const row = { at: 5 };
+    const swipe = createSwipe({ pitch: () => 460, paged: () => true, move: (by) => ((row.at += by), true) });
+    swipe.down(point(800, 0));
+    swipe.drag(point(to, time));
+    swipe.up(point(to, time + 1));
+    await wait(200);
+    swipe.stop();
+    assert.equal(row.at, 6);
+  }
+});

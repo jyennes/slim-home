@@ -22,6 +22,11 @@ export interface NavContext {
   topCount: number;
   /** The top bar is under the row instead, as a dock. */
   dock?: boolean;
+  /** Tiles are in a grid with pages, and not in a row. Both give the next tile, or undefined at an edge. */
+  grid?: {
+    move: (index: number, way: "up" | "down" | "left" | "right") => number | undefined;
+    page: (index: number, by: 1 | -1) => number | undefined;
+  };
   actionCount: number;
   cardCount: number;
 }
@@ -64,6 +69,12 @@ export function step(state: NavState, button: Button, ctx: NavContext): NavResul
     return next === state[field] ? stay : to({ [field]: next });
   };
 
+  const toTile = (index: number, sound?: NavSound) => to({ zone: "row", focus: { ...state.focus, [state.tab]: ctx.keys[state.tab][index] }, action: 0, card: 0 }, sound);
+
+  if (ctx.grid && (button === "l1" || button === "r1")) {
+    const next = ctx.grid.page(focusedIndex(state, ctx.keys), button === "l1" ? -1 : 1);
+    return next === undefined ? stay : toTile(next, "tab");
+  }
   if (button === "l1") return showTab("games");
   if (button === "r1") return showTab("media");
   if (button === "y" || button === "menu") return fire("options");
@@ -79,11 +90,16 @@ export function step(state: NavState, button: Button, ctx: NavContext): NavResul
       return stay;
 
     case "row": {
+      if (ctx.grid && (by || button === "up" || button === "down")) {
+        const next = ctx.grid.move(focusedIndex(state, ctx.keys), button as "up" | "down" | "left" | "right");
+        if (next !== undefined) return toTile(next);
+        if (by) return stay; // up and down can leave the grid
+      }
       if (by) {
         const list = ctx.keys[state.tab];
         const index = focusedIndex(state, ctx.keys);
         const next = clamp(index + by, list.length - 1);
-        return next === index ? stay : to({ focus: { ...state.focus, [state.tab]: list[next] }, action: 0, card: 0 });
+        return next === index ? stay : toTile(next);
       }
       if (button === (ctx.dock ? "down" : "up")) return !ctx.topCount ? stay : to({ zone: "top", top: Math.max(0, ctx.tabs.indexOf(state.tab)) });
       if (button === "up") return stay; // only with a dock
