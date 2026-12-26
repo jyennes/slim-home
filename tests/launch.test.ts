@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test, { mock } from "node:test";
 import { onLaunch, watchLaunch } from "../src/steam/launch.ts";
+import { findGame } from "../src/steam/library.ts";
 
 /** Starts watching game 5, and returns ways to act as Steam. */
 function start(gone = true, action?: number) {
@@ -105,10 +106,17 @@ test("only launches are told of, with their number", () => {
   const it = start();
   const heard: unknown[] = [];
   it.stop();
-  const stop = onLaunch((gameid, action) => heard.push(gameid, action));
+  const stop = onLaunch((launch) => heard.push(launch));
   it.heard.Start(3, "5", "UpdateApp", 100);
   it.heard.Start(4, "5", "LaunchApp", 100);
-  assert.deepEqual(heard, ["5", 4]);
+  assert.deepEqual(heard, [{ gameid: "5", action: 4 }]);
   stop();
   assert.equal(it.open, 0);
+});
+test("a launch is matched to its game by either id", () => {
+  const app = { appid: 77, m_gameid: "15564440312192434176", app_type: 1073741824, display_name: "Mine" };
+  Object.assign(globalThis, { appStore: undefined, collectionStore: { allAppsCollection: { allApps: [app] } } });
+  assert.equal(findGame("15564440312192434176")?.name, "Mine");
+  assert.equal(findGame("77")?.name, "Mine");
+  assert.equal(findGame("78"), undefined);
 });

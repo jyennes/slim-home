@@ -99,7 +99,7 @@ export function useLaunch(root: RefObject<HTMLElement | null>, game: Game | unde
   const launching = !!game?.installed && starting === game.appid;
   // Steam opens its game page and then a loading circle at once, so keep this picture above them.
   useLayoutEffect(() => {
-    if (launching && root.current) showCover(root.current, game.gameid, onPage);
+    if (launching && root.current) showCover(root.current, game, onPage);
   }, [launching]);
   const launch = (target: Game) => {
     if (starting === target.appid) return; // already on its way

@@ -21,7 +21,7 @@ const scene = (i: number, w: number, h: number) => {
 const logo = (name: string) => svg(900, 260, `<text x="0" y="200" font-family="Avenir Next,Arial" font-weight="800" font-size="${Math.min(130, 1150 / name.length)}" fill="#fff" letter-spacing="-2">${name.toUpperCase()}</text>`);
 
 const apps = Array.from({ length: count }, (_, i) => ({
-  appid: 9000001 + i, m_gameid: String(9000001 + i), app_type: i === 5 ? 1073741824 : 1,
+  appid: 9000001 + i, m_gameid: i === 5 ? "15564440312192434176" : String(9000001 + i), app_type: i === 5 ? 1073741824 : 1,
   display_name: titles[i] ?? `Sample Game ${i + 1}`, installed: i % 7 !== 6 || i > titles.length,
   minutes_playtime_forever: i === 3 ? 0 : 3100 - (i % 14) * 217, rt_last_time_played: i === 3 ? 0 : now - i * i * day,
   minutes_playtime_last_two_weeks: i < 4 && i !== 3 ? 340 - i * 95 : 0, review_percentage: 96 - (i % 14) * 3, size_on_disk: (6 + (i % 14) * 4.3) * 1024 ** 3, i,
@@ -59,7 +59,7 @@ async function launch(id: string) {
   const task = (name: string) => tell("TaskChange", 7, id, "LaunchApp", name, "");
   await wait(30);
   tell("Start", 7, id, "LaunchApp", 100);
-  navigate(`/library/app/${id}`);
+  navigate(`/library/app/${apps.find((a) => a.m_gameid === id)?.appid ?? id}`);
   await wait(500);
   task("ShowLaunchOption"), task("SynchronizingCloud");
   if (mode === "cancel") return task("Cancelled"), tell("End", 7);

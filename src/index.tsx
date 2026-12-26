@@ -1,9 +1,9 @@
 import { definePlugin, routerHook } from "@decky/api";
 import { GamePageStyle } from "./gamepage/GamePage";
-import { GamePageLaunch } from "./gamepage/GamePageLaunch";
 import { PanelSlot, takeLibrary, takeOver } from "./handover";
 import { closeCover } from "./home/cover";
 import { Icon } from "./home/icons";
+import { SteamLaunch } from "./home/SteamLaunch";
 import { HomeSwitch } from "./HomeSwitch";
 import { LibrarySwitch } from "./LibrarySwitch";
 import { Panel } from "./Panel";
@@ -14,7 +14,7 @@ import { startUpdates } from "./update/updater";
 const HOME_ROUTE = "/library/home";
 const LIBRARY_ROUTE = "/library";
 const GAME_PAGE = "SlimHomeGamePage";
-const GAME_LAUNCH = "SlimHomeGameLaunch";
+const STEAM_LAUNCH = "SlimHomeSteamLaunch";
 const MENUS = "SlimHomeMenus";
 
 export default definePlugin(() => {
@@ -28,7 +28,7 @@ export default definePlugin(() => {
   syncLibrary();
   const stopSettings = watchSettings(syncLibrary);
   routerHook.addGlobalComponent(GAME_PAGE, GamePageStyle);
-  routerHook.addGlobalComponent(GAME_LAUNCH, GamePageLaunch);
+  routerHook.addGlobalComponent(STEAM_LAUNCH, SteamLaunch);
   routerHook.addGlobalComponent(MENUS, MenuStyles);
   const stopUpdates = startUpdates();
   return {
@@ -41,7 +41,7 @@ export default definePlugin(() => {
       stopSettings();
       closeCover();
       routerHook.removeGlobalComponent(GAME_PAGE);
-      routerHook.removeGlobalComponent(GAME_LAUNCH);
+      routerHook.removeGlobalComponent(STEAM_LAUNCH);
       routerHook.removeGlobalComponent(MENUS);
       giveBack();
       library.giveBack();
