@@ -117,7 +117,10 @@ ${light} .dk-plain { background:
   radial-gradient(circle, rgba(var(--ms-ink), .1) ${u(1.2)}, transparent ${u(1.6)}) 0 0 / ${u(10)} ${u(10)},
   radial-gradient(ellipse at 8% 0, rgba(var(--sh-accent), .34), transparent 55%),
   radial-gradient(ellipse at 96% 100%, rgba(var(--sh-accent), .42), transparent 60%), rgb(244, 245, 248); }
-${oled} .dk-plain { background: #000; }
+/* Between the dots stays pure black, so those pixels are off. The dots are in the colour set's own colour, brightest in two corners. */
+${oled} .dk-plain { background:
+  linear-gradient(160deg, transparent, #000 38%, #000 62%, transparent),
+  radial-gradient(circle, rgba(var(--sh-accent), .95) ${u(1.3)}, transparent ${u(1.8)}) 0 0 / ${u(14)} ${u(14)}, #000; }
 .sh-stage[data-launching=true] .dk-plain { opacity: 0; }
 
 .sh-top { top: ${u(24)}; left: ${u(LEFT)}; right: ${u(LEFT)}; height: ${u(52)}; gap: ${u(16)}; }
