@@ -6,7 +6,7 @@
 
 [![Latest release](https://img.shields.io/github/v/release/jyennes/slim-home?style=for-the-badge&logo=github&label=Download&color=2f81f7)](https://github.com/jyennes/slim-home/releases/latest)
 [![Steam Deck](https://img.shields.io/badge/Steam_Deck-Decky_plugin-1a9fff?style=for-the-badge&logo=steamdeck&logoColor=white)](https://decky.xyz)
-[![Tip on Ko-fi](https://img.shields.io/badge/Tip_on-Ko--fi-ff6433?style=for-the-badge&logo=kofi&logoColor=white)](https://ko-fi.com/checkpointdb)
+[![Tip on Ko-fi](https://img.shields.io/badge/Tip_on-Ko--fi-ff6433?style=for-the-badge&logo=kofi&logoColor=white)](https://ko-fi.com/jyennes)
 
 <img src="docs/home-ps5.jpg" alt="Slim Home in the PS5 look, with a row of games over full-screen art" width="820">
 
@@ -14,23 +14,43 @@
 
 ## ✨ Features
 
-- 🎮 **Six looks:** PS5, Xbox, Cinema, Switch Dock, Tiile U or Spotlight, each with its own layout and eight colors. Switch Dock and Tiile U have light, dark and OLED themes with a plain, blurred art or sharp art background, and Spotlight has two layouts.
-- 🖼️ **Full-screen art** on Home and on Steam's game page.
-- ⚡ **Light and quick,** even with a big library.
-- 🫧 **Floating menus:** one switch rounds off Steam's sidebars and the options menu, in your color. Choose just one if you like.
+- 🎮 **Six looks:** PS5, Xbox, Cinema, Switch Dock, Tiile U and Spotlight, each with its own layout and eight colors. Switch Dock and Tiile U also have light, dark and OLED themes.
+- 🚀 **Full-screen launch art:** the game's art and logo stay up while it starts, in place of Steam's loading screen. It works for **non-Steam games** too, and wherever you press Play.
+- 📚 **Wall library (optional):** one wall of covers in place of Steam's Library, with Steam and non-Steam games together. It has tabs for Great on Deck, Favorites, Collections, Non-Steam and All games.
+- 🖼️ **Full-screen art** on Home and on Steam's game page. Press L1 / R1 there to switch games.
+- 🫧 **Floating menus:** rounds off Steam's sidebars and options menu, in your color.
+- 📏 **Thin bars:** slimmer top and bottom bars all over Steam.
 - 📊 **Game info at a glance:** time played, achievements, reviews and last played.
 - 🔀 **Your games, your order:** show installed, all or favorites, sorted by recent, name or most played.
-- 📚 **Wall library (optional):** replaces Steam's Library with one wall of covers. It opens on everything installed, Steam and non-Steam together, with Great on Deck, Favorites, Collections, Non-Steam and All games beside it. Matches your look's colors.
+- 👆 **Controller and touch,** in every look.
+- ⚡ **Light and quick,** even with a big library.
 - 🔄 **Updates itself:** offers new versions on Home, never during a game.
 - 🛟 **Safe:** if anything goes wrong, Steam's own Home comes back.
 
 ## 📸 Screenshots
 
+All taken on a Steam Deck.
+
 <table>
-  <tr><td colspan="2" align="center"><img src="docs/home-xbox.jpg" alt="Home in the Xbox look"><br><b>Xbox look</b></td></tr>
   <tr>
-    <td width="50%" align="center"><img src="docs/game-ps5.jpg" alt="Game page in the PS5 look"><br><b>Game page, PS5 look</b></td>
-    <td width="50%" align="center"><img src="docs/game-xbox.jpg" alt="Game page in the Xbox look"><br><b>Game page, Xbox look</b></td>
+    <td width="50%" align="center"><img src="docs/home-ps5.jpg" alt="Home in the PS5 look"><br><b>PS5</b></td>
+    <td width="50%" align="center"><img src="docs/home-xbox.jpg" alt="Home in the Xbox look"><br><b>Xbox</b></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/home-cinema.jpg" alt="Home in the Cinema look"><br><b>Cinema</b></td>
+    <td align="center"><img src="docs/home-switch-dock.jpg" alt="Home in the Switch Dock look, with blurred art"><br><b>Switch Dock</b></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/home-tiile-u.jpg" alt="Home in the Tiile U look, with its light theme"><br><b>Tiile U</b></td>
+    <td align="center"><img src="docs/home-spotlight.jpg" alt="Home in the Spotlight look"><br><b>Spotlight</b></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/library.jpg" alt="The Wall library, on its Favorites tab"><br><b>Wall library</b></td>
+    <td align="center"><img src="docs/launch.jpg" alt="Full-screen art while a non-Steam game starts"><br><b>Starting a non-Steam game</b></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/game-ps5.jpg" alt="Steam's game page in the PS5 look"><br><b>Game page, PS5 look</b></td>
+    <td align="center"><img src="docs/game-xbox.jpg" alt="Steam's game page in the Xbox look"><br><b>Game page, Xbox look</b></td>
   </tr>
 </table>
 
@@ -80,7 +100,11 @@ To go back to Steam's Home, turn off **Use Slim Home**.
 
 Slim Home is free. If you enjoy it, a tip helps keep it going. Found a problem? [Open an issue](https://github.com/jyennes/slim-home/issues).
 
-[![Tip on Ko-fi](https://img.shields.io/badge/Tip_on-Ko--fi-ff6433?style=for-the-badge&logo=kofi&logoColor=white)](https://ko-fi.com/checkpointdb)
+[![Tip on Ko-fi](https://img.shields.io/badge/Tip_on-Ko--fi-ff6433?style=for-the-badge&logo=kofi&logoColor=white)](https://ko-fi.com/jyennes)
+
+## 🤖 Made with AI
+
+Most of the code was written with Claude, Anthropic's AI. I choose what goes in and use it on my own Steam Deck.
 
 ## 🙏 Thanks
 
@@ -90,4 +114,4 @@ The Spotlight look and the floating menus are inspired by [Float](https://github
 
 Copyright © 2026 jyennes. Slim Home is open source under the [GPL-3.0](LICENSE): use it, change it and share it, as long as versions you share stay open too.
 
-<sub>Not affiliated with Valve, Sony or Microsoft. Game art belongs to its owners and is not covered by the license.</sub>
+<sub>Not affiliated with Valve, Sony, Microsoft or Nintendo. Game art belongs to its owners and is not covered by the license.</sub>

@@ -3,7 +3,7 @@ import { attempt, steam } from "./globals";
 import type { Game } from "./library";
 import { replacePage } from "./shell";
 
-export const KOFI = "https://ko-fi.com/checkpointdb";
+export const KOFI = "https://ko-fi.com/jyennes";
 
 export const go = {
   store: () => Navigation.NavigateToSteamWeb("https://store.steampowered.com/"),
