@@ -1,20 +1,19 @@
-import { Focusable, GamepadButton } from "@decky/ui";
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { Focusable } from "@decky/ui";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { floating, useSettings } from "../settings";
-import { go, play, playSound } from "../steam/actions";
+import { go, playSound } from "../steam/actions";
 import { openGameMenu, openMenu } from "../steam/gameMenu";
 import { useBattery, useClock, useLibrary } from "../steam/hooks";
 import { achievementsOf, Game } from "../steam/library";
 import { useProfile } from "../steam/profile";
 import { onHomePage, useHiddenFooter, useHiddenTopBar, useSideMenuOpen, useVisible } from "../steam/shell";
-import { closeCover, showCover } from "./cover";
+import { useButtons, useLaunch, useSwipe } from "./controls";
 import * as format from "./format";
 import { Icon } from "./icons";
-import { Button, focusedIndex, LOOP_LEAST, NavContext, NavState, placesAround, scrollRow, step, Tab, TABS, turnTo, wrap } from "./nav";
+import { type Button, focusedIndex, LOOP_LEAST, NavContext, NavState, placesAround, scrollRow, step, Tab, TABS, turnTo, wrap } from "./nav";
 import { Backdrop, GameFacts, Logo, PS5_PITCH, ps5Spot, Tile, TileItem, TopItem } from "./parts";
 import { paletteKey, paletteOf, paletteVars } from "./palettes";
 import { CSS } from "./styles";
-import { createSwipe } from "./swipe";
 import { CINEMA_CSS, CinemaInfo, CinemaProgress, CINEMA_PITCH, cinemaRange, cinemaSpot } from "./cinema";
 import { Dock, DOCK_CSS, DockCaption, DockName, DOCK_PITCH, DOCK_SHOWN, dockSpot } from "./dock";
 import { neighbourOf, turnPage } from "./grid";
@@ -22,16 +21,6 @@ import { MOSAIC_CSS, MOSAIC_PITCH, MosaicFoot, mosaicRange, mosaicSpot, MosaicTo
 import { FLOAT_BAR_CSS, FLOAT_DOCK_CSS } from "./floating";
 import { GALLERY_CSS, GalleryInfo, galleryPitch, galleryShown, gallerySpot, GalleryTop, SHELF_REACH } from "./gallery";
 import { SHOWN, TileStats, TOP_CSS, XBOX_CSS, XBOX_PITCH, xboxSpot, XboxTop } from "./xbox";
-
-const BUTTONS: Partial<Record<GamepadButton, Button>> = {
-  [GamepadButton.DIR_UP]: "up",
-  [GamepadButton.DIR_DOWN]: "down",
-  [GamepadButton.DIR_LEFT]: "left",
-  [GamepadButton.DIR_RIGHT]: "right",
-  [GamepadButton.CANCEL]: "b",
-  [GamepadButton.BUMPER_LEFT]: "l1",
-  [GamepadButton.BUMPER_RIGHT]: "r1",
-};
 
 const SHORTCUTS: TopItem[] = [
   { icon: "library", label: "Library", open: go.library },
@@ -122,7 +111,7 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
   const [doc, setDoc] = useState<Document | null>(null);
   useEffect(() => setDoc(root.current?.ownerDocument ?? null), []);
 
-  const visible = useVisible(doc);
+  const visible = useVisible(doc, onHomePage);
   // Steam's bars come back while a side menu is open, or there would be gaps above and below it. A floating one is meant to have them.
   const menuOpen = useSideMenuOpen() && !floats.floatSides;
   useHiddenTopBar(doc, visible && !menuOpen);
@@ -176,26 +165,7 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
   const cards = useMemo(() => (game && showCards ? cardsFor(game, xbox) : []), [game, showCards, xbox]);
 
   // ───── what buttons do ─────
-  const [starting, setStarting] = useState<number>();
-  useEffect(() => {
-    if (starting === undefined) return;
-    // Once Steam has left for its own pages, get Home ready for coming back. If it never comes, the launch failed or was cancelled.
-    const timer = setTimeout(() => setStarting(undefined), visible ? 5000 : 2000);
-    return () => clearTimeout(timer);
-  }, [starting, visible]);
-  /** Only the art and the name are on screen. Games that are not installed open Steam's install dialog instead. */
-  const launching = !!game?.installed && starting === game.appid;
-  // Steam opens its game page and then a loading circle at once, so keep this picture above them.
-  useLayoutEffect(() => {
-    if (launching && root.current) showCover(root.current, game.gameid);
-  }, [launching]);
-
-  const launch = (target: Game) => {
-    if (starting === target.appid) return; // already on its way
-    setStarting(target.appid);
-    playSound("launch");
-    void play(target).then((asked) => asked || closeCover());
-  };
+  const { starting, launching, launch, cancel } = useLaunch(root, game, visible, onHomePage);
 
   const activate = (target: TileItem) => {
     if (!target.game) return playSound("select"), target.open?.();
@@ -229,7 +199,7 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
     swipe.current?.stop();
     if (launching) {
       if (button === "a") return true; // already on its way
-      setStarting(undefined);
+      cancel();
       if (button === "b") return true;
     }
     const current = remembered; // newest state even if two presses arrive before a render
@@ -246,73 +216,23 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
     return result.handled;
   };
 
-  // Steam's Focusable may hold on to its first handlers, so give it ones that never change.
-  const latest = useRef(press);
-  latest.current = press;
-  const handlers = useMemo(() => {
-    const on = (find: (event: any) => Button | undefined) => (event: any) => {
-      const button = find(event);
-      if (!button || !latest.current(button)) return;
-      event?.preventDefault?.();
-      event?.stopPropagation?.();
-    };
-    const mapped = on((event) => BUTTONS[event?.detail?.button as GamepadButton]);
-    return {
-      onGamepadDirection: mapped,
-      onButtonDown: mapped,
-      onOKButton: on(() => "a"),
-      onOptionsButton: on(() => "y"),
-      onMenuButton: on(() => "menu"),
-    };
-  }, []);
+  const handlers = useButtons(press);
 
   // ───── touch ─────
-  const swipe = useRef<ReturnType<typeof createSwipe>>(undefined);
   const pitch = cinema ? CINEMA_PITCH : xbox ? XBOX_PITCH : dock ? DOCK_PITCH : mosaic ? MOSAIC_PITCH : gallery ? galleryPitch(layout) : PS5_PITCH;
-  const latestSwipe = useRef({ pitch, paged: mosaic, move: (_by: 1 | -1) => false as boolean });
-  latestSwipe.current = {
-    pitch,
-    paged: mosaic,
-    move: (by) => {
-      if (!library || launching || !onHomePage()) return false;
-      const list = keys[remembered.tab];
-      const at = focusedIndex(remembered, keys);
-      const next = list[mosaic ? turnPage(at, by, list.length) ?? -1 : loop ? wrap(at + by, list.length) : at + by];
-      if (next === undefined) return false;
-      // This row normally stands still. Under a finger it moves, and the selection keeps its place on screen.
-      if (shown) firstShown += by;
-      playSound("move");
-      tap({ zone: "row", focus: { ...remembered.focus, [remembered.tab]: next }, action: 0, card: 0 });
-      return true;
-    },
+  const move = (by: 1 | -1): boolean => {
+    if (!library || launching || !onHomePage()) return false;
+    const list = keys[remembered.tab];
+    const at = focusedIndex(remembered, keys);
+    const next = list[mosaic ? turnPage(at, by, list.length) ?? -1 : loop ? wrap(at + by, list.length) : at + by];
+    if (next === undefined) return false;
+    // This row normally stands still. Under a finger it moves, and the selection keeps its place on screen.
+    if (shown) firstShown += by;
+    playSound("move");
+    tap({ zone: "row", focus: { ...remembered.focus, [remembered.tab]: next }, action: 0, card: 0 });
+    return true;
   };
-  // On our own element, because Steam's Focusable may not pass these on.
-  useEffect(() => {
-    const el = root.current;
-    if (!el) return;
-    const control = (swipe.current = createSwipe({
-      pitch: () => (latestSwipe.current.pitch * el.clientWidth) / 1280,
-      move: (by) => latestSwipe.current.move(by),
-      paged: () => latestSwipe.current.paged,
-    }));
-    const point = (event: PointerEvent) => ({ x: event.clientX, y: event.clientY, time: event.timeStamp });
-    const on = <K extends keyof HTMLElementEventMap>(name: K, run: (event: HTMLElementEventMap[K]) => void, capture = false) => {
-      el.addEventListener(name, run, capture);
-      return () => el.removeEventListener(name, run, capture);
-    };
-    const off = [
-      on("pointerdown", (event) => event.isPrimary && event.button === 0 && control.down(point(event))),
-      // Holding the pointer keeps the swipe going when the tile it began on leaves the page.
-      on("pointermove", (event) => event.isPrimary && control.drag(point(event)) && !el.hasPointerCapture(event.pointerId) && el.setPointerCapture(event.pointerId)),
-      on("pointerup", (event) => event.isPrimary && control.up(point(event))),
-      on("pointercancel", () => control.cancel()),
-      on("click", (event) => control.takesClick() && (event.stopPropagation(), event.preventDefault()), true),
-    ];
-    return () => {
-      control.stop();
-      off.forEach((remove) => remove());
-    };
-  }, []);
+  const swipe = useSwipe(root, { pitch, paged: mosaic, move });
   const tap = (patch: Partial<NavState>) => {
     remembered = { ...remembered, ...patch };
     setNav(remembered);
@@ -422,7 +342,7 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
         {library && dock && <DockName key={item.key} name={item.label} x={dockSpot(selected, selected, firstShown).x} />}
         </div>
 
-        {library && mosaic && <MosaicFoot game={game} selected={selected} count={tiles.length} onPage={(by) => latestSwipe.current.move(by)} />}
+        {library && mosaic && <MosaicFoot game={game} selected={selected} count={tiles.length} onPage={move} />}
         {docked && <Dock items={topItems} focused={nav.zone === "top" ? nav.top : -1} />}
         {dock && empty && <div className="dk-note">{empty}</div>}
         {library && gallery && <GalleryInfo game={game} title={item.label} note={empty} />}
@@ -438,7 +358,7 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
           {bottom === "details" && game && <div className="cn-facts"><GameFacts game={game} /></div>}
           {bottom === "progress" && <CinemaProgress index={selected} count={tiles.length} onMove={(by) => tiles[selected + by] && tapTile(tiles[selected + by].key)} />}
         </>}
-        {(xbox || docked || gallery) && launching && <div className="xb-launch">
+        {(xbox || docked || gallery) && launching && game && <div className="xb-launch">
           <div className="sh-logo"><Logo key={game.appid} game={game} /></div>
           <div className="sh-meta">Starting…</div>
         </div>}

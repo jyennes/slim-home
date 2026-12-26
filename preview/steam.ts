@@ -1,5 +1,5 @@
 // A pretend Steam: the same global objects the plugin reads on a Deck, filled with made-up games.
-// ?games=2000 for a big library, ?games=0 for an empty one, ?broken to remove Steam's library.
+// ?brokenlibrary makes our Library page fail, but not Home. ?games=2000 for a big library, ?games=0 for an empty one, ?broken to remove Steam's library.
 const query = new URLSearchParams(location.search);
 const g = globalThis as any;
 const day = 86400, now = Math.floor(Date.now() / 1000);
@@ -28,7 +28,12 @@ const apps = Array.from({ length: count }, (_, i) => ({
 }));
 const software = { appid: 8000001, app_type: 2, display_name: "Pixel Editor", installed: true, i: 20 };
 if (!query.has("broken")) {
-  g.collectionStore = { GetCollection: (id: string) => id === "type-games" ? { allApps: apps } : id === "favorite" ? { allApps: apps.slice(0, 3) } : undefined, allAppsCollection: { allApps: [...apps, software] } };
+  const favorites = query.has("nofavorites") ? [] : apps.slice(0, 3);
+  g.collectionStore = { GetCollection: (id: string) => id === "type-games" ? { allApps: apps } : id === "favorite" ? { allApps: favorites } : undefined, allAppsCollection: { allApps: [...apps, software] } };
+}
+if (query.has("brokenlibrary")) {
+  const get = g.collectionStore;
+  g.collectionStore = { get GetCollection() { if (history.location.pathname === "/library") throw new Error("changed"); return get.GetCollection; }, get allAppsCollection() { if (history.location.pathname === "/library") throw new Error("changed"); return get.allAppsCollection; } };
 }
 g.appStore = {
   GetCustomVerticalCapsuleURLs: (a: any) => a.i === 7 ? ["data:image/png;base64,broken"] : [scene(a.i, 600, 900)],

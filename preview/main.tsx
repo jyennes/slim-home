@@ -12,22 +12,24 @@ let instance = (plugin as any)();
 // redraw in between, so call redraw() there to try both.
 (globalThis as any).stopPlugin = () => instance.onDismount();
 (globalThis as any).startPlugin = () => void (instance = (plugin as any)());
+const steamLibrary = <div className="page"><h2>Steam's own Library</h2><button autoFocus onClick={() => navigate("/library/home")}>Back to home</button></div>;
+const route = (path: string, children: any) => (patches.get(path) ?? []).reduce((r, patch) => patch(r), { children } as any).children;
 const steamHome = <div className="native">Steam's own home</div>;
 
 function Steam() {
   const [, render] = useReducer((n: number) => n + 1, 0);
   (globalThis as any).redraw = render;
   useEffect(() => onNavigate(render), []);
-  const route = patches.reduce((r, patch) => patch(r), { children: steamHome } as any);
   return (
     <>
       <div className="steam-top">Steam's top bar</div>
-      <main>{route.children}</main>
+      <main>{route("/library/home", steamHome)}</main>
+      {page() === "/library" && <div className="library">{route("/library", steamLibrary)}</div>}
       {[...globals].map(([name, Component]) => <Component key={name} />)}
       {/^\/library\/app\/\d+$/.test(page()) ? <GamePage appid={Number(page().split("/")[3])} /> : page() === "/settings" ? <div className="page" style={{ display: "block", background: "#23262e" }}>
         <div className="paged-PagedSettingsDialog_PageListColumn" style={{ position: "absolute", top: 40, bottom: 60, width: 260, padding: "16px 0", background: "#0e141b", font: "15px Arial", boxSizing: "border-box" }}>
           {["System", "Internet", "Storage", "Bluetooth", "Display", "Power", "Audio"].map((label, i) => <div key={label} className={`paged-PagedSettingsDialog_PageListItem ${i === 1 ? "gpfocus" : i === 0 ? "paged-Active" : ""}`} style={{ padding: "12px 28px" }}>{label}</div>)}
-        </div></div> : page() !== "/library/home" && <div className="page"><h2>{page()}</h2><button autoFocus onClick={() => { navigate("/library/home"); setTimeout(() => document.querySelector<HTMLElement>(".sh-stage")?.focus()); }}>Back to home</button></div>}
+        </div></div> : !["/library/home", "/library"].includes(page()) && <div className="page"><h2>{page()}</h2><button autoFocus onClick={() => { navigate("/library/home"); setTimeout(() => document.querySelector<HTMLElement>(".sh-stage")?.focus()); }}>Back to home</button></div>}
       <div id="Footer" className="f-BasicFooter"><div className="f-FooterLegend"><b>STEAM</b> Menu</div><div className="f-Spacer" /><div className="f-FooterLegend" id="hints" /></div>
     </>
   );

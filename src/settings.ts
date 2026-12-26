@@ -5,6 +5,8 @@ export interface Settings {
   look: "ps5" | "xbox" | "cinema" | "dock" | "mosaic" | "gallery";
   source: "installed" | "all" | "favorites";
   sort: "recent" | "name" | "playtime";
+  /** Our Library in place of Steam's. */
+  library: boolean;
   /** Choosing a game starts it. Off opens its page first. */
   instantLaunch: boolean;
   clock24: boolean;
@@ -61,6 +63,7 @@ export const DEFAULTS: Settings = {
   look: "ps5",
   source: "installed",
   sort: "recent",
+  library: false,
   instantLaunch: true,
   clock24: false,
   cards: true,
@@ -143,9 +146,5 @@ export function updateSettings(patch: Partial<Settings>) {
   listeners.forEach((notify) => notify());
 }
 
-export function useSettings(): Settings {
-  return useSyncExternalStore(
-    (notify) => (listeners.add(notify), () => void listeners.delete(notify)),
-    getSettings,
-  );
-}
+export const watchSettings = (notify: () => void) => (listeners.add(notify), () => void listeners.delete(notify));
+export const useSettings = (): Settings => useSyncExternalStore(watchSettings, getSettings);

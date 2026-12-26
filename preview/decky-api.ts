@@ -1,11 +1,11 @@
 import type { ComponentType } from "react";
 
 export const globals = new Map<string, ComponentType>();
-export const patches: ((route: any) => any)[] = [];
+export const patches = new Map<string, ((route: any) => any)[]>();
 export const routerHook = {
-  addPatch: (_path: string, patch: any) => (patches.push(patch), patch),
+  addPatch: (path: string, patch: any) => (patches.set(path, [...(patches.get(path) ?? []), patch]), (globalThis as any).redraw?.(), patch),
   addGlobalComponent: (name: string, component: ComponentType) => (globals.set(name, component), (globalThis as any).redraw?.()),
   removeGlobalComponent: (name: string) => (globals.delete(name), (globalThis as any).redraw?.()),
-  removePatch: (_path: string, patch: any) => void patches.splice(patches.indexOf(patch), 1),
+  removePatch: (path: string, patch: any) => (patches.set(path, (patches.get(path) ?? []).filter((p) => p !== patch)), (globalThis as any).redraw?.()),
 };
 export const definePlugin = (setup: any) => setup;

@@ -1,10 +1,10 @@
 // Keeps the launch art on screen while Steam opens its game page and loading screen behind it.
 //
-// The cover is a copy of Home as it looks at that moment, on top of everything in Steam's window, so
+// The cover is a copy of Home, or of our Library, as it looks at that moment, on top of everything in Steam's window, so
 // nothing jumps, every look gets it, and Steam's own pages are left alone. It has no React and no
 // handlers. A press while it is up only removes it: whatever is behind could be a question.
 import { watchLaunch } from "../steam/launch";
-import { dialogCount, onHomePage, sideMenuOpen, watchSideMenus } from "../steam/shell";
+import { dialogCount, sideMenuOpen, watchSideMenus } from "../steam/shell";
 
 /** The press that starts a game can come through again here. */
 const SETTLE_MS = 700;
@@ -26,7 +26,8 @@ function follow(home: HTMLElement, cover: HTMLElement): () => void {
   return () => observers.forEach((observer) => observer?.disconnect());
 }
 
-export function showCover(home: HTMLElement, gameid: string) {
+/** `onPage` tells whether the screen being copied is still the one showing. */
+export function showCover(home: HTMLElement, gameid: string, onPage: () => boolean) {
   closeCover();
   const doc = home.ownerDocument;
   const cover = home.cloneNode(true) as HTMLElement;
@@ -58,7 +59,7 @@ export function showCover(home: HTMLElement, gameid: string) {
   cover.addEventListener("click", swallow, true);
   const stops = [
     follow(home, cover),
-    watchLaunch(gameid, () => !onHomePage(), () => close?.()),
+    watchLaunch(gameid, () => !onPage(), () => close?.()),
     watchSideMenus(() => sideMenuOpen() && close?.(false)),
   ];
   const look = setInterval(() => dialogCount(doc) > dialogs && close?.(), 200);

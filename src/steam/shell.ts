@@ -13,6 +13,21 @@ export function onHomePage(): boolean {
   return typeof path !== "string" || path === HOME;
 }
 
+let libraryPath: string | undefined;
+/** Steam's Library page, whichever tab its address names. */
+export function onLibraryPage(): boolean {
+  const path = attempt(() => history()?.location?.pathname);
+  return typeof path !== "string" || path === libraryPath || /^\/library(\/tabs?(\/.*)?)?\/?$/.test(path);
+}
+/** Call when Steam draws its Library page: that is where we are then, whatever Steam calls it now. False on a page inside it, such as a collection. */
+export function arriveAtLibrary(): boolean {
+  const path = attempt(() => history()?.location?.pathname);
+  if (typeof path !== "string" || onLibraryPage()) return true;
+  if (/^\/library\/(app|collection)\b/.test(path)) return false;
+  if (path.startsWith("/library") && path !== HOME) libraryPath = path;
+  return true;
+}
+
 export function watchPage(notify: () => void): () => void {
   const stop = attempt(() => history()?.listen?.(() => notify()));
   return typeof stop === "function" ? stop : () => {};
@@ -26,11 +41,10 @@ export const gamePageId = (): number | undefined => {
 /** Go to a page without adding to the trail that B follows back. */
 export const replacePage = (path: string) => history().replace(path);
 export const useOnGamePage = () => useSyncExternalStore(watchPage, () => gamePageId() !== undefined);
-export const useOnHomePage = () => useSyncExternalStore(watchPage, onHomePage);
 
-/** True while the home is on screen; false under another page or while the window is hidden. */
-export function useVisible(doc: Document | null): boolean {
-  const onHome = useOnHomePage();
+/** True while our screen is showing; false under another page or while the window is hidden. */
+export function useVisible(doc: Document | null, onPage: () => boolean): boolean {
+  const here = useSyncExternalStore(watchPage, onPage);
   const [shown, setShown] = useState(true);
   useEffect(() => {
     if (!doc) return;
@@ -39,7 +53,7 @@ export function useVisible(doc: Document | null): boolean {
     doc.addEventListener("visibilitychange", sync);
     return () => doc.removeEventListener("visibilitychange", sync);
   }, [doc]);
-  return onHome && shown;
+  return here && shown;
 }
 
 export const sideMenuOpen = () => attempt(() => mainWindow()?.MenuStore?.m_eOpenSideMenu > 0) ?? false;
@@ -114,8 +128,8 @@ function useHiddenBar(doc: Document | null, hide: boolean, find: (doc: Document)
         }
       });
     run();
-    // Steam may draw its bars shortly after the page changes.
-    const retries = [250, 1000, 3000].map((ms) => setTimeout(run, ms));
+    // Steam may draw its bars shortly after the page changes, and the screen we came from puts them back.
+    const retries = [50, 250, 1000, 3000].map((ms) => setTimeout(run, ms));
     return () => {
       retries.forEach(clearTimeout);
       for (const el of hidden) {

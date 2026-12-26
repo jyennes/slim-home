@@ -31,8 +31,9 @@ export interface TileSpot {
   art?: "cover" | "wide" | "hero";
 }
 
-function Cover({ game, art = "cover" }: { game: Game; art?: TileSpot["art"] }) {
-  const cover = artworkOf(game)[art!];
+/** "banner" is hero art without the logo. */
+export function Cover({ game, art = "cover" }: { game: Game; art?: TileSpot["art"] | "banner" }) {
+  const cover = artworkOf(game)[art === "banner" ? "hero" : art];
   const [attempt, setAttempt] = useState(0);
   if (attempt >= cover.length) return <span>{game.name}</span>;
   const image = <img src={cover[attempt]} alt="" decoding="async" onError={() => setAttempt(attempt + 1)} />;
