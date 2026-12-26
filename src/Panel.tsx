@@ -17,9 +17,9 @@ const LOOKS: { data: Settings["look"]; label: string }[] = [
   { data: "ps5", label: "PS5" },
   { data: "xbox", label: "Xbox" },
   { data: "cinema", label: "Cinema" },
-  { data: "dock", label: "Dock" },
-  { data: "mosaic", label: "Mosaic" },
-  { data: "gallery", label: "Gallery" },
+  { data: "dock", label: "Switch Dock" },
+  { data: "mosaic", label: "Tiile U" },
+  { data: "gallery", label: "Spotlight" },
 ];
 
 const XBOX_BARS: { data: Settings["xboxBar"]; label: string }[] = [
@@ -114,9 +114,11 @@ export function Panel() {
   const dock = settings.look === "dock";
   const mosaic = settings.look === "mosaic";
   const gallery = settings.look === "gallery";
+  const { floatBar } = floating(settings);
+  // Floating Home buttons draw icons and text the same way, so they are one choice, which keeps the saved one.
+  const cinemaBars = floatBar ? [{ data: settings.cinemaBar === "text" ? "text" : "xbox", label: "Buttons" }, ...CINEMA_BARS.slice(XBOX_BARS.length)] : CINEMA_BARS;
   const optionsName = `${LOOKS.find((look) => look.data === settings.look)?.label} options`;
   const [options, setOptions] = useState(false);
-  const [menus, setMenus] = useState(false);
   // Decided when the panel opens, so nothing above moves while the controller is on it.
   const { update } = useUpdate();
   const [updateFirst] = useState(!!update);
@@ -138,6 +140,8 @@ export function Panel() {
       {/* A waiting update is worth seeing first. It is under Updates too, where a check finds it. */}
       {updateFirst && <InstallUpdate />}
     </PanelSection>
+    {/* Nothing in these sections does anything while Slim Home is off. */}
+    {settings.enabled && <>
     <PanelSection title="Look">
       <PanelSectionRow>
         <DropdownItem label="Look" rgOptions={LOOKS} selectedOption={settings.look} onChange={(o) => updateSettings({ look: o.data })} />
@@ -151,9 +155,9 @@ export function Panel() {
         <ButtonItem layout="below" onClick={() => setOptions(!options)}>{options ? `Hide ${optionsName}` : optionsName}</ButtonItem>
       </PanelSectionRow>
       {options && <>
-        {xbox && !floating(settings).floatBar && choice("xboxBar", "Top bar", XBOX_BARS)}
+        {xbox && !floatBar && choice("xboxBar", "Top bar", XBOX_BARS)}
         {xbox && choice("xboxBottom", "Bottom", XBOX_BOTTOMS)}
-        {cinema && choice("cinemaBar", "Top bar", CINEMA_BARS)}
+        {cinema && choice("cinemaBar", "Top bar", cinemaBars)}
         {cinema && choice("cinemaBottom", "Bottom", CINEMA_BOTTOMS)}
         {dock && choice("dockBackground", "Background", DOCK_BACKGROUNDS)}
         {mosaic && choice("mosaicTheme", "Theme", MOSAIC_THEMES)}
@@ -167,14 +171,13 @@ export function Panel() {
         {ps5 && toggle("cards", "Game info cards")}
       </>}
     </PanelSection>
-    <PanelSection title="Games">
+    <PanelSection title="Home">
       <PanelSectionRow>
         <DropdownItem label="Games shown" rgOptions={SOURCES} selectedOption={settings.source} onChange={(o) => updateSettings({ source: o.data })} />
       </PanelSectionRow>
       <PanelSectionRow>
         <DropdownItem label="Sort by" rgOptions={SORTS} selectedOption={settings.sort} onChange={(o) => updateSettings({ sort: o.data })} />
       </PanelSectionRow>
-      {toggle("instantLaunch", "Launch games instantly")}
     </PanelSection>
     <PanelSection title="Library">
       {toggle("library", "Wall library")}
@@ -186,24 +189,23 @@ export function Panel() {
         {toggle("libraryWide", "Widen selected game")}
       </>}
     </PanelSection>
-    <PanelSection title="Display">
+    <PanelSection title="Playing games">
+      {toggle("instantLaunch", "Launch games instantly")}
       {toggle("gamePage", "Full-art game page")}
+    </PanelSection>
+    <PanelSection title="Bars and menus">
       {toggle("footer", "Steam footer")}
       {toggle("thinBars", "Thin top and bottom bars")}
       {toggle("clock24", "24-hour clock")}
-    </PanelSection>
-    <PanelSection title="Menus">
       {toggle("floatMenus", "Floating menus")}
-      {settings.floatMenus && <PanelSectionRow>
-        <ButtonItem layout="below" onClick={() => setMenus(!menus)}>{menus ? "Hide menus" : "Choose menus"}</ButtonItem>
-      </PanelSectionRow>}
-      {settings.floatMenus && menus && <>
-        {/* The Gallery look always has this bar. */}
+      {settings.floatMenus && <>
+        {/* The Spotlight look always has this bar. */}
         {!gallery && toggle("floatBar", "Home buttons")}
         {toggle("floatSides", "Sidebars")}
         {toggle("floatOptions", "Options menu")}
       </>}
     </PanelSection>
+    </>}
     <PanelSection title="Updates">
       <CheckButton />
       <InstallUpdate />

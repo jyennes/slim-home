@@ -1,6 +1,6 @@
 # Slim Home
 
-A Decky Loader plugin that replaces Steam's Home on a Steam Deck with a small console-style screen (PS5, Xbox, Cinema, Dock, Mosaic or Gallery look), and restyles Steam's game page to match. Speed and simplicity come first: no feature that slows the home, no bundled console logos, sounds or fonts.
+A Decky Loader plugin that replaces Steam's Home on a Steam Deck with a small console-style screen (PS5, Xbox, Cinema, Switch Dock, Tiile U or Spotlight look; in code and saved settings the last three are `dock`, `mosaic` and `gallery`), and restyles Steam's game page to match. Speed and simplicity come first: no feature that slows the home, no bundled console logos, sounds or fonts.
 
 ## Commands
 - `npm run preview`: the real plugin code in a browser at http://127.0.0.1:5178 with a pretend Steam (`preview/`). Options: `?games=2000`, `?games=0`, `?broken`, `?brokenlibrary`, `?nofavorites`, `?nocollections`, `?update`, `?testupdate`, `?offline`, `?steammenu`, `?menucrash`, `?renamed`, `?renamedmenus`, `?launch` (Steam opens its own pages on launch, as a Deck does; also `=cancel`, `=ask`, `=slow`, `=silent`). In the console, `sideMenu(1)`, `sideMenu(2)` and `sideMenu(0)` open and close Steam's menus.
@@ -31,7 +31,7 @@ A Decky Loader plugin that replaces Steam's Home on a Steam Deck with a small co
 - Steam's window is 854x534 CSS pixels there, so its button bar covers the bottom 60 units. Check 1280x800 and 1280x720.
 - Steam keeps the home mounted under other pages; use `useVisible` / `onHomePage` before doing work or handling input.
 - Animate only `transform` and `opacity`, and draw only tiles near the selection.
-- Settings: titled sections, no tabs. Colour sits under Look, and each look keeps its own. Toggles for one look only go in that look's options; anything the looks share goes in Games or Display. The Library page has its own section.
+- Settings: titled sections, no tabs. Colour sits under Look, and each look keeps its own. Toggles for one look only go in that look's options; anything the looks share goes in Home (which games), Playing games (starting one, and its page) or Bars and menus. The Library page has its own section. While Slim Home is off, only its switch, Updates and Support show.
 - Steam no longer uses webpack, so older plugin lookups fail. `src/steam/gameMenu.tsx` finds the game menu with Decky's `findVar`.
 - Steam's footer bar is `#Footer` in Steam's window; hide it with `visibility` so Steam's keyboard can still measure it.
 - Steam sizes the Steam menu and Quick Access to fit between its top bar and footer, so show both while either menu is open (`useSideMenuOpen`), except with floating sidebars, which are meant to have gaps.

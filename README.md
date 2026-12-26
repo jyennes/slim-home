@@ -14,7 +14,7 @@
 
 ## ✨ Features
 
-- 🎮 **Six looks:** PS5, Xbox, Cinema, Dock, Mosaic or Gallery, each with its own layout and eight colours. Dock can use game art or a plain dark or light background, Mosaic has light, dark and OLED themes with a plain, blurred art or sharp art background, and Gallery has two layouts.
+- 🎮 **Six looks:** PS5, Xbox, Cinema, Switch Dock, Tiile U or Spotlight, each with its own layout and eight colours. Switch Dock can use game art or a plain dark or light background, Tiile U has light, dark and OLED themes with a plain, blurred art or sharp art background, and Spotlight has two layouts.
 - 🖼️ **Full-screen art** on Home and on Steam's game page.
 - ⚡ **Light and quick,** even with a big library.
 - 🫧 **Floating menus:** one switch rounds off Home's buttons, Steam's sidebars and the options menu, in your colour. Choose which ones if you like.
@@ -84,7 +84,7 @@ Slim Home is free. If you enjoy it, a tip helps keep it going. Found a problem? 
 
 ## 🙏 Thanks
 
-The Gallery look and the floating menus are inspired by [Float](https://github.com/andrefgneves/float), a CSS Loader theme by andrefgneves.
+The Spotlight look and the floating menus are inspired by [Float](https://github.com/andrefgneves/float), a CSS Loader theme by andrefgneves.
 
 ## 📄 License
 
