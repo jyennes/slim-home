@@ -33,6 +33,7 @@ export function useButtons(press: (button: Button) => boolean) {
       onGamepadDirection: mapped,
       onButtonDown: mapped,
       onOKButton: on(() => "a"),
+      onSecondaryButton: on(() => "x"),
       onOptionsButton: on(() => "y"),
       onMenuButton: on(() => "menu"),
     };

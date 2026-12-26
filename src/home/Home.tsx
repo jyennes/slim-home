@@ -195,7 +195,7 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
   };
 
   const press = (button: Button): boolean => {
-    if (!library || !onHomePage()) return false;
+    if (button === "x" || !library || !onHomePage()) return false;
     swipe.current?.stop();
     if (launching) {
       if (button === "a") return true; // already on its way

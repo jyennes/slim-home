@@ -5,8 +5,12 @@ export interface Settings {
   look: "ps5" | "xbox" | "cinema" | "dock" | "mosaic" | "gallery";
   source: "installed" | "all" | "favorites";
   sort: "recent" | "name" | "playtime";
-  /** Our Library in place of Steam's. */
+  /** Our Library, called Wall, in place of Steam's. */
   library: boolean;
+  /** Its own order. Unset until chosen there: the same as Home. */
+  librarySort?: Settings["sort"];
+  /** The selected cover opens into wide art. */
+  libraryWide: boolean;
   /** Choosing a game starts it. Off opens its page first. */
   instantLaunch: boolean;
   clock24: boolean;
@@ -60,12 +64,19 @@ export interface Settings {
   testVersions?: boolean;
 }
 
+export const SORTS: { data: Settings["sort"]; label: string }[] = [
+  { data: "recent", label: "Recently played" },
+  { data: "name", label: "Name" },
+  { data: "playtime", label: "Most played" },
+];
+
 export const DEFAULTS: Settings = {
   enabled: true,
   look: "ps5",
   source: "installed",
   sort: "recent",
   library: false,
+  libraryWide: false,
   instantLaunch: true,
   clock24: false,
   cards: true,

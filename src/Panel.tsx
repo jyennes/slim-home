@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Icon } from "./home/icons";
 import { paletteKey, PALETTES, paletteOf } from "./home/palettes";
 import { lastError } from "./HomeSwitch";
-import { floating, Settings, updateSettings, useSettings } from "./settings";
+import { floating, Settings, SORTS, updateSettings, useSettings } from "./settings";
 import { Support } from "./Support";
 import { check, CURRENT, offer, setTestVersions, useUpdate } from "./update/updater";
 
@@ -11,11 +11,6 @@ const SOURCES: { data: Settings["source"]; label: string }[] = [
   { data: "installed", label: "Installed" },
   { data: "all", label: "All games" },
   { data: "favorites", label: "Favorites" },
-];
-const SORTS: { data: Settings["sort"]; label: string }[] = [
-  { data: "recent", label: "Recently played" },
-  { data: "name", label: "Name" },
-  { data: "playtime", label: "Most played" },
 ];
 
 const LOOKS: { data: Settings["look"]; label: string }[] = [
@@ -125,7 +120,7 @@ export function Panel() {
   // Decided when the panel opens, so nothing above moves while the controller is on it.
   const { update } = useUpdate();
   const [updateFirst] = useState(!!update);
-  const toggle = (key: "enabled" | "library" | "instantLaunch" | "clock24" | "cards" | "media" | "shortcuts" | "buttons" | "footer" | "floatMenus" | "floatBar" | "floatPrompts" | "floatSides" | "floatOptions" | "gamePage" | "galleryAngled" | "autoUpdate", label: string) => (
+  const toggle = (key: "enabled" | "library" | "libraryWide" | "instantLaunch" | "clock24" | "cards" | "media" | "shortcuts" | "buttons" | "footer" | "floatMenus" | "floatBar" | "floatPrompts" | "floatSides" | "floatOptions" | "gamePage" | "galleryAngled" | "autoUpdate", label: string) => (
     <PanelSectionRow>
       <ToggleField label={label} checked={settings[key]} onChange={(on: boolean) => updateSettings({ [key]: on })} />
     </PanelSectionRow>
@@ -180,8 +175,16 @@ export function Panel() {
         <DropdownItem label="Sort by" rgOptions={SORTS} selectedOption={settings.sort} onChange={(o) => updateSettings({ sort: o.data })} />
       </PanelSectionRow>
       {toggle("instantLaunch", "Launch games instantly")}
-      {toggle("library", "Slim Library page")}
+    </PanelSection>
+    <PanelSection title="Library">
+      {toggle("library", "Wall library")}
       {settings.library && lastError.library && <PanelSectionRow><div style={{ fontSize: 12, color: "#ffb4a8" }}>Showing Steam's Library because ours failed: {lastError.library}</div></PanelSectionRow>}
+      {settings.library && <>
+        <PanelSectionRow>
+          <DropdownItem label="Sort by" rgOptions={SORTS} selectedOption={settings.librarySort ?? settings.sort} onChange={(o) => updateSettings({ librarySort: o.data })} />
+        </PanelSectionRow>
+        {toggle("libraryWide", "Widen selected game")}
+      </>}
     </PanelSection>
     <PanelSection title="Display">
       {toggle("gamePage", "Full-art game page")}

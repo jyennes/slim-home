@@ -78,8 +78,10 @@ export function sortGames(games: Game[], sort: Settings["sort"]): Game[] {
   return [...games].sort(compare);
 }
 
-/** Reads the library, or returns undefined while Steam's stores are unavailable. */
-export function readLibrary({ source, sort }: Pick<Settings, "source" | "sort">): Library | undefined {
+const ids = (apps: Loose[] | undefined) => new Set((apps ?? []).map((app) => Number(app?.appid)));
+
+/** Every game and app that is not hidden, in no order. Undefined while Steam's stores are unavailable. */
+function readAll(): Game[] | undefined {
   const lists = [
     collection("type-games"),
     members(attempt(() => steam.collections?.allGamesCollection)),
@@ -87,21 +89,64 @@ export function readLibrary({ source, sort }: Pick<Settings, "source" | "sort">)
   ].filter((list): list is Loose[] => !!list);
   if (!lists.length) return undefined;
 
-  const hidden = new Set((collection("hidden") ?? []).map((app) => Number(app?.appid)));
-  const favorites = new Set((collection("favorite") ?? []).map((app) => Number(app?.appid)));
+  const hidden = ids(collection("hidden"));
   const all = new Map<number, Game>();
   for (const app of lists.flat()) {
     if (all.has(Number(app?.appid))) continue;
     const game = toGame(app);
     if (game && !hidden.has(game.appid) && app.visible_in_game_list !== false) all.set(game.appid, game);
   }
+  return [...all.values()];
+}
 
-  const everything = [...all.values()];
+/** Reads the games for Home, or returns undefined while Steam's stores are unavailable. */
+export function readLibrary({ source, sort }: Pick<Settings, "source" | "sort">): Library | undefined {
+  const everything = readAll();
+  if (!everything) return undefined;
+  const favorites = ids(collection("favorite"));
   const wanted = (game: Game) =>
     source === "all" || (source === "favorites" ? favorites.has(game.appid) : game.installed);
   return {
     games: sortGames(everything.filter((g) => g.kind === "game" && wanted(g)), sort),
     apps: sortGames(everything.filter((g) => g.kind === "app" && g.installed), "name"),
+  };
+}
+
+export interface Group {
+  id: string;
+  name: string;
+  games: Game[];
+}
+
+/** The lists of our Library page. Installed has non-Steam games too. */
+export interface Shelves extends Record<"installed" | "deck" | "favorites" | "shortcuts" | "all", Game[]> {
+  collections: Group[];
+}
+
+/** These have a tab of their own, or none in Steam's Library either. */
+const NOT_COLLECTIONS = ["favorite", "hidden", "uncategorized"];
+
+export function readShelves(sort: Settings["sort"]): Shelves | undefined {
+  const everything = readAll();
+  if (!everything) return undefined;
+  const games = sortGames(everything.filter((g) => g.kind === "game"), sort);
+  const apps = sortGames(everything.filter((g) => g.kind === "app" && g.installed), "name");
+  const every = [...games, ...apps];
+  const within = (apps: Loose[] | undefined) => {
+    const wanted = ids(apps);
+    return every.filter((game) => wanted.has(game.appid));
+  };
+  const own = attempt(() => Array.from(steam.collections?.userCollections ?? []) as Loose[]) ?? [];
+  return {
+    installed: every.filter((g) => g.installed),
+    deck: within(collection("deck-games") ?? members(attempt(() => steam.collections?.deckGamesCollection))),
+    favorites: within(collection("favorite")),
+    shortcuts: games.filter((g) => g.shortcut),
+    all: every,
+    collections: own
+      .map((c) => ({ id: String(attempt(() => c.id) ?? ""), name: String(attempt(() => c.displayName) ?? ""), games: within(members(c)) }))
+      .filter(({ id, name, games }) => id && name && games.length && !NOT_COLLECTIONS.includes(id))
+      .sort((a, b) => a.name.localeCompare(b.name)),
   };
 }
 
@@ -111,11 +156,13 @@ export function neighbour(games: Game[], appid: number | undefined, by: 1 | -1):
   return index < 0 ? games.at(by > 0 ? 0 : -1) : games[index + by];
 }
 
+const signature = (games: Game[]) =>
+  games.map((g) => [g.appid, g.name, g.installed, g.playtime, g.recentPlaytime, g.lastPlayed, g.reviewPercent, g.sizeOnDisk].join(":")).join("|");
 /** Changes only when something visible on the home would change. */
-export const librarySignature = (lib: Library) =>
-  [...lib.games, ...lib.apps]
-    .map((g) => [g.appid, g.name, g.installed, g.playtime, g.recentPlaytime, g.lastPlayed, g.reviewPercent, g.sizeOnDisk].join(":"))
-    .join("|");
+export const librarySignature = (lib: Library) => signature([...lib.games, ...lib.apps]);
+/** The same for our Library page. Every game is in `all`, so the other lists only need their members. */
+export const shelvesSignature = ({ all, deck, favorites, collections }: Shelves) =>
+  JSON.stringify([signature(all), ...[deck, favorites, ...collections.map((c) => c.games)].map((list) => list.map((g) => g.appid)), collections.map((c) => [c.id, c.name])]);
 
 export function achievementsOf(game: Game): { unlocked: number; total: number } | undefined {
   if (game.shortcut) return undefined;

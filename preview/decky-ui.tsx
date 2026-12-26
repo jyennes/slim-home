@@ -10,12 +10,12 @@ const KEYS: Record<string, [string, number]> = {
   x: ["onSecondaryButton", 3], y: ["onOptionsButton", 4], m: ["onMenuButton", 14],
 };
 
-export function Focusable({ children, autoFocus, noFocusRing, onGamepadDirection, onButtonDown, onOKButton, onSecondaryButton, onOptionsButton, onMenuButton, onOKActionDescription, onOptionsActionDescription, ...rest }: any) {
+export function Focusable({ children, autoFocus, noFocusRing, onGamepadDirection, onButtonDown, onOKButton, onSecondaryButton, onOptionsButton, onMenuButton, onOKActionDescription, onOptionsActionDescription, onSecondaryActionDescription, ...rest }: any) {
   const el = useRef<HTMLDivElement>(null);
   // Like Steam, keep the first render's handlers.
   const first = useRef<any>({ onGamepadDirection, onButtonDown, onOKButton, onSecondaryButton, onOptionsButton, onMenuButton });
   useEffect(() => { if (autoFocus) el.current?.focus(); }, []);
-  useEffect(() => { document.querySelector("#hints")!.textContent = `Ⓐ ${onOKActionDescription}   Ⓨ ${onOptionsActionDescription}`; });
+  useEffect(() => { document.querySelector("#hints")!.textContent = `Ⓐ ${onOKActionDescription}   ${onSecondaryActionDescription ? `Ⓧ ${onSecondaryActionDescription}   ` : ""}Ⓨ ${onOptionsActionDescription}`; });
   return (
     <div {...rest} ref={el} tabIndex={0} onKeyDown={(e) => {
       const [name, button] = KEYS[e.key] ?? [];

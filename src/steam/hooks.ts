@@ -2,13 +2,13 @@ import { useEffect, useState } from "react";
 import type { Settings } from "../settings";
 import { clearArtwork } from "./artwork";
 import { attempt, steam } from "./globals";
-import { Library, librarySignature, readLibrary } from "./library";
+import { librarySignature, readLibrary, readShelves, shelvesSignature } from "./library";
 
 const GIVE_UP_AFTER = 10_000;
 
-/** The library, kept current while visible. Undefined until Steam has loaded it. */
-export function useLibrary({ source, sort }: Pick<Settings, "source" | "sort">, visible: boolean): Library | undefined {
-  const [library, setLibrary] = useState<Library>();
+/** A reading of Steam's library, kept current while visible, and read again when `key` changes. Undefined until Steam has loaded it. */
+function useKept<T>(key: string, visible: boolean, read: () => T | undefined, signature: (value: T) => string, empty: (value: T) => boolean): T | undefined {
+  const [value, setValue] = useState<T>();
   const [unavailable, setUnavailable] = useState(false);
 
   useEffect(() => {
@@ -17,20 +17,28 @@ export function useLibrary({ source, sort }: Pick<Settings, "source" | "sort">, 
     const started = Date.now();
     let timer: ReturnType<typeof setTimeout>;
     const refresh = () => {
-      const next = readLibrary({ source, sort });
-      if (next) setLibrary((old) => (old && librarySignature(old) === librarySignature(next) ? old : next));
+      const next = read();
+      if (next) setValue((old) => (old && signature(old) === signature(next) ? old : next));
       else if (Date.now() - started > GIVE_UP_AFTER) return setUnavailable(true);
       // Right after login Steam reports an empty library for a few seconds.
-      timer = setTimeout(refresh, next?.games.length ? 30_000 : next ? 4000 : 500);
+      timer = setTimeout(refresh, !next ? 500 : empty(next) ? 4000 : 30_000);
     };
     refresh();
     return () => clearTimeout(timer);
-  }, [source, sort, visible]);
+  }, [key, visible]);
 
-  // Caught by the boundary around the home, which shows Steam's own home instead.
+  // Caught by the boundary around the page, which shows Steam's own instead.
   if (unavailable) throw new Error("Steam's library could not be read. A Steam update may have changed it.");
-  return library;
+  return value;
 }
+
+/** The games on Home. */
+export const useLibrary = ({ source, sort }: Pick<Settings, "source" | "sort">, visible: boolean) =>
+  useKept(`${source} ${sort}`, visible, () => readLibrary({ source, sort }), librarySignature, (library) => !library.games.length);
+
+/** The lists of our Library page. Changing `tab` reads them again, so that a new favorite is there at once. */
+export const useShelves = (sort: Settings["sort"], tab: string, visible: boolean) =>
+  useKept(`${sort} ${tab}`, visible, () => readShelves(sort), shelvesSignature, (shelves) => !shelves.all.length);
 
 export function useClock(visible: boolean): Date {
   const [now, setNow] = useState(() => new Date());

@@ -29,7 +29,9 @@ const apps = Array.from({ length: count }, (_, i) => ({
 const software = { appid: 8000001, app_type: 2, display_name: "Pixel Editor", installed: true, i: 20 };
 if (!query.has("broken")) {
   const favorites = query.has("nofavorites") ? [] : apps.slice(0, 3);
-  g.collectionStore = { GetCollection: (id: string) => id === "type-games" ? { allApps: apps } : id === "favorite" ? { allApps: favorites } : undefined, allAppsCollection: { allApps: [...apps, software] } };
+  g.collectionStore = { GetCollection: (id: string) => id === "type-games" ? { allApps: apps } : id === "favorite" ? { allApps: favorites } : id === "deck-games" ? { allApps: apps.filter((a) => a.i % 3 === 0) } : undefined,
+    userCollections: query.has("nocollections") ? [] : ["Cozy evenings", "Co-op with friends", "Finish these first", "RPG", "Short games", "Roguelikes and other things to play again"].map((displayName, n) => ({ id: `uc-${n}`, displayName, allApps: apps.filter((a) => a.i % (n + 2) === 1) })),
+    allAppsCollection: { allApps: [...apps, software] } };
 }
 if (query.has("brokenlibrary")) {
   const get = g.collectionStore;

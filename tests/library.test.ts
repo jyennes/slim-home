@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test, { beforeEach } from "node:test";
-import { neighbour, achievementsOf, readLibrary, toGame } from "../src/steam/library.ts";
+import { neighbour, achievementsOf, readLibrary, readShelves, toGame } from "../src/steam/library.ts";
 import * as format from "../src/home/format.ts";
 
 const g = globalThis as any;
@@ -33,6 +33,28 @@ test("filters by source and leaves out hidden games, tools and duplicates", () =
 test("non-Steam and installed games are in one list", () => {
   steam([app(1), app(2, { app_type: 1073741824, installed: false }), app(3, { installed: false })]);
   assert.deepEqual(names("installed", "name"), [1, 2]);
+});
+test("the Library page has Steam's tabs, with non-Steam games among the installed ones", () => {
+  const apps = [app(1), app(2, { installed: false }), app(3, { app_type: 1073741824 }), app(4), app(5, { app_type: 2 })];
+  steam(apps, { hidden: [app(4)], favorite: [app(2)], "deck-games": [app(1), app(4)] });
+  g.collectionStore.userCollections = [
+    { id: "favorite", displayName: "Favorites", allApps: [app(2)] },
+    { id: "uc-2", displayName: "RPG", allApps: [app(1), app(4), app(3)] },
+    { id: "uc-1", displayName: "Co-op", allApps: [app(2)] },
+    { id: "uc-3", displayName: "Only hidden", allApps: [app(4)] },
+    { get id() { throw new Error("changed"); } },
+  ];
+  const { collections, ...lists } = readShelves("name")!;
+  const only = (games: any[]) => games.map((x) => x.appid);
+  assert.deepEqual(Object.fromEntries(Object.entries(lists).map(([id, games]) => [id, only(games)])), { installed: [1, 3, 5], deck: [1], favorites: [2], shortcuts: [3], all: [1, 2, 3, 5] });
+  assert.deepEqual(collections.map((c) => [c.name, only(c.games)]), [["Co-op", [2]], ["RPG", [1, 3]]]);
+});
+test("the Library page works without collections, and tells missing stores from empty ones", () => {
+  assert.equal(readShelves("name"), undefined);
+  steam([app(1)]);
+  assert.deepEqual(readShelves("name")!.collections, []);
+  Object.defineProperty(g.collectionStore, "userCollections", { get() { throw new Error("changed"); } });
+  assert.equal(readShelves("name")!.installed.length, 1);
 });
 test("sorts by recent, name and playtime", () => {
   steam([
