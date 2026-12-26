@@ -93,7 +93,9 @@ function findFooter(doc: Document): HTMLElement[] {
   const { innerWidth = 1280, innerHeight = 800 } = doc.defaultView ?? {};
   return Array.from(doc.querySelectorAll<HTMLElement>('[id="Footer"]')).filter((el) => {
     const box = el.getBoundingClientRect();
-    return box.width >= innerWidth * 0.8 && box.height > 0 && box.height <= 110 && Math.abs(box.bottom - innerHeight) <= 4 && !el.closest("[data-slim-home]");
+    // With floating prompts it is only as wide as what is in it, in the middle.
+    const placed = box.width >= innerWidth * 0.8 || Math.abs(box.left + box.right - innerWidth) <= 8;
+    return placed && box.height > 0 && box.height <= 110 && Math.abs(box.bottom - innerHeight) <= 4 && !el.closest('[data-slim-home], [id^="QuickAccess"]');
   });
 }
 

@@ -34,6 +34,7 @@ export const PALETTES: Palette[] = [
 /** The plain backgrounds of the Dock and Mosaic looks, the same in every set. On light, a set's glow takes the place of its accent. */
 export const PLAIN_COLOURS = {
   dark: { back: "42, 43, 47", text: "255, 255, 255", dim: "200, 203, 210" },
+  oled: { back: "0, 0, 0", text: "255, 255, 255", dim: "200, 203, 210" },
   light: { back: "235, 236, 239", text: "38, 40, 46", dim: "84, 88, 98" },
 };
 

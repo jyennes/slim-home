@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { type Button, focusedIndex, type NavContext, type NavState, scrollRow, step } from "../src/home/nav.ts";
+import { type Button, focusedIndex, type NavContext, type NavState, placesAround, scrollRow, step, turnTo, wrap } from "../src/home/nav.ts";
 
 const ctx: NavContext = {
   keys: { games: ["1", "2", "3", "library"], media: ["screenshots", "downloads"] },
@@ -117,4 +117,26 @@ test("in a grid, up and down move between tiles before leaving it, and bumpers t
   assert.equal(run(["r1"], start, c).focus.games, "3");
   assert.equal(step(start, "l1", c).sound, undefined);
   assert.equal(run(["down", "down", "r1"], start, c).zone, "top");
+});
+test("a row that loops goes on past both ends", () => {
+  const loop = { ...ctx, loop: true };
+  assert.equal(run(["left"], start, loop).focus.games, "library");
+  assert.equal(run(["left", "right"], start, loop).focus.games, "1");
+  assert.equal(run(Array(5).fill("right"), start, loop).focus.games, "2");
+});
+test("a looping row turns the short way, one place at a time", () => {
+  assert.equal(turnTo(0, 9, 10), -1);
+  assert.equal(turnTo(9, 0, 10), 10);
+  assert.equal(turnTo(-1, 0, 10), 0);
+  assert.equal(turnTo(12, 5, 10), 15);
+  assert.equal(turnTo(0, 1, 3), 1);
+  assert.equal(turnTo(0, 2, 3), -1);
+});
+test("a looping row has tiles at both sides and none twice", () => {
+  assert.deepEqual(placesAround(0, 20, 4), [-4, -3, -2, -1, 0, 1, 2, 3, 4]);
+  for (let count = 3; count < 12; count++) for (const at of [-7, 0, 5]) {
+    const places = placesAround(at, count, 4), tiles = places.map((place) => wrap(place, count));
+    assert.equal(new Set(tiles).size, tiles.length);
+    assert.ok(places[0] < at && places[places.length - 1] > at);
+  }
 });

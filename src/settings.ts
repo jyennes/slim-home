@@ -25,10 +25,20 @@ export interface Settings {
   cinemaBottom: "progress" | "details" | "none";
   /** Behind the games in the Dock look: the selected game's art, or a plain colour. */
   dockBackground: "art" | "dark" | "light";
-  /** Behind the tiles in the Mosaic look: dotted paper, light or dark, or the selected game's art. */
-  mosaicBackground: "light" | "dark" | "art";
-  /** The Gallery look: the selected game in the middle over blurred art, or covers along the bottom under sharp art. */
+  /** Colours of everything but the games in the Mosaic look. OLED is black, so those pixels are off. */
+  mosaicTheme: "light" | "dark" | "oled";
+  /** Behind the tiles in the Mosaic look, in any theme: dotted paper, or the selected game's art. */
+  mosaicBackground: "plain" | "blurred" | "sharp";
+  /** The Gallery look: the selected game in the middle, or covers along the bottom under sharp art. */
   galleryLayout: "shelf" | "banner";
+  /** The art behind the shelf. The banner's is always sharp. */
+  galleryBackground: "blurred" | "sharp";
+  /** Menus as floating pills and cards, in any look: Home's own buttons, Steam's button prompts, the Steam menu and Quick
+   * Access, and the options of a game. */
+  floatBar: boolean;
+  floatPrompts: boolean;
+  floatSides: boolean;
+  floatOptions: boolean;
   /** Steam's footer bar, with its button prompts. */
   footer: boolean;
   /** Full-screen art on Steam's game page. */
@@ -61,8 +71,14 @@ export const DEFAULTS: Settings = {
   cinemaBar: "xbox",
   cinemaBottom: "progress",
   dockBackground: "art",
-  mosaicBackground: "light",
+  mosaicTheme: "light",
+  mosaicBackground: "plain",
   galleryLayout: "shelf",
+  galleryBackground: "blurred",
+  floatBar: false,
+  floatPrompts: false,
+  floatSides: false,
+  floatOptions: false,
   footer: true,
   gamePage: true,
   palette: "midnight",
@@ -86,6 +102,11 @@ export function upgrade({ hints, xboxCards, tileStats, cinemaProgress, ...saved 
   // What is at the bottom was on / off settings until the last test versions of 0.8.0.
   if (xboxCards === false) saved.xboxBottom ??= tileStats ? "stats" : "none";
   if (cinemaProgress === false) saved.cinemaBottom ??= "none";
+  // Mosaic's theme and background were one setting in its first test versions. Art was always dark.
+  if (["light", "dark", "art"].includes(saved.mosaicBackground)) {
+    saved.mosaicTheme ??= saved.mosaicBackground === "light" ? "light" : "dark";
+    saved.mosaicBackground = saved.mosaicBackground === "art" ? "sharp" : "plain";
+  }
   // 0.4.0 called the footer setting "hints".
   return { ...DEFAULTS, ...(typeof hints === "boolean" && { footer: hints }), ...saved };
 }

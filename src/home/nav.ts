@@ -22,6 +22,8 @@ export interface NavContext {
   topCount: number;
   /** The top bar is under the row instead, as a dock. */
   dock?: boolean;
+  /** The row has no ends: the last tile comes before the first. */
+  loop?: boolean;
   /** Tiles are in a grid with pages, and not in a row. Both give the next tile, or undefined at an edge. */
   grid?: {
     move: (index: number, way: "up" | "down" | "left" | "right") => number | undefined;
@@ -53,6 +55,23 @@ export function focusedIndex(state: NavState, keys: Record<Tab, string[]>): numb
 /** For a row that stands still: the first tile to show, moved only as far as it takes to fit the selected one. */
 export function scrollRow(first: number, selected: number, count: number, shown: number): number {
   return clamp(Math.min(Math.max(first, selected - shown + 1), selected), count - shown);
+}
+
+/** Fewer tiles than this cannot go round: there would be none for one of the sides. */
+export const LOOP_LEAST = 3;
+export const wrap = (n: number, count: number) => ((n % count) + count) % count;
+
+/** For a row with no ends. Places are counted without wrapping, so that a tile keeps its place while the row turns past the last one.
+ * Gives the selected tile's new place: the nearest one to `at` that shows it. */
+export function turnTo(at: number, selected: number, count: number): number {
+  const ahead = wrap(selected - at, count);
+  return at + (ahead > count / 2 ? ahead - count : ahead);
+}
+
+/** The places to draw around `at`: up to `reach` at each side, and no tile twice. */
+export function placesAround(at: number, count: number, reach: number): number[] {
+  const before = Math.min(reach, Math.floor((count - 1) / 2)), after = Math.min(reach, Math.floor(count / 2));
+  return Array.from({ length: before + after + 1 }, (_, i) => at - before + i);
 }
 
 export function step(state: NavState, button: Button, ctx: NavContext): NavResult {
@@ -98,7 +117,7 @@ export function step(state: NavState, button: Button, ctx: NavContext): NavResul
       if (by) {
         const list = ctx.keys[state.tab];
         const index = focusedIndex(state, ctx.keys);
-        const next = clamp(index + by, list.length - 1);
+        const next = ctx.loop ? wrap(index + by, list.length) : clamp(index + by, list.length - 1);
         return next === index ? stay : toTile(next);
       }
       if (button === (ctx.dock ? "down" : "up")) return !ctx.topCount ? stay : to({ zone: "top", top: Math.max(0, ctx.tabs.indexOf(state.tab)) });

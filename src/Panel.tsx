@@ -54,15 +54,25 @@ const DOCK_BACKGROUNDS: { data: Settings["dockBackground"]; label: string }[] = 
   { data: "light", label: "Light" },
 ];
 
-const MOSAIC_BACKGROUNDS: { data: Settings["mosaicBackground"]; label: string }[] = [
+const MOSAIC_THEMES: { data: Settings["mosaicTheme"]; label: string }[] = [
   { data: "light", label: "Light" },
   { data: "dark", label: "Dark" },
-  { data: "art", label: "Game art" },
+  { data: "oled", label: "OLED black" },
+];
+const MOSAIC_BACKGROUNDS: { data: Settings["mosaicBackground"]; label: string }[] = [
+  { data: "plain", label: "Plain" },
+  { data: "blurred", label: "Blurred art" },
+  { data: "sharp", label: "Sharp art" },
 ];
 
 const GALLERY_LAYOUTS: { data: Settings["galleryLayout"]; label: string }[] = [
   { data: "shelf", label: "Shelf" },
   { data: "banner", label: "Banner" },
+];
+
+const GALLERY_BACKGROUNDS: { data: Settings["galleryBackground"]; label: string }[] = [
+  { data: "blurred", label: "Blurred art" },
+  { data: "sharp", label: "Sharp art" },
 ];
 
 const COLOURS = PALETTES.map(({ id, name }) => ({ data: id, label: name }));
@@ -114,12 +124,12 @@ export function Panel() {
   // Decided when the panel opens, so nothing above moves while the controller is on it.
   const { update } = useUpdate();
   const [updateFirst] = useState(!!update);
-  const toggle = (key: "enabled" | "instantLaunch" | "clock24" | "cards" | "media" | "shortcuts" | "buttons" | "footer" | "gamePage" | "autoUpdate", label: string) => (
+  const toggle = (key: "enabled" | "instantLaunch" | "clock24" | "cards" | "media" | "shortcuts" | "buttons" | "footer" | "floatBar" | "floatPrompts" | "floatSides" | "floatOptions" | "gamePage" | "autoUpdate", label: string) => (
     <PanelSectionRow>
       <ToggleField label={label} checked={settings[key]} onChange={(on: boolean) => updateSettings({ [key]: on })} />
     </PanelSectionRow>
   );
-  const choice = (key: "xboxBar" | "xboxBottom" | "cinemaBar" | "cinemaBottom" | "dockBackground" | "mosaicBackground" | "galleryLayout", label: string, choices: { data: string; label: string }[]) => (
+  const choice = (key: "xboxBar" | "xboxBottom" | "cinemaBar" | "cinemaBottom" | "dockBackground" | "mosaicTheme" | "mosaicBackground" | "galleryLayout" | "galleryBackground", label: string, choices: { data: string; label: string }[]) => (
     <PanelSectionRow>
       <DropdownItem label={label} rgOptions={choices} selectedOption={settings[key]} onChange={(o) => updateSettings({ [key]: o.data })} />
     </PanelSectionRow>
@@ -145,13 +155,15 @@ export function Panel() {
         <ButtonItem layout="below" onClick={() => setOptions(!options)}>{options ? `Hide ${optionsName}` : optionsName}</ButtonItem>
       </PanelSectionRow>
       {options && <>
-        {xbox && choice("xboxBar", "Top bar", XBOX_BARS)}
+        {xbox && !settings.floatBar && choice("xboxBar", "Top bar", XBOX_BARS)}
         {xbox && choice("xboxBottom", "Bottom", XBOX_BOTTOMS)}
         {cinema && choice("cinemaBar", "Top bar", CINEMA_BARS)}
         {cinema && choice("cinemaBottom", "Bottom", CINEMA_BOTTOMS)}
         {dock && choice("dockBackground", "Background", DOCK_BACKGROUNDS)}
+        {mosaic && choice("mosaicTheme", "Theme", MOSAIC_THEMES)}
         {mosaic && choice("mosaicBackground", "Background", MOSAIC_BACKGROUNDS)}
         {gallery && choice("galleryLayout", "Layout", GALLERY_LAYOUTS)}
+        {gallery && settings.galleryLayout === "shelf" && choice("galleryBackground", "Background", GALLERY_BACKGROUNDS)}
         {ps5 && toggle("media", "Media tab")}
         {ps5 && toggle("shortcuts", "Library and Store buttons")}
         {ps5 && toggle("buttons", "Play and options buttons")}
@@ -171,6 +183,13 @@ export function Panel() {
       {toggle("gamePage", "Full-art game page")}
       {toggle("footer", "Steam footer")}
       {toggle("clock24", "24-hour clock")}
+    </PanelSection>
+    <PanelSection title="Floating menus">
+      {/* The Gallery look always has this bar. */}
+      {!gallery && toggle("floatBar", "Home buttons")}
+      {toggle("floatPrompts", "Button prompts")}
+      {toggle("floatSides", "Steam menu and Quick Access")}
+      {toggle("floatOptions", "Options menu")}
     </PanelSection>
     <PanelSection title="Updates">
       <CheckButton />

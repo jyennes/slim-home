@@ -1,4 +1,5 @@
-// The Gallery look: portrait covers and little else. "shelf" keeps the selected game in the middle, over its art, blurred.
+// The Gallery look: portrait covers and little else. "shelf" keeps the selected game in the middle, over its art, and goes round
+// so that there are games at both sides.
 // "banner" has the art sharp, with the covers along the bottom. Home.tsx does the work; this is only layout. Sizes are in u() units.
 import type { Settings } from "../settings";
 import type { Game } from "../steam/library";
@@ -20,8 +21,8 @@ const tall = (width: number) => width * 1.5;
 export const galleryPitch = (layout: Layout) => (layout === "shelf" ? SHELF.small + SHELF.gap : BANNER.small + BANNER.gap);
 /** Whole covers that fit in the banner's row, which stands still. The shelf moves instead, so it has no such number. */
 export const galleryShown = (layout: Layout) => (layout === "shelf" ? 0 : 7);
-/** The covers to draw on the shelf: those on screen, and one ready to slide in at each side. */
-export const shelfRange = (selected: number) => [selected - 4, selected + 4];
+/** Covers to draw at each side of the selected one on the shelf: those on screen, and one ready to slide in. */
+export const SHELF_REACH = 4;
 
 export function gallerySpot(layout: Layout, index: number, selected: number, first: number): TileSpot {
   const { big, small } = layout === "shelf" ? SHELF : BANNER;
@@ -72,7 +73,8 @@ export function GalleryInfo({ game, title, note }: { game?: Game; title: string;
 const shelf = ".sh-stage[data-layout=shelf]";
 const banner = ".sh-stage[data-layout=banner]";
 
-export const GALLERY_CSS = `
+/** Also used by the other looks, from floating.ts. */
+export const BAR_CSS = `
 /* Translucent, not a live blur of what is behind it, which would slow the home. */
 .sh-top { top: ${u(14)}; left: auto; right: ${u(20)}; height: ${u(44)}; gap: ${u(4)}; padding: 0 ${u(6)}; border-radius: ${u(22)}; background: rgba(var(--sh-shade), .58); box-shadow: inset 0 0 0 ${u(1)} rgba(255,255,255,.14); }
 .gl-icon { position: relative; width: ${u(36)}; height: ${u(36)}; border-radius: 50%; display: grid; place-items: center; }
@@ -83,8 +85,13 @@ export const GALLERY_CSS = `
 .sh-status { margin: 0 ${u(10)}; gap: ${u(16)}; font-size: ${u(19)}; }
 .sh-battery { color: inherit; }
 .gl-avatar { width: ${u(32)}; height: ${u(32)}; border-radius: 50%; object-fit: cover; }
+`;
 
+export const GALLERY_CSS = `
+${BAR_CSS}
 .sh-shade { background: linear-gradient(180deg, rgba(var(--sh-shade), .4), transparent 20%, transparent 40%, rgba(var(--sh-shade), .88) 68%, rgb(var(--sh-shade))); }
+/* Sharp art on the shelf: darker behind the row, so that the covers stand out. */
+${shelf} .sh-shade { background: linear-gradient(180deg, rgba(var(--sh-shade), .5), rgba(var(--sh-shade), .3) 25%, rgba(var(--sh-shade), .4) 55%, rgba(var(--sh-shade), .9) 80%, rgb(var(--sh-shade))); }
 /* The blurred art is over the sharp art, and fades to show it when a game starts. */
 .gl-soft { position: absolute; inset: 0; transition: opacity .3s; }
 .gl-soft canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; animation: sh-in .25s ease-out both; }
@@ -101,6 +108,8 @@ ${banner} .sh-tile { border-radius: ${u(12)}; }
 ${banner} .sh-tile::before { border-radius: ${u(15)}; }
 /* Covers that are not selected are dimmed. */
 .sh-tile::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: rgba(var(--sh-shade), .5); transition: opacity .2s; }
+/* When the shelf goes round, a cover leaves one side and comes in at the other. */
+${shelf} .sh-tile { animation: sh-in .2s ease-out; }
 .sh-tile[data-selected=true]::after { opacity: 0; }
 .sh-art { box-shadow: 0 ${u(8)} ${u(22)} rgba(0,0,0,.4); }
 .sh-art img { object-position: 50% 50%; }

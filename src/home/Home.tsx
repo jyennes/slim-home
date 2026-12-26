@@ -10,7 +10,7 @@ import { onHomePage, useHiddenFooter, useHiddenTopBar, useSideMenuOpen, useVisib
 import { closeCover, showCover } from "./cover";
 import * as format from "./format";
 import { Icon } from "./icons";
-import { Button, focusedIndex, NavContext, NavState, scrollRow, step, Tab, TABS } from "./nav";
+import { Button, focusedIndex, LOOP_LEAST, NavContext, NavState, placesAround, scrollRow, step, Tab, TABS, turnTo, wrap } from "./nav";
 import { Backdrop, GameFacts, Logo, PS5_PITCH, ps5Spot, Tile, TileItem, TopItem } from "./parts";
 import { paletteKey, paletteOf, paletteVars } from "./palettes";
 import { CSS } from "./styles";
@@ -19,7 +19,8 @@ import { CINEMA_CSS, CinemaInfo, CinemaProgress, CINEMA_PITCH, cinemaRange, cine
 import { Dock, DOCK_CSS, DockCaption, DockName, DOCK_PITCH, DOCK_SHOWN, dockSpot } from "./dock";
 import { neighbourOf, turnPage } from "./grid";
 import { MOSAIC_CSS, MOSAIC_PITCH, MosaicFoot, mosaicRange, mosaicSpot, MosaicTop, Wells } from "./mosaic";
-import { GALLERY_CSS, GalleryInfo, galleryPitch, galleryShown, gallerySpot, GalleryTop, shelfRange } from "./gallery";
+import { FLOAT_BAR_CSS, FLOAT_DOCK_CSS } from "./floating";
+import { GALLERY_CSS, GalleryInfo, galleryPitch, galleryShown, gallerySpot, GalleryTop, SHELF_REACH } from "./gallery";
 import { SHOWN, TileStats, TOP_CSS, XBOX_CSS, XBOX_PITCH, xboxSpot, XboxTop } from "./xbox";
 
 const BUTTONS: Partial<Record<GamepadButton, Button>> = {
@@ -89,6 +90,8 @@ const NO_ITEMS: TopItem[] = [];
 // Kept outside the component so focus survives leaving the home and coming back.
 let remembered: NavState = { zone: "row", tab: "games", focus: { games: "", media: "" }, top: 0, action: 0, card: 0 };
 let firstShown = 0;
+/** The selected tile's place on a shelf that goes round. */
+let shelfAt = 0;
 
 export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
   const settings = useSettings();
@@ -104,7 +107,10 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
   const docked = dock || mosaic;
   /** Tiles that fit, in the looks where the row stands still while the selection moves along it. */
   const shown = xbox ? SHOWN : dock ? DOCK_SHOWN : gallery ? galleryShown(layout) : 0;
-  const bar = ps5 ? "ps5" : xbox ? settings.xboxBar : docked ? "dock" : gallery ? "gallery" : settings.cinemaBar;
+  const ownBar = ps5 ? "ps5" : xbox ? settings.xboxBar : docked ? "dock" : gallery ? "gallery" : settings.cinemaBar;
+  /** The Gallery look's bar in another look. With tabs, they stay at the left. The dock stays where it is. */
+  const float = settings.floatBar && !gallery && ownBar !== "none";
+  const bar = float && (ownBar === "xbox" || ownBar === "text") ? "gallery" : ownBar;
   /** The Xbox bar, with buttons or words. */
   const xboxBar = bar === "xbox" || bar === "text";
   // The PS5 look can hide parts of its bar. In the Cinema look the bar is whole.
@@ -122,11 +128,11 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
   const now = useClock(visible);
   const battery = useBattery();
   const library = useLibrary(settings, visible);
-  const profile = useProfile((xboxBar || docked || gallery) && visible);
+  const profile = useProfile((xboxBar || docked || gallery || float) && visible);
 
   const [saved, setNav] = useState(remembered);
   const tabs = bar !== "ps5" ? NO_TABS : media ? TABS : ONLY_GAMES;
-  const topItems = bar === "none" ? NO_ITEMS : bar === "text" ? TEXT_TOP : xboxBar || docked ? FULL_TOP : gallery ? GALLERY_TOP : shortcuts ? [...SHORTCUTS, ...TOP_ICONS] : TOP_ICONS;
+  const topItems = bar === "none" ? NO_ITEMS : bar === "text" ? TEXT_TOP : xboxBar || docked ? FULL_TOP : bar === "gallery" ? GALLERY_TOP : shortcuts ? [...SHORTCUTS, ...TOP_ICONS] : TOP_ICONS;
   const topCount = tabs.length + topItems.length;
   // Settings can take away the part of the screen that was selected.
   const nav: NavState = {
@@ -161,6 +167,8 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
   const selected = focusedIndex(nav, keys);
   const item = tiles[selected];
   if (shown) firstShown = scrollRow(firstShown, selected, tiles.length, shown);
+  const loop = shelf && tiles.length >= LOOP_LEAST;
+  if (loop) shelfAt = turnTo(shelfAt, selected, tiles.length);
   const game = item.game;
   const bottom = xbox ? settings.xboxBottom : !cinema || (settings.cinemaBottom === "progress" && tiles.length < 2) ? "none" : settings.cinemaBottom;
   const cards = useMemo(() => (game && showCards ? cardsFor(game, xbox) : []), [game, showCards, xbox]);
@@ -208,6 +216,7 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
     tabs,
     topCount,
     dock: docked,
+    loop,
     grid: mosaic ? { move: (index, way) => neighbourOf(index, way, tiles.length), page: (index, by) => turnPage(index, by, tiles.length) } : undefined,
     actionCount: !ps5 || !settings.buttons ? 0 : game ? 2 : 1,
     cardCount: cards.length,
@@ -266,7 +275,7 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
       if (!library || launching || !onHomePage()) return false;
       const list = keys[remembered.tab];
       const at = focusedIndex(remembered, keys);
-      const next = list[mosaic ? turnPage(at, by, list.length) ?? -1 : at + by];
+      const next = list[mosaic ? turnPage(at, by, list.length) ?? -1 : loop ? wrap(at + by, list.length) : at + by];
       if (next === undefined) return false;
       // This row normally stands still. Under a finger it moves, and the selection keeps its place on screen.
       if (shown) firstShown += by;
@@ -331,14 +340,20 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
       {card.progress !== undefined && <div className="sh-bar"><i style={{ transform: `scaleX(${card.progress})` }} /></div>}
     </div>
   ));
+  const tabList = tabs.map((tab, i) => (
+      <div key={tab} className="sh-tab" data-current={nav.tab === tab} data-focus={nav.zone === "top" && nav.top === i} onClick={() => tap({ tab, zone: "row", action: 0, card: 0 })}>
+        {tab === "games" ? "Games" : "Media"}
+      </div>
+  ));
   const background = dock ? settings.dockBackground : mosaic ? settings.mosaicBackground : "art";
-  const art = background === "art";
+  const art = !["plain", "dark", "light"].includes(background);
   const empty = library && !library.games.length && nav.tab === "games" ? "No games to show. Change which games appear in Quick Access → Slim Home." : "";
   // Only tiles near the selection exist, however large the library is.
-  const [from, to] = cinema ? cinemaRange(selected) : mosaic ? mosaicRange(selected) : shelf ? shelfRange(selected) : shown ? [firstShown - 2, firstShown + shown + 1] : [selected - 2, selected + 13];
+  const [from, to] = cinema ? cinemaRange(selected) : mosaic ? mosaicRange(selected) : shelf ? [selected - SHELF_REACH, selected + SHELF_REACH] : shown ? [firstShown - 2, firstShown + shown + 1] : [selected - 2, selected + 13];
+  const places = loop ? placesAround(shelfAt, tiles.length, SHELF_REACH) : tiles.map((_, i) => i).filter((i) => i >= from && i <= to);
   return (
     <div className="sh-root" data-slim-home="" ref={root} style={paletteVars(paletteOf(settings[paletteKey(settings.look)]))}>
-      <style>{cinema ? CSS + (xboxBar ? TOP_CSS : "") + CINEMA_CSS : xbox ? CSS + XBOX_CSS : dock ? CSS + DOCK_CSS : mosaic ? CSS + MOSAIC_CSS : gallery ? CSS + GALLERY_CSS : CSS}</style>
+      <style>{cinema ? CSS + (xboxBar ? TOP_CSS : "") + CINEMA_CSS : xbox ? CSS + XBOX_CSS : dock ? CSS + DOCK_CSS : mosaic ? CSS + MOSAIC_CSS : gallery ? CSS + GALLERY_CSS : CSS}{float && (docked ? FLOAT_DOCK_CSS : FLOAT_BAR_CSS)}</style>
       <Focusable
         {...handlers}
         autoFocus
@@ -347,6 +362,7 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
         data-footer={settings.footer}
         data-bottom={bottom}
         data-background={background}
+        data-theme={mosaic ? settings.mosaicTheme : undefined}
         data-layout={gallery ? layout : undefined}
         data-launching={launching}
         style={{ outline: "none" }}
@@ -356,14 +372,14 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
         {(art || launching) && <Backdrop game={game} />}
         <div className="sh-shade" />
         {!art && <div className="dk-plain" />}
-        {shelf && <div className="gl-soft"><Backdrop game={game} soft /></div>}
+        {mosaic && art && <div className="ms-over">{background === "blurred" && <Backdrop game={game} soft />}</div>}
+        {shelf && settings.galleryBackground === "blurred" && <div className="gl-soft"><Backdrop game={game} soft /></div>}
 
-        {bar === "none" ? null : gallery ? <GalleryTop profile={profile} items={topItems} focused={nav.zone === "top" ? nav.top : -1}>{status}</GalleryTop> : mosaic ? <MosaicTop profile={profile} title={nav.zone === "top" ? topItems[nav.top].label : item.label} note={nav.zone === "top" ? "" : empty || ""}>{status}</MosaicTop> : dock ? <XboxTop profile={profile} items={NO_ITEMS} text={false} focused={-1}>{status}</XboxTop> : xboxBar ? <XboxTop profile={profile} items={topItems} text={bar === "text"} focused={nav.zone === "top" ? nav.top : -1}>{status}</XboxTop> : <div className="sh-top">
-          {tabs.map((tab, i) => (
-            <div key={tab} className="sh-tab" data-current={nav.tab === tab} data-focus={nav.zone === "top" && nav.top === i} onClick={() => tap({ tab, zone: "row", action: 0, card: 0 })}>
-              {tab === "games" ? "Games" : "Media"}
-            </div>
-          ))}
+        {bar === "none" ? null : bar === "gallery" || (float && bar === "ps5") ? <>
+          {tabs.length > 0 && <div className="sh-top fl-tabs">{tabList}</div>}
+          <GalleryTop profile={profile} items={topItems} focused={nav.zone === "top" ? nav.top - tabs.length : -1}>{status}</GalleryTop>
+        </> : mosaic ? <MosaicTop profile={profile} title={nav.zone === "top" ? topItems[nav.top].label : item.label} note={nav.zone === "top" ? "" : empty || ""}>{status}</MosaicTop> : dock ? <XboxTop profile={profile} items={NO_ITEMS} text={false} focused={-1}>{status}</XboxTop> : xboxBar ? <XboxTop profile={profile} items={topItems} text={bar === "text"} focused={nav.zone === "top" ? nav.top : -1}>{status}</XboxTop> : <div className="sh-top">
+          {tabList}
           {shortcuts && SHORTCUTS.map(({ icon, label, open }, i) => (
             <div key={icon} className="sh-tab sh-shortcut" role="button" data-focus={nav.zone === "top" && nav.top === i + tabs.length} onClick={open}>
               <Icon name={icon} />
@@ -380,19 +396,22 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
         </div>}
 
         <div className="sh-row" data-away={nav.zone === "actions" || nav.zone === "cards"}>
-        {library && tiles.map((tile, i) =>
-          i < from || i > to ? null : (
+        {library && places.map((place) => {
+          const i = wrap(place, tiles.length);
+          const tile = tiles[i];
+          return (
             <Tile
-              key={`${nav.tab}:${tile.key}`}
+              // Going round, a tile that changes sides is a new one, or it would fly across the screen.
+              key={`${nav.tab}:${tile.key}:${Math.floor(place / tiles.length)}`}
               item={tile}
-              {...(cinema ? cinemaSpot(i, selected) : xbox ? xboxSpot(i, selected, firstShown) : dock ? dockSpot(i, selected, firstShown) : mosaic ? mosaicSpot(i, selected, i === selected && nav.zone === "row") : gallery ? gallerySpot(layout, i, selected, firstShown) : ps5Spot(i, selected))}
+              {...(cinema ? cinemaSpot(i, selected) : xbox ? xboxSpot(i, selected, firstShown) : dock ? dockSpot(i, selected, firstShown) : mosaic ? mosaicSpot(i, selected, i === selected && nav.zone === "row") : gallery ? gallerySpot(layout, place, loop ? shelfAt : selected, firstShown) : ps5Spot(i, selected))}
               selected={i === selected}
               caption={i !== selected ? undefined : xbox && bottom !== "details" ? <b>{name}</b> : dock && tile.game ? <DockCaption game={tile.game} verb={verb} /> : undefined}
               focused={i === selected && nav.zone === "row"}
               onPress={tapTile}
             />
-          ),
-        )}
+          );
+        })}
         {library && bottom === "stats" && tiles.map((tile, i) =>
           i < from || i > to || !tile.game ? null : <TileStats key={tile.key} game={tile.game} x={xboxSpot(i, selected, firstShown).x} selected={i === selected} />,
         )}

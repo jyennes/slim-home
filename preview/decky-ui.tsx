@@ -38,8 +38,8 @@ export const Navigation = {
   OpenPowerMenu: () => log("power menu"),
 };
 
-export const Menu = ({ label, children }: any) => <div className="menu"><b>{label}</b>{children}</div>;
-export const MenuItem = ({ onClick, children }: any) => <button onClick={onClick}>{children}</button>;
+export const Menu = ({ label, children }: any) => <div className="menu m-contextMenuContents"><b className="m-BasicContextMenuHeader">{label}</b>{children}</div>;
+export const MenuItem = ({ onClick, children }: any) => <button className="m-contextMenuItem" onFocus={(e) => e.currentTarget.classList.add("gpfocus")} onBlur={(e) => e.currentTarget.classList.remove("gpfocus")} onClick={onClick}>{children}</button>;
 export function showContextMenu(menu: any) {
   const host = document.body.appendChild(document.createElement("div"));
   const root = createRoot(host);
@@ -82,5 +82,15 @@ export const appDetailsClasses = names("d", mode.has("renamed") ? "x" : "InnerCo
 export const appDetailsHeaderClasses = names("h", "TopCapsule", "HeaderBackgroundImage", "ImgContainer", "ImgSrc", "ImgBlur", "BoxSizerContainer", "BoxSizerValidRegion", "BoxSizer", "TitleImageContainer", "TitleLogo");
 export const playSectionClasses = names("p", "CloudStatusRow", "MenuButton");
 export const basicAppDetailsSectionStylerClasses = names("b", "AppDetailsRoot", "PlaySection", "AppActionButton", "AppButtons");
-export const gamepadDialogClasses = { ModalPosition: "dialog-ModalPosition" };
+export const gamepadDialogClasses = names("dialog", "ModalPosition", "Field", "HighlightOnFocus");
 export const appActionButtonClasses = names("a", "ButtonChild", "Green", "PlayButton", "ButtonText");
+
+// Steam's menus. ?renamedmenus drops a name from each.
+const menuNames = (prefix: string, last: string, ...list: string[]) => names(prefix, ...list, ...(mode.has("renamedmenus") ? [] : [last]));
+export const footerClasses = menuNames("f", "Spacer", "BasicFooter", "QuickAccessFooter", "FooterLegend");
+export const gamepadContextMenuClasses = menuNames("m", "contextMenuItem", "contextMenuContents", "BasicContextMenuHeader", "Focused", "active", "Destructive");
+export const mainMenuAppRunningClasses = names("r", "NavigationColumn", "AppColumn", "NavigationMenuItem", "Active");
+export const quickAccessMenuClasses = menuNames("q", "Tab", "QuickAccessMenu", "Tabs", "Selected", "PanelOuterNav", "TabGroupPanel", "TabContentColumn", "Title");
+const steamMenuClasses = menuNames("s", "Menu", "ItemOuter", "RunnningAppSeparator", "CurrentUserAvatar", "Active", "ActiveDot");
+export const findClassModule = (test: any) => [steamMenuClasses].find(test);
+export const getGamepadNavigationTrees = () => (globalThis as any).navTrees;

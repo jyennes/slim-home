@@ -18,3 +18,11 @@ test("a newer choice wins, and the old settings are dropped", () => {
   assert.equal(settings.cinemaBottom, "details");
   assert.ok(!("xboxCards" in settings) && !("cinemaProgress" in settings));
 });
+
+test("Mosaic's old background becomes a theme and a background", () => {
+  const from = (mosaicBackground: string) => { const s = upgrade({ mosaicBackground }); return [s.mosaicTheme, s.mosaicBackground]; };
+  assert.deepEqual(from("light"), ["light", "plain"]);
+  assert.deepEqual(from("dark"), ["dark", "plain"]);
+  assert.deepEqual(from("art"), ["dark", "sharp"]);
+  assert.deepEqual(upgrade({ mosaicTheme: "oled", mosaicBackground: "blurred" }).mosaicBackground, "blurred");
+});

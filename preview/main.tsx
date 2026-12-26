@@ -1,4 +1,5 @@
 import "./steam";
+import "./sidemenus";
 import { useReducer, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import plugin from "../src/index";
@@ -24,7 +25,7 @@ function Steam() {
       <main>{route.children}</main>
       {[...globals].map(([name, Component]) => <Component key={name} />)}
       {/^\/library\/app\/\d+$/.test(page()) ? <GamePage appid={Number(page().split("/")[3])} /> : page() !== "/library/home" && <div className="page"><h2>{page()}</h2><button autoFocus onClick={() => { navigate("/library/home"); setTimeout(() => document.querySelector<HTMLElement>(".sh-stage")?.focus()); }}>Back to home</button></div>}
-      <div id="Footer"><b>STEAM</b> Menu <span id="hints" /></div>
+      <div id="Footer" className="f-BasicFooter"><div className="f-FooterLegend"><b>STEAM</b> Menu</div><div className="f-Spacer" /><div className="f-FooterLegend" id="hints" /></div>
     </>
   );
 }

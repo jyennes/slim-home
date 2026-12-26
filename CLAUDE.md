@@ -3,7 +3,7 @@
 A Decky Loader plugin that replaces Steam's Home on a Steam Deck with a small console-style screen (PS5, Xbox, Cinema, Dock, Mosaic or Gallery look), and restyles Steam's game page to match. Speed and simplicity come first: no feature that slows the home, no bundled console logos, sounds or fonts.
 
 ## Commands
-- `npm run preview`: the real plugin code in a browser at http://127.0.0.1:5178 with a pretend Steam (`preview/`). Options: `?games=2000`, `?games=0`, `?broken`, `?update`, `?testupdate`, `?offline`, `?steammenu`, `?menucrash`, `?renamed`, `?launch` (Steam opens its own pages on launch, as a Deck does; also `=cancel`, `=ask`, `=slow`, `=silent`). In the console, `sideMenu(1)`, `sideMenu(2)` and `sideMenu(0)` open and close Steam's menus.
+- `npm run preview`: the real plugin code in a browser at http://127.0.0.1:5178 with a pretend Steam (`preview/`). Options: `?games=2000`, `?games=0`, `?broken`, `?update`, `?testupdate`, `?offline`, `?steammenu`, `?menucrash`, `?renamed`, `?renamedmenus`, `?launch` (Steam opens its own pages on launch, as a Deck does; also `=cancel`, `=ask`, `=slow`, `=silent`). In the console, `sideMenu(1)`, `sideMenu(2)` and `sideMenu(0)` open and close Steam's menus.
 - `npm test`, `npm run typecheck`
 - `npm run package`: checks, builds and zips to `out/`.
 
@@ -15,11 +15,12 @@ A Decky Loader plugin that replaces Steam's Home on a Steam Deck with a small co
 - `src/home/xbox.tsx`: the Xbox look's layout and styles, added after `styles.ts`. All looks share `Home.tsx` and `nav.ts`.
 - `src/home/cinema.tsx`: the Cinema look. The selected game is the background and the first card, and the next games follow it.
 - `src/home/dock.tsx`: the Dock look. The top bar's items are in a dock under the row (`dock` in `nav.ts`). Its background is game art, or plain dark or light; the art is loaded only when a game starts if it is plain.
-- `src/home/mosaic.tsx`: the Mosaic look. Pages of tiles in different sizes, with the dock from `dock.tsx` under them. `src/home/grid.ts` has the places of tiles and moving between them (`grid` in `nav.ts`); change it together with `tests/grid.test.ts`.
-- `src/home/gallery.tsx`: the Gallery look, inspired by the Float theme (which has no licence: copy nothing from it). Two layouts: `shelf` moves the row and blurs the art, `banner` stands still. The blur is a tiny canvas drawn once (`SoftArt`), never a CSS `filter` or `backdrop-filter`.
+- `src/home/mosaic.tsx`: the Mosaic look. Pages of tiles in different sizes, with the dock from `dock.tsx` under them. Its theme (light, dark, OLED) and background (plain, blurred or sharp art) are separate, so check every pair. `src/home/grid.ts` has the places of tiles and moving between them (`grid` in `nav.ts`); change it together with `tests/grid.test.ts`.
+- `src/home/gallery.tsx`: the Gallery look, inspired by the Float theme (which has no licence: copy nothing from it). Two layouts: `shelf` keeps the selected game in the middle and loops (`loop`, `turnTo` and `placesAround` in `nav.ts`), so neither side is empty; `banner` stands still. The shelf's art is blurred or sharp. The blur is a tiny canvas drawn once (`SoftArt`), never a CSS `filter` or `backdrop-filter`.
 - `src/home/cover.ts`: keeps a copy of Home's launch art above Steam's game page and loading circle. `src/steam/launch.ts` decides when it goes; change it together with `tests/launch.test.ts`. A press while it is up must only remove it, never reach Steam, because a question may be behind it.
 - `src/home/palettes.ts`: colour sets. Each look remembers its own. Tests enforce contrast.
 - `src/gamepage/`: CSS and L1 / R1 to switch games, over Steam's own game page, using Decky's list of Steam class names. If any name is missing it does nothing. Never rebuild that page.
+- `src/menus/`: the "Floating menus" settings: Steam's button prompts, Steam menu, Quick Access and options menu as rounded cards, also inspired by Float (copy nothing from it). Cards are cut with `clip-path`, so no size or place of Steam's changes. If a name is missing, that menu alone keeps Steam's style. The Steam menu and Quick Access are in windows of their own (`src/steam/windows.ts`). `src/home/floating.ts` puts Gallery's bar in the other looks.
 - `src/update/`: finds GitHub releases and opens Decky's update prompt.
 - `src/handover.ts`: lets a new version take over the screen, and settings that are open, straight after an update. The route patch is added once and never removed, because Steam can redraw between the old version stopping and the new one starting. Keep the registry shape.
 - `src/HomeSwitch.tsx`: falls back to Steam's own home if ours fails. Keep that working.

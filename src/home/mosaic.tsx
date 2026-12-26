@@ -1,4 +1,4 @@
-// The Mosaic look: pages of framed tiles in different sizes on light paper, the name in a pill at the top, and Steam's
+// The Mosaic look: pages of framed tiles in different sizes on plain paper or art, the name at the top, and Steam's
 // places in a dock. Inspired by the menus of handheld consoles. Where tiles go is in grid.ts, and Home.tsx does the work;
 // this is only layout. Sizes are in u() units.
 import type { ReactNode } from "react";
@@ -81,19 +81,32 @@ export function MosaicFoot({ game, selected, count, onPage }: { game?: Game; sel
   );
 }
 
-const light = ".sh-stage[data-background=light]";
+const light = ".sh-stage[data-theme=light]";
+const oled = ".sh-stage[data-theme=oled]";
 /** Everything but the launch screen, which is always white on art. */
 const parts = ":is(.sh-top, .sh-row, .dk-dock, .ms-foot)";
 /** A colour for each place in the dock, for light and then dark backgrounds. */
 const DOCK_COLOURS = [["#1779ba", "#7cc8ff"], ["#c2410c", "#ffab7a"], ["#0f7f6e", "#6fe0cd"], ["#7c3fc4", "#cba6ff"], ["#2f7d32", "#8fdc92"], ["#a66300", "#ffd166"], ["#5b6478", "#c3cbdc"], ["#c62850", "#ff9db4"]];
 
 export const MOSAIC_CSS = `
-.sh-stage { --ms-base: ${u(74)}; --ms-plate: rgb(58, 60, 68); --ms-frame: rgb(74, 76, 86); --ms-ring: rgb(var(--sh-accent)); --ms-ink: 255, 255, 255; }
+.sh-stage { --ms-base: ${u(74)}; --ms-plate: rgb(58, 60, 68); --ms-frame: rgb(74, 76, 86); --ms-ring: rgb(var(--sh-accent)); --ms-ink: 255, 255, 255; --ms-line: transparent; }
+${oled} { --ms-plate: rgb(15, 15, 18); --ms-frame: rgb(40, 40, 46); --ms-line: rgba(255, 255, 255, .13); }
 .sh-stage[data-footer=false] { --ms-base: ${u(28)}; }
 ${light} { --ms-plate: #fff; --ms-frame: #fff; --ms-ink: ${PLAIN_COLOURS.light.text}; --ms-ring: linear-gradient(135deg, rgba(var(--sh-glow), .62), rgb(var(--sh-glow))) rgb(var(--sh-accent)); }
 ${parts} { color: rgb(var(--ms-ink)); --sh-dim: rgb(${PLAIN_COLOURS.dark.dim}); }
 ${light} ${parts} { --sh-focus: rgb(var(--sh-glow)); --sh-on-focus: #fff; --sh-dim: rgb(${PLAIN_COLOURS.light.dim}); }
-.sh-shade { background: rgba(var(--sh-shade), .5); }
+/* Only for the launch screen. */
+.sh-shade { background: rgba(var(--sh-shade), .5); opacity: 0; transition: opacity .3s; }
+.sh-stage[data-launching=true] .sh-shade { opacity: 1; }
+
+/* Over the sharp art: the blurred art, if chosen, and a veil in the theme's colour so that everything can be read. The top
+   is strongest, behind the name. It fades to show the art when a game starts. */
+.ms-over { position: absolute; inset: 0; transition: opacity .3s; }
+.ms-over canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; animation: sh-in .25s ease-out both; }
+.ms-over::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(var(--sh-shade), .8), rgba(var(--sh-shade), .46) 20%, rgba(var(--sh-shade), .46) 70%, rgba(var(--sh-shade), .68)); }
+${light} .ms-over::after { background: linear-gradient(180deg, rgba(244, 245, 248, .88), rgba(244, 245, 248, .66) 20%, rgba(244, 245, 248, .66) 70%, rgba(244, 245, 248, .8)); }
+${oled} .ms-over::after { background: linear-gradient(180deg, rgba(0, 0, 0, .88), rgba(0, 0, 0, .66) 20%, rgba(0, 0, 0, .66) 70%, rgba(0, 0, 0, .84)); }
+.sh-stage[data-launching=true] .ms-over { opacity: 0; }
 
 /* Dotted paper, tinted by the colour set. It fades to show the art when a game starts. */
 .dk-plain { position: absolute; inset: 0; transition: opacity .3s; background:
@@ -104,20 +117,21 @@ ${light} .dk-plain { background:
   radial-gradient(circle, rgba(var(--ms-ink), .1) ${u(1.2)}, transparent ${u(1.6)}) 0 0 / ${u(10)} ${u(10)},
   radial-gradient(ellipse at 8% 0, rgba(var(--sh-accent), .34), transparent 55%),
   radial-gradient(ellipse at 96% 100%, rgba(var(--sh-accent), .42), transparent 60%), rgb(244, 245, 248); }
+${oled} .dk-plain { background: #000; }
 .sh-stage[data-launching=true] .dk-plain { opacity: 0; }
 
 .sh-top { top: ${u(24)}; left: ${u(LEFT)}; right: ${u(LEFT)}; height: ${u(52)}; gap: ${u(16)}; }
 .ms-side { flex: 1 1 0; min-width: 0; display: flex; }
 .ms-side[data-end=true] { justify-content: flex-end; }
-.ms-chip { min-width: 0; height: ${u(46)}; display: flex; align-items: center; gap: ${u(12)}; padding: 0 ${u(18)}; border-radius: ${u(23)}; background: var(--ms-plate); box-shadow: 0 ${u(2)} ${u(8)} rgba(0,0,0,.12); font-size: ${u(20)}; font-weight: 600; white-space: nowrap; }
+.ms-chip { min-width: 0; height: ${u(46)}; display: flex; align-items: center; gap: ${u(12)}; padding: 0 ${u(18)}; border-radius: ${u(23)}; background: var(--ms-plate); box-shadow: 0 ${u(2)} ${u(8)} rgba(0,0,0,.12), inset 0 0 0 ${u(1)} var(--ms-line); font-size: ${u(20)}; font-weight: 600; white-space: nowrap; }
 .ms-profile { padding-left: ${u(5)}; }
 .ms-profile img { flex: none; width: ${u(36)}; height: ${u(36)}; border-radius: 50%; object-fit: cover; }
 .ms-profile span { overflow: hidden; text-overflow: ellipsis; }
 .ms-chip .sh-status { margin: 0; gap: ${u(14)}; }
-.ms-title { flex: none; min-width: ${u(380)}; max-width: ${u(580)}; height: ${u(52)}; padding: 0 ${u(32)}; border-radius: ${u(26)}; display: grid; place-items: center; background: linear-gradient(rgba(var(--sh-accent), .08), rgba(var(--sh-accent), .3)) var(--ms-plate); box-shadow: 0 ${u(2)} ${u(8)} rgba(0,0,0,.14); font-size: ${u(25)}; font-weight: 700; }
-.ms-title span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: ${u(34)}; animation: sh-in .15s ease-out both; }
-.ms-title[data-note=true] { padding: 0 ${u(24)}; font-size: ${u(17)}; }
-.ms-title[data-note=true] span { white-space: normal; text-align: center; line-height: ${u(21)}; }
+.ms-title { flex: none; max-width: ${u(620)}; font-size: ${u(32)}; font-weight: 700; letter-spacing: -.01em; text-align: center; }
+.ms-title span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: ${u(42)}; animation: sh-in .15s ease-out both; }
+.ms-title[data-note=true] { font-size: ${u(18)}; font-weight: 600; letter-spacing: 0; }
+.ms-title[data-note=true] span { white-space: normal; line-height: ${u(24)}; }
 
 /* In the middle of the space between the top bar and the dock. */
 .sh-row { position: absolute; left: 0; top: calc(50cqh - var(--ms-base) / 2 + ${u((84 - DOCK - HEIGHT) / 2)}); }
@@ -138,9 +152,9 @@ ${light} .sh-art svg { color: ${DOCK_COLOURS[0][0]}; }
 .ms-well { position: absolute; left: 0; top: 0; border-radius: ${u(20)}; border: ${u(2)} solid rgba(var(--ms-ink), .09); background: rgba(var(--ms-ink), .035); transition: transform .28s cubic-bezier(.2,.7,.3,1); }
 
 .dk-dock { position: absolute; bottom: var(--ms-base); left: 50%; transform: translateX(-50%); height: ${u(DOCK)}; display: flex; align-items: center; gap: ${u(12)}; }
-.dk-icon { width: ${u(54)}; height: ${u(54)}; border-radius: ${u(17)}; display: grid; place-items: center; background: var(--ms-plate); box-shadow: 0 ${u(2)} ${u(7)} rgba(0,0,0,.13); transition: transform .15s; }
+.dk-icon { width: ${u(54)}; height: ${u(54)}; border-radius: ${u(17)}; display: grid; place-items: center; background: var(--ms-plate); box-shadow: 0 ${u(2)} ${u(7)} rgba(0,0,0,.13), inset 0 0 0 ${u(1)} var(--ms-line); transition: transform .15s; }
 .dk-icon svg { width: ${u(30)}; height: ${u(30)}; }
-/* The pill at the top says it instead. */
+/* The name at the top says it instead. */
 .dk-icon span { display: none; }
 ${DOCK_COLOURS.map(([onLight, onDark], i) => `.dk-icon:nth-child(${i + 1}) { color: ${onDark}; } ${light} .dk-icon:nth-child(${i + 1}) { color: ${onLight}; }`).join("\n")}
 .sh-stage .dk-dock .dk-icon[data-focus=true] { background: var(--sh-focus); color: var(--sh-on-focus); transform: scale(1.12); }
