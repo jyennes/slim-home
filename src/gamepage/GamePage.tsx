@@ -2,6 +2,7 @@ import { appActionButtonClasses, appDetailsClasses, appDetailsHeaderClasses, bas
 import { useMemo, useState } from "react";
 import { paletteKey, paletteOf } from "../home/palettes";
 import { floating, useSettings } from "../settings";
+import { word } from "../steam/globals";
 import { useOnGamePage, useSideMenuOpen } from "../steam/shell";
 import { useBumpers } from "./bumpers";
 import { footerCSS, gamePageCSS, SteamClasses } from "./css";
@@ -11,9 +12,12 @@ const classes = { page: appDetailsClasses, header: appDetailsHeaderClasses, play
 /** Styles and two buttons over Steam's own page. Decky keeps this in Steam's window. */
 export function GamePageStyle() {
   const settings = useSettings();
-  const { enabled, gamePage, look } = settings;
+  const { enabled, gamePage, gamePageStyle, look } = settings;
   const palette = settings[paletteKey(look)];
-  const css = useMemo(() => gamePageCSS(classes, paletteOf(palette), look), [palette, look]);
+  const css = useMemo(() => {
+    const words = gamePageStyle === "menu" ? { controller: word("#AppDetails_SectionTitle_Controller", "Controller"), manage: word("#GameAction_Manage", "Manage") } : undefined;
+    return gamePageCSS(classes, paletteOf(palette), look, words);
+  }, [palette, look, gamePageStyle]);
   // Steam may keep a game page around under others, and its side menus need the footer.
   const onGamePage = useOnGamePage();
   const menuOpen = useSideMenuOpen() && !floating(settings).floatSides;

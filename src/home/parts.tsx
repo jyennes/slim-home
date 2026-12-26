@@ -3,6 +3,7 @@ import { artworkOf, firstLoadable } from "../steam/artwork";
 import { achievementsOf, type Game } from "../steam/library";
 import * as format from "./format";
 import { Icon, IconName } from "./icons";
+import { MARK, markSize } from "./marks";
 import { TILE, u } from "./styles";
 
 export interface TileItem {
@@ -31,14 +32,15 @@ export interface TileSpot {
   h?: number;
   /** Degrees the tile is turned, as a door is. Unset in looks where tiles never turn. */
   turn?: number;
-  /** Which art fits the tile's shape. Hero art gets the game's logo over it. */
-  art?: "cover" | "wide" | "hero";
+  /** Which art fits the tile's shape. Hero art gets the game's logo over it, and "logo" is only that. */
+  art?: "cover" | "wide" | "hero" | "logo";
 }
 
 /** "banner" is hero art without the logo. */
 export function Cover({ game, art = "cover" }: { game: Game; art?: TileSpot["art"] | "banner" }) {
   const cover = artworkOf(game)[art === "banner" ? "hero" : art];
   const [attempt, setAttempt] = useState(0);
+  if (art === "logo") return <Mark game={game} />;
   if (attempt >= cover.length) return <span>{game.name}</span>;
   const image = <img src={cover[attempt]} alt="" decoding="async" onError={() => setAttempt(attempt + 1)} />;
   return art === "hero" ? <>{image}<div className="ms-logo"><Logo game={game} /></div></> : image;
@@ -82,7 +84,7 @@ export const Tile = memo(function Tile({ item, x, y = 0, w, h, turn, art, scale,
       onClick={() => onPress(item.key)}
     >
       <div className="sh-art">
-        {item.game ? <Cover key={`${item.game.appid}${art}`} game={item.game} art={art} /> : <Icon name={item.icon ?? "library"} />}
+        {item.game ? <Cover key={`${item.game.appid}${art}`} game={item.game} art={art} /> : art === "logo" ? <span>{item.label}</span> : <Icon name={item.icon ?? "library"} />}
         {caption && <div className="sh-caption">{caption}</div>}
       </div>
       {/* Undoes the tile's scale, so that it is one size on every tile. */}
@@ -176,4 +178,42 @@ export function Logo({ game }: { game: Game }) {
   }, [game.appid]);
   if (url) return <img src={url} alt={game.name} />;
   return url === null ? <div className="sh-title">{game.name}</div> : null;
+}
+
+/** A logo as a tile, or the name of a game that has none. It is drawn once with a soft edge of the opposite brightness, so that black
+ * logos can be seen on dark art. A CSS filter would do that again on every frame while the logos move. */
+function Mark({ game }: { game: Game }) {
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const [missing, setMissing] = useState(false);
+  useEffect(() => {
+    let cancelled = false;
+    let sizes: ResizeObserver | undefined;
+    void firstLoadable(artworkOf(game).logo).then(async (url) => {
+      const image = new Image();
+      if (url) image.src = url, await image.decode().catch(() => {});
+      const el = canvas.current, brush = el?.getContext("2d");
+      if (cancelled) return;
+      if (!el || !brush || !image.naturalWidth || !image.naturalHeight) return setMissing(true);
+      const { width, height } = markSize(image.naturalWidth, image.naturalHeight);
+      // Drawn at the size it is shown, and again when that changes, as it does in a dock.
+      sizes = new ResizeObserver(() => {
+        const unit = (el.clientWidth * (el.ownerDocument.defaultView?.devicePixelRatio ?? 1)) / MARK.width;
+        if (!unit) return;
+        el.width = Math.round(MARK.width * unit);
+        el.height = Math.round(MARK.height * unit);
+        brush.imageSmoothingQuality = "high";
+        const draw = () => brush.drawImage(image, ((MARK.width - width) / 2) * unit, ((MARK.height - height) / 2) * unit, width * unit, height * unit);
+        brush.filter = `grayscale(1) invert(1) contrast(1.6) blur(${1.6 * unit}px)`;
+        draw();
+        brush.filter = "none";
+        draw();
+      });
+      sizes.observe(el);
+    });
+    return () => {
+      cancelled = true;
+      sizes?.disconnect();
+    };
+  }, [game.appid]);
+  return missing ? <span>{game.name}</span> : <canvas ref={canvas} role="img" aria-label={game.name} />;
 }

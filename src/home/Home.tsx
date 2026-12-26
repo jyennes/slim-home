@@ -24,6 +24,7 @@ import { MOSAIC_PITCH, MosaicFoot, mosaicRange, mosaicSpot, MosaicTop, Wells } f
 import { GalleryInfo, galleryPitch, galleryShown, gallerySpot, GalleryTop, SHELF_REACH } from "./gallery";
 import { Card, cardSpot, panoramaPitch, wallStyle } from "./panorama";
 import { jump, openAt, openWidth, reelMove, sliceAt, sliceRange, stackPlaces, wallLeap, wallMove, wallRange } from "./slices";
+import { switchesOf } from "./switches";
 import { SHOWN, TileStats, XBOX_PITCH, xboxSpot, XboxTop } from "./xbox";
 
 const SHORTCUTS: TopItem[] = [
@@ -103,6 +104,7 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
   const frame = settings.look === "frame";
   const layout = settings.galleryLayout;
   const shelf = gallery && layout === "shelf";
+  const logos = gallery && layout === "logos";
   const ps5 = !xbox && !cinema && !dock && !mosaic && !gallery && !curtain && !frame;
   /** Steam's places are in a dock under the games. */
   const docked = dock || mosaic;
@@ -131,7 +133,10 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
 
   const [saved, setNav] = useState(remembered);
   const tabs = bar !== "ps5" ? NO_TABS : media ? TABS : ONLY_GAMES;
-  const topItems = bar === "none" ? NO_ITEMS : bar === "text" ? TEXT_TOP : xboxBar || docked ? FULL_TOP : bar === "gallery" ? GALLERY_TOP : shortcuts ? [...SHORTCUTS, ...TOP_ICONS] : TOP_ICONS;
+  const switches = useMemo(() => (bar === "none" ? NO_ITEMS : switchesOf(settings)), [bar, settings]);
+  const steamItems = bar === "none" ? NO_ITEMS : bar === "text" ? TEXT_TOP : xboxBar || docked ? FULL_TOP : bar === "gallery" ? GALLERY_TOP : shortcuts ? [...SHORTCUTS, ...TOP_ICONS] : TOP_ICONS;
+  /** Last, so that the others keep their places and colours without them. */
+  const topItems = [...steamItems, ...switches];
   const topCount = tabs.length + topItems.length;
   // Settings can take away the part of the screen that was selected.
   const nav: NavState = {
@@ -304,6 +309,7 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
         className="sh-stage"
         data-footer={settings.footer}
         data-bottom={bottom}
+        data-switches={switches.length > 0}
         data-background={background}
         data-theme={dock ? settings.dockTheme : mosaic ? settings.mosaicTheme : undefined}
         data-layout={gallery ? layout : undefined}
@@ -333,9 +339,10 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
             </div>
           ))}
           <div className="sh-space" />
-          {TOP_ICONS.map(({ icon, label, open }, i) => (
-            <div key={icon} className="sh-icon" role="button" aria-label={label} data-focus={nav.zone === "top" && nav.top === i + topCount - TOP_ICONS.length} onClick={open}>
+          {[...TOP_ICONS, ...switches].map(({ icon, label, open }, i) => (
+            <div key={icon} className="sh-icon" role="button" aria-label={label} data-focus={nav.zone === "top" && nav.top === i + topCount - TOP_ICONS.length - switches.length} onClick={open}>
               <Icon name={icon} />
+              {i >= TOP_ICONS.length && <span>{label}</span>}
             </div>
           ))}
           {status}
@@ -358,7 +365,7 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
               {...(cinema ? cinemaSpot(settings.cinemaStyle, place, loop ? shelfAt : selected) : frame ? frameSpot(i, selected) : xbox ? xboxSpot(i, selected, firstShown) : dock ? dockSpot(i, selected, firstShown) : mosaic ? mosaicSpot(i, selected, i === selected && nav.zone === "row") : gallery ? gallerySpot(layout, place, loop ? shelfAt : selected, firstShown, settings.galleryAngled) : ps5Spot(i, selected))}
               selected={i === selected}
               caption={i !== selected ? undefined : xbox && bottom !== "details" ? <b>{name}</b> : dock && tile.game ? <DockCaption game={tile.game} verb={verb} /> : undefined}
-              badge={tile.game && statusOf(tile.game)}
+              badge={tile.game && !(logos && i === selected) ? statusOf(tile.game) : undefined}
               focused={i === selected && nav.zone === "row"}
               onPress={tapTile}
             />
@@ -375,7 +382,7 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
         {library && mosaic && <MosaicFoot game={game} selected={selected} count={tiles.length} onPage={move} />}
         {docked && <Dock items={topItems} focused={nav.zone === "top" ? nav.top : -1} />}
         {dock && empty && <div className="dk-note">{empty}</div>}
-        {library && gallery && <GalleryInfo game={game} title={item.label} note={empty} />}
+        {library && gallery && <GalleryInfo game={game} title={item.label} note={empty} x={logos ? gallerySpot(layout, selected, selected, firstShown, false).x : undefined} status={logos && game ? statusOf(game) : undefined} />}
         {tilt && <div className="pn-floor" />}
         {library && curtain && <CurtainInfo game={game} status={game && statusOf(game)} title={item.label} note={empty} />}
         {xbox && cards.length > 0 && <div className="sh-cards">{cardList}</div>}
