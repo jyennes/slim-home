@@ -148,9 +148,12 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
   const [starting, setStarting] = useState<number>();
   useEffect(() => {
     if (starting === undefined) return;
-    const timer = setTimeout(() => setStarting(undefined), 5000);
+    // Once Steam's own loading screen is up, get Home ready for coming back. If it never comes, the launch failed or was cancelled.
+    const timer = setTimeout(() => setStarting(undefined), visible ? 5000 : 500);
     return () => clearTimeout(timer);
-  }, [starting]);
+  }, [starting, visible]);
+  /** Only the art and the name are on screen. Games that are not installed open Steam's install dialog instead. */
+  const launching = !!game?.installed && starting === game.appid;
 
   const launch = (target: Game) => {
     if (starting === target.appid) return; // already on its way
@@ -186,6 +189,11 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
   const press = (button: Button): boolean => {
     if (!library || !onHomePage()) return false;
     swipe.current?.stop();
+    if (launching) {
+      if (button === "a") return true; // already on its way
+      setStarting(undefined);
+      if (button === "b") return true;
+    }
     const current = remembered; // newest state even if two presses arrive before a render
     const result = step(current, button, context);
     remembered = result.state;
@@ -227,7 +235,7 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
   latestSwipe.current = {
     pitch,
     move: (by) => {
-      if (!library || !onHomePage()) return false;
+      if (!library || launching || !onHomePage()) return false;
       const list = keys[remembered.tab];
       const next = list[focusedIndex(remembered, keys) + by];
       if (next === undefined) return false;
@@ -306,6 +314,7 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
         data-stats={showStats}
         data-progress={showProgress}
         data-cards={xbox && showCards}
+        data-launching={launching}
         style={{ outline: "none" }}
         onOKActionDescription={nav.zone === "row" ? verb : "Select"}
         onOptionsActionDescription="Options"
@@ -358,13 +367,17 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
         {xbox && empty && <div className="xb-note">{empty}</div>}
         {library && cinema && <>
           {empty && <div className="cn-note">{empty}</div>}
-          <CinemaInfo game={game} title={item.label} icon={item.icon} verb={verb} onPlay={() => activate(item)} />
+          <CinemaInfo game={game} title={item.label} icon={item.icon} verb={verb} launching={launching} onPlay={() => activate(item)} />
           {showProgress && <CinemaProgress index={selected} count={tiles.length} onMove={(by) => tiles[selected + by] && tapTile(tiles[selected + by].key)} />}
         </>}
+        {xbox && launching && <div className="xb-launch">
+          <div className="sh-logo"><Logo key={game.appid} game={game} /></div>
+          <div className="sh-meta">Starting…</div>
+        </div>}
         {library && ps5 && <div className="sh-hub">
           <div className="sh-logo">{game ? <Logo key={game.appid} game={game} /> : <div className="sh-title">{item.label}</div>}</div>
           <div className="sh-meta">
-            {game
+            {launching ? "Starting…" : game
               ? [format.lastPlayed(game.lastPlayed), game.installed && game.sizeOnDisk ? format.gigabytes(game.sizeOnDisk) : ""].filter(Boolean).join("  ·  ")
               : empty}
           </div>

@@ -27,11 +27,12 @@ interface InfoProps {
   /** For things that are not games. */
   icon?: IconName;
   verb: string;
+  launching: boolean;
   onPlay: () => void;
 }
 
 /** Not memoised, because Steam can load achievements after the library. */
-export function CinemaInfo({ game, title, icon = "library", verb, onPlay }: InfoProps) {
+export function CinemaInfo({ game, title, icon = "library", verb, launching, onPlay }: InfoProps) {
   const earned = game && achievementsOf(game);
   const details = game
     ? [
@@ -45,7 +46,7 @@ export function CinemaInfo({ game, title, icon = "library", verb, onPlay }: Info
       <div key={game?.appid ?? title}>
         {game && <div className="cn-kicker">{format.lastPlayed(game.lastPlayed)}</div>}
         <div className="cn-title" style={{ fontSize: u(format.titleSize(title, TITLE_WIDTH)) }}>{title}</div>
-        <div className="cn-details">{details}</div>
+        <div className="cn-details">{launching ? "Starting…" : details}</div>
       </div>
       <div className="cn-play" role="button" onClick={onPlay}>
         <i><Icon name={game ? "play" : icon} /></i>
@@ -91,7 +92,7 @@ export const CINEMA_CSS = `
 .cn-kicker::before { content: ""; display: block; width: ${u(34)}; height: ${u(3)}; margin-bottom: ${u(12)}; border-radius: ${u(2)}; background: var(--sh-focus); }
 .cn-title { margin-top: ${u(8)}; line-height: 1.02; font-weight: 800; letter-spacing: -.01em; text-transform: uppercase; overflow-wrap: anywhere; text-shadow: 0 ${u(2)} ${u(14)} rgba(0,0,0,.6);
   display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
-.cn-details { margin-top: ${u(14)}; font-size: ${u(18)}; line-height: ${u(25)}; color: var(--sh-dim); ${shadow} }
+.cn-details { min-height: ${u(25)}; margin-top: ${u(14)}; font-size: ${u(18)}; line-height: ${u(25)}; color: var(--sh-dim); ${shadow} }
 .cn-play { display: inline-flex; align-items: center; gap: ${u(12)}; margin-top: ${u(24)}; }
 .cn-play i { width: ${u(52)}; height: ${u(52)}; border-radius: 50%; display: grid; place-items: center; background: var(--sh-focus); color: var(--sh-on-focus); }
 .cn-play svg { width: ${u(26)}; height: ${u(26)}; }

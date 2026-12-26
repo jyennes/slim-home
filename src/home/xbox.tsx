@@ -109,5 +109,7 @@ ${TOP_CSS}
 .sh-tile[data-selected=true] .sh-art > span { visibility: hidden; }
 .sh-art .sh-caption { position: absolute; left: 0; right: 0; bottom: 0; padding: ${u(9)} ${u(11)}; background: rgba(0, 0, 0, .74); text-align: left; animation: sh-in .2s ease-out both; }
 .sh-caption b { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: ${u(19)}; line-height: ${u(23)}; font-weight: 400; }
+.xb-launch { position: absolute; left: ${u(TILE.left)}; bottom: ${u(96)}; animation: sh-in .3s .1s ease-out both; }
+.sh-stage[data-footer=false] .xb-launch { bottom: ${u(48)}; }
 .xb-note { position: absolute; left: ${u(TILE.left)}; bottom: ${u(366)}; font-size: ${u(20)}; text-shadow: 0 ${u(1)} ${u(4)} #000; }
 `;
