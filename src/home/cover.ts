@@ -28,7 +28,7 @@ function complete(cover: HTMLElement, game: Game) {
   };
   const back = cover.querySelector(".sh-stage > .sh-back");
   if (back) void firstLoadable(hero).then((url) => url && back.lastElementChild?.getAttribute("src") !== url && add(back, url));
-  const name = cover.querySelector(":is(.xb-launch, .sh-hub) .sh-logo");
+  const name = cover.querySelector(":is(.xb-launch, .sh-hub, .cn-info) .sh-logo");
   if (name && !name.firstElementChild) void firstLoadable(logo).then((url) => {
     if (url) return add(name, url);
     const title = cover.ownerDocument.createElement("div");

@@ -5,7 +5,7 @@ import { artworkOf, firstLoadable } from "../steam/artwork";
 import { type Begun, onLaunch } from "../steam/launch";
 import { findGame, type Game } from "../steam/library";
 import { coverUp, showCover } from "./cover";
-import { lookCSS } from "./looks";
+import { lookCSS, styleOf } from "./looks";
 import { paletteKey, paletteOf, paletteVars } from "./palettes";
 import { Starting } from "./parts";
 
@@ -40,10 +40,10 @@ export function SteamLaunch() {
   return (
     <div className="sh-root" ref={root} style={paletteVars(paletteOf(settings[paletteKey(look)]))}>
       <style>{lookCSS(look)}</style>
-      <div className="sh-stage" data-footer={settings.footer} data-background="art" data-launching="true">
+      <div className="sh-stage" data-footer={settings.footer} data-background="art" data-style={styleOf(settings) || undefined} data-launching="true">
         <div className="sh-back">{launch.art && <img src={launch.art} alt="" />}</div>
         <div className="sh-shade" />
-        <div className={look === "ps5" || look === "cinema" ? "sh-hub" : "xb-launch"}>
+        <div className={look === "ps5" || look === "cinema" || look === "frame" ? "sh-hub" : "xb-launch"}>
           <div className="sh-logo" />
           <div className="sh-meta"><Starting /></div>
         </div>

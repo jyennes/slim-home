@@ -84,14 +84,24 @@ export const Tile = memo(function Tile({ item, x, y = 0, w, h, turn, art, scale,
   );
 });
 
-/** The art, blurred. Drawn once at a tiny size and stretched, because a CSS blur of the whole screen would be worked out again on every frame. */
-function SoftArt({ url }: { url: string }) {
+/** The art, blurred, or as `tone`: one colour, the average of all of it. Nothing is read back from the canvas, which art from another site would not allow. Drawn once at a tiny size and stretched, because a CSS blur of the whole screen would be worked out again on every frame. */
+function SoftArt({ url, tone }: { url: string; tone: boolean }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const image = new Image();
     image.onload = () => {
       const el = canvas.current, brush = el?.getContext("2d");
       if (!el || !brush) return;
+      if (tone) {
+        // In two steps, since one large jump would skip most of the picture. Averages are dull, so bring the colour back.
+        const small = el.ownerDocument.createElement("canvas");
+        small.width = small.height = 16;
+        small.getContext("2d")?.drawImage(image, 0, 0, 16, 16);
+        el.width = el.height = 1;
+        brush.imageSmoothingQuality = "high";
+        brush.filter = "saturate(1.25)";
+        return brush.drawImage(small, 0, 0, 1, 1);
+      }
       el.width = 128;
       el.height = Math.max(1, Math.round((128 * image.naturalHeight) / image.naturalWidth));
       brush.filter = "blur(4px)";
@@ -100,12 +110,12 @@ function SoftArt({ url }: { url: string }) {
     };
     image.src = url;
     return () => void (image.onload = null);
-  }, [url]);
+  }, [url, tone]);
   return <canvas ref={canvas} />;
 }
 
 /** Waits for the selection to settle, then fades the new art over the old once it is decoded. */
-export const Backdrop = memo(function Backdrop({ game, soft }: { game?: Game; soft?: boolean }) {
+export const Backdrop = memo(function Backdrop({ game, soft }: { game?: Game; soft?: boolean | "tone" }) {
   const [layers, setLayers] = useState<{ key: number; id?: number; url?: string }[]>([]);
   const id = game?.appid;
   useEffect(() => {
@@ -129,7 +139,7 @@ export const Backdrop = memo(function Backdrop({ game, soft }: { game?: Game; so
   }, [id]);
   return (
     <div className="sh-back">
-      {layers.map(({ key, url }) => (url ? soft ? <SoftArt key={key} url={url} /> : <img key={key} src={url} alt="" /> : <div key={key} className="sh-blank" />))}
+      {layers.map(({ key, url }) => (url ? soft ? <SoftArt key={key} url={url} tone={soft === "tone"} /> : <img key={key} src={url} alt="" /> : <div key={key} className="sh-blank" />))}
     </div>
   );
 });

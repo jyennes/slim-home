@@ -2,7 +2,7 @@ import { useSyncExternalStore } from "react";
 
 export interface Settings {
   enabled: boolean;
-  look: "ps5" | "xbox" | "cinema" | "dock" | "mosaic" | "gallery" | "curtain";
+  look: "ps5" | "xbox" | "cinema" | "dock" | "mosaic" | "gallery" | "curtain" | "frame";
   source: "installed" | "all" | "favorites";
   sort: "recent" | "name" | "playtime";
   /** Our Library, called Wall, in place of Steam's. */
@@ -25,6 +25,8 @@ export interface Settings {
   xboxBar: "xbox" | "text";
   /** Under the row in the Xbox look: cards, the selected game's name and facts, or hours and achievements under each game. */
   xboxBottom: "cards" | "details" | "stats" | "none";
+  /** The Cinema look: a big title beside covers ("classic"), black with the art coming out of it ("noir"), or centred ("premiere"). */
+  cinemaStyle: "classic" | "noir" | "premiere";
   /** The Cinema look can use any of the other looks' top bars, or none. */
   cinemaBar: "xbox" | "text" | "ps5" | "none";
   /** Under the cards in the Cinema look: arrows, a bar and the game's number, or nothing. */
@@ -47,6 +49,8 @@ export interface Settings {
   curtainStyle: "curtain" | "stack" | "tilt" | "reel";
   /** The Panorama look's top bar: a few words, round buttons, or none. */
   curtainBar: "text" | "xbox" | "none";
+  /** Around the window in the Frame look: the main colour of the art, or the colour set. */
+  frameBorder: "art" | "color";
   /** Steam's menus as floating cards, in any look. Read the parts with `floating`, as this turns all of them off. */
   floatMenus: boolean;
   /** Steam's sidebars, and the options of a game. */
@@ -66,6 +70,7 @@ export interface Settings {
   mosaicPalette: string;
   galleryPalette: string;
   curtainPalette: string;
+  framePalette: string;
   autoUpdate: boolean;
   /** Offer test versions too. Unset until chosen, or until a test version is installed. */
   testVersions?: boolean;
@@ -92,6 +97,7 @@ export const DEFAULTS: Settings = {
   buttons: true,
   xboxBar: "xbox",
   xboxBottom: "cards",
+  cinemaStyle: "classic",
   cinemaBar: "xbox",
   cinemaBottom: "none",
   dockTheme: "dark",
@@ -103,6 +109,7 @@ export const DEFAULTS: Settings = {
   galleryAngled: true,
   curtainStyle: "curtain",
   curtainBar: "text",
+  frameBorder: "art",
   floatMenus: false,
   floatSides: true,
   floatOptions: true,
@@ -116,6 +123,7 @@ export const DEFAULTS: Settings = {
   mosaicPalette: "violet",
   galleryPalette: "midnight",
   curtainPalette: "midnight",
+  framePalette: "midnight",
   autoUpdate: true,
 };
 
@@ -123,11 +131,12 @@ export const DEFAULTS: Settings = {
 export const LOOK_SETTINGS: Record<Settings["look"], (keyof Settings)[]> = {
   ps5: ["palette", "media", "shortcuts", "buttons", "cards"],
   xbox: ["xboxPalette", "xboxBar", "xboxBottom"],
-  cinema: ["cinemaPalette", "cinemaBar", "cinemaBottom"],
+  cinema: ["cinemaPalette", "cinemaStyle", "cinemaBar", "cinemaBottom"],
   dock: ["dockPalette", "dockTheme", "dockBackground"],
   mosaic: ["mosaicPalette", "mosaicTheme", "mosaicBackground"],
   gallery: ["galleryPalette", "galleryLayout", "galleryBackground", "galleryAngled"],
   curtain: ["curtainPalette", "curtainStyle", "curtainBar"],
+  frame: ["framePalette", "frameBorder"],
 };
 
 export const lookDefaults = (look: Settings["look"]): Partial<Settings> => Object.fromEntries(LOOK_SETTINGS[look].map((key) => [key, DEFAULTS[key]]));

@@ -21,11 +21,17 @@ const LOOKS: { data: Settings["look"]; label: string }[] = [
   { data: "mosaic", label: "Tiile U" },
   { data: "gallery", label: "Spotlight" },
   { data: "curtain", label: "Panorama" },
+  { data: "frame", label: "Frame" },
 ];
 
 const XBOX_BARS: { data: Settings["xboxBar"]; label: string }[] = [
   { data: "xbox", label: "Icons" },
   { data: "text", label: "Text" },
+];
+const CINEMA_STYLES: { data: Settings["cinemaStyle"]; label: string }[] = [
+  { data: "classic", label: "Classic" },
+  { data: "noir", label: "Noir" },
+  { data: "premiere", label: "Premiere" },
 ];
 const CINEMA_BARS: { data: Settings["cinemaBar"]; label: string }[] = [
   ...XBOX_BARS,
@@ -51,6 +57,11 @@ const XBOX_BOTTOMS: { data: Settings["xboxBottom"]; label: string }[] = [
 const CINEMA_BOTTOMS: { data: Settings["cinemaBottom"]; label: string }[] = [
   { data: "progress", label: "Progress bar" },
   { data: "none", label: "None" },
+];
+
+const FRAME_BORDERS: { data: Settings["frameBorder"]; label: string }[] = [
+  { data: "art", label: "From art" },
+  { data: "color", label: "Look color" },
 ];
 
 /** For the Switch Dock and Tiile U looks. */
@@ -133,7 +144,7 @@ export function Panel() {
       <ToggleField label={label} checked={settings[key]} onChange={(on: boolean) => updateSettings({ [key]: on })} />
     </PanelSectionRow>
   );
-  const choice = (key: "xboxBar" | "xboxBottom" | "cinemaBar" | "cinemaBottom" | "dockTheme" | "dockBackground" | "mosaicTheme" | "mosaicBackground" | "galleryLayout" | "galleryBackground" | "curtainStyle" | "curtainBar", label: string, choices: { data: string; label: string }[]) => (
+  const choice = (key: "xboxBar" | "xboxBottom" | "cinemaStyle" | "cinemaBar" | "cinemaBottom" | "dockTheme" | "dockBackground" | "mosaicTheme" | "mosaicBackground" | "galleryLayout" | "galleryBackground" | "curtainStyle" | "curtainBar" | "frameBorder", label: string, choices: { data: string; label: string }[]) => (
     <PanelSectionRow>
       <DropdownItem label={label} rgOptions={choices} selectedOption={settings[key]} onChange={(o) => updateSettings({ [key]: o.data })} />
     </PanelSectionRow>
@@ -160,6 +171,7 @@ export function Panel() {
       {/* Options for this look only. Each look has just a few, so they are always shown. */}
       {xbox && choice("xboxBar", "Top bar", XBOX_BARS)}
       {xbox && choice("xboxBottom", "Bottom", XBOX_BOTTOMS)}
+      {cinema && choice("cinemaStyle", "Style", CINEMA_STYLES)}
       {cinema && choice("cinemaBar", "Top bar", CINEMA_BARS)}
       {cinema && choice("cinemaBottom", "Bottom", CINEMA_BOTTOMS)}
       {dock && choice("dockBackground", "Background", BACKGROUNDS)}
@@ -169,6 +181,7 @@ export function Panel() {
       {gallery && toggle("galleryAngled", "Angled covers")}
       {curtain && choice("curtainStyle", "Style", CURTAIN_STYLES)}
       {curtain && choice("curtainBar", "Top bar", CURTAIN_BARS)}
+      {settings.look === "frame" && choice("frameBorder", "Border", FRAME_BORDERS)}
       {ps5 && toggle("media", "Media tab")}
       {ps5 && toggle("shortcuts", "Library and Store buttons")}
       {ps5 && toggle("buttons", "Play and options buttons")}

@@ -1,27 +1,43 @@
 // The Cinema look: the selected game fills the screen, with a big title at the left. At the right is its card, then the games
-// after it. Home.tsx does the work; this is only layout.
+// after it. It has two more styles: Noir, black with the art coming out of it and small covers along the bottom, and Premiere, with
+// everything centred over wide cards. Home.tsx does the work; this is only layout.
+import type { Settings } from "../settings";
 import { achievementsOf, type Game } from "../steam/library";
 import * as format from "./format";
 import { Icon, type IconName } from "./icons";
-import { Starting, type TileSpot } from "./parts";
+import { Logo, Starting, type TileSpot } from "./parts";
 import { u } from "./styles";
 
 const CARD = { big: 210, small: 176, height: 315, gap: 20, left: 600 };
 const SMALL = CARD.small / CARD.big;
+type Style = Settings["cinemaStyle"];
+const PITCH = CARD.small + CARD.gap;
+const NOIR = { width: 112, height: 168, scale: 0.8, left: 69, pitch: 106 };
+const PREMIERE = { width: 256, height: 120, scale: 0.8, pitch: 226, apart: 20 };
 /** Units from one card to the next. */
-export const CINEMA_PITCH = CARD.small + CARD.gap;
+export const cinemaPitch = (style: Style) => ({ classic: PITCH, noir: NOIR.pitch, premiere: PREMIERE.pitch })[style];
 const TITLE_WIDTH = 490;
 /** Cards that fit across the screen, counting the one cut off by its edge. */
 const SLOTS = 4;
 
 /** The selected game is in the first place. Those before it leave to the left. */
-const slotX = (slot: number) => CARD.left + slot * CINEMA_PITCH + (slot > 0 ? CARD.big - CARD.small : 0);
+const slotX = (slot: number) => CARD.left + slot * PITCH + (slot > 0 ? CARD.big - CARD.small : 0);
 
-export const cinemaSpot = (index: number, selected: number): TileSpot => ({ x: slotX(index - selected), scale: index === selected ? 1 : SMALL });
+/** In Premiere the row can go round, so places are counted without wrapping. */
+export function cinemaSpot(style: Style, place: number, at: number): TileSpot {
+  const far = place - at;
+  if (style === "noir") return { x: NOIR.left + far * NOIR.pitch + (far > 0 ? 24 : 0), scale: far ? NOIR.scale : 1 };
+  if (style === "premiere") {
+    const { width, height, pitch, apart } = PREMIERE, scale = far ? PREMIERE.scale : 1;
+    return { x: 640 + far * pitch + Math.sign(far) * apart - (width * scale) / 2, y: (height * (scale - 1)) / 2, scale, art: "wide" };
+  }
+  return { x: slotX(far), scale: far ? SMALL : 1 };
+}
 /** The games to draw: those on screen, and one ready to slide in at each side. */
-export const cinemaRange = (selected: number) => [selected - 1, selected + SLOTS];
+export const cinemaRange = (style: Style, selected: number) => (style === "premiere" ? [selected - 4, selected + 4] : [selected - 1, selected + (style === "noir" ? 12 : SLOTS)]);
 
 interface InfoProps {
+  style: Style;
   game?: Game;
   title: string;
   /** For things that are not games. */
@@ -32,7 +48,7 @@ interface InfoProps {
 }
 
 /** Not memoised, because Steam can load achievements after the library. */
-export function CinemaInfo({ game, title, icon = "library", verb, launching, onPlay }: InfoProps) {
+export function CinemaInfo({ style, game, title, icon = "library", verb, launching, onPlay }: InfoProps) {
   const earned = game && achievementsOf(game);
   const details = game
     ? [
@@ -44,9 +60,10 @@ export function CinemaInfo({ game, title, icon = "library", verb, launching, onP
   return (
     <div className="cn-info">
       <div key={game?.appid ?? title}>
-        {game && <div className="cn-kicker">{format.lastPlayed(game.lastPlayed)}</div>}
-        <div className="cn-title" style={{ fontSize: u(format.titleSize(title, TITLE_WIDTH)) }}>{title}</div>
+        {style === "classic" ? <>{game && <div className="cn-kicker">{format.lastPlayed(game.lastPlayed)}</div>}
+        <div className="cn-title" style={{ fontSize: u(format.titleSize(title, TITLE_WIDTH)) }}>{title}</div></> : <div className="sh-logo">{game ? <Logo game={game} /> : <div className="sh-title">{title}</div>}</div>}
         <div className="cn-details">{launching ? <Starting /> : details}</div>
+        {style === "noir" && earned && <div className="cn-earned"><i style={{ transform: `scaleX(${earned.unlocked / earned.total})` }} /></div>}
       </div>
       <div className="cn-play" role="button" onClick={onPlay}>
         <i><Icon name={game ? "play" : icon} /></i>
@@ -57,11 +74,11 @@ export function CinemaInfo({ game, title, icon = "library", verb, launching, onP
 }
 
 /** Where the selection is in the list. The arrows are for touch: a controller uses left and right. */
-export function CinemaProgress({ index, count, onMove }: { index: number; count: number; onMove: (by: 1 | -1) => void }) {
+export function CinemaProgress({ index, count, loop, onMove }: { index: number; count: number; loop: boolean; onMove: (by: 1 | -1) => void }) {
   return (
     <div className="cn-progress">
-      <div className="cn-arrow" role="button" aria-label="Previous" data-off={index === 0} onClick={() => onMove(-1)}><Icon name="previous" /></div>
-      <div className="cn-arrow" role="button" aria-label="Next" data-off={index === count - 1} onClick={() => onMove(1)}><Icon name="next" /></div>
+      <div className="cn-arrow" role="button" aria-label="Previous" data-off={!loop && index === 0} onClick={() => onMove(-1)}><Icon name="previous" /></div>
+      <div className="cn-arrow" role="button" aria-label="Next" data-off={!loop && index === count - 1} onClick={() => onMove(1)}><Icon name="next" /></div>
       <div className="cn-line"><i style={{ transform: `scaleX(${(index + 1) / count})` }} /></div>
       <b>{String(index + 1).padStart(2, "0")}</b>
     </div>
@@ -70,6 +87,9 @@ export function CinemaProgress({ index, count, onMove }: { index: number; count:
 
 const slide = "transform .2s cubic-bezier(.2,.7,.3,1)";
 const shadow = `text-shadow: 0 ${u(1)} ${u(5)} rgba(0,0,0,.8);`;
+
+const noir = ".sh-stage[data-style=noir]";
+const premiere = ".sh-stage[data-style=premiere]";
 
 export const CINEMA_CSS = `
 /* Steam's footer covers the bottom 60 units. Everything else is measured up from here. */
@@ -108,4 +128,42 @@ export const CINEMA_CSS = `
 .cn-line { flex: 1; height: ${u(3)}; margin: 0 ${u(12)}; border-radius: ${u(2)}; background: rgba(255,255,255,.28); overflow: hidden; }
 .cn-line i { display: block; height: 100%; background: var(--sh-focus); transform-origin: 0 0; transition: ${slide}; }
 .cn-progress b { min-width: ${u(52)}; text-align: right; font-size: ${u(38)}; font-weight: 700; font-variant-numeric: tabular-nums; ${shadow} }
+
+/* What Noir and Premiere share: the game's logo, and a filled Play button. */
+.cn-info .sh-logo { height: ${u(130)}; }
+:is(${noir}, ${premiere}) .cn-details { min-height: ${u(27)}; font-size: ${u(19)}; line-height: ${u(27)}; color: var(--sh-text); }
+:is(${noir}, ${premiere}) .cn-play { gap: ${u(4)}; height: ${u(52)}; padding: 0 ${u(32)} 0 ${u(18)}; border-radius: ${u(26)}; background: var(--sh-focus); color: var(--sh-on-focus); }
+:is(${noir}, ${premiere}) .cn-play i { width: ${u(30)}; background: none; color: inherit; }
+:is(${noir}, ${premiere}) .cn-play span { min-width: 0; padding: 0; border: 0; background: none; font-size: ${u(20)}; font-weight: 700; }
+
+/* Noir. The art is at the right, and the shade is black over its edges, so none of the screen under it is lit. */
+${noir} { --sh-shade: 0, 0, 0; --sh-glow: 34, 36, 42; background: #000; }
+${noir} > .sh-back { inset: 0 0 auto auto; width: ${u(980)}; height: ${u(612)}; transform-origin: 100% 0; }
+${noir} .sh-shade { transition: opacity .4s; background:
+  linear-gradient(90deg, #000 ${u(300)}, rgba(0,0,0,.87) ${u(410)}, rgba(0,0,0,.5) ${u(590)}, rgba(0,0,0,.15) ${u(740)}, transparent ${u(880)}),
+  linear-gradient(180deg, rgba(0,0,0,.5), transparent ${u(130)}, transparent ${u(306)}, rgba(0,0,0,.28) ${u(428)}, rgba(0,0,0,.74) ${u(540)}, #000 ${u(612)}); }
+${noir}[data-launching=true] > .sh-back { transform: scale(1.32); transition: transform .6s cubic-bezier(.3,.7,.2,1); }
+${noir}[data-launching=true] .sh-shade { opacity: .55; }
+${noir} .sh-tile { width: ${u(NOIR.width)}; height: ${u(NOIR.height)}; border-radius: ${u(12)}; }
+${noir} .sh-tile::before { border-radius: ${u(18)}; }
+${noir} .sh-tile[data-selected=true] ~ .sh-tile { opacity: .55; }
+${noir} .sh-art { box-shadow: none; }
+${noir} .sh-art span { font-size: ${u(16)}; }
+${noir} .cn-info, ${noir} .sh-hub { bottom: calc(var(--cn-low) + ${u(NOIR.height + 30)}); width: ${u(560)}; }
+.cn-earned { width: ${u(260)}; height: ${u(3)}; margin-top: ${u(14)}; border-radius: ${u(2)}; background: rgba(255,255,255,.2); overflow: hidden; transition: opacity .2s; }
+.cn-earned i { display: block; height: 100%; background: var(--sh-focus); transform-origin: 0 0; }
+.sh-stage[data-launching=true] .cn-earned { opacity: 0; }
+${noir} .cn-progress { left: ${u(NOIR.left)}; }
+
+/* Premiere */
+${premiere} .sh-shade { background: linear-gradient(180deg, rgba(var(--sh-shade), .6), transparent 22%), radial-gradient(${u(860)} ${u(400)} at 50% 56%, rgba(var(--sh-shade), .56), transparent), linear-gradient(180deg, transparent 40%, rgba(var(--sh-shade), .88) 80%, rgba(var(--sh-shade), .96)); }
+${premiere} .sh-tile { width: ${u(PREMIERE.width)}; height: ${u(PREMIERE.height)}; border-radius: ${u(16)}; }
+${premiere} .sh-row .sh-tile { opacity: .75; pointer-events: auto; }
+${premiere} .sh-row .sh-tile[data-selected=true] { opacity: 1; }
+${premiere} .sh-tile::before { border-radius: ${u(21)}; }
+${premiere} .cn-info, ${premiere} .sh-hub { left: ${u(290)}; right: auto; width: ${u(700)}; bottom: calc(var(--cn-low) + ${u(PREMIERE.height + 40)}); text-align: center; }
+${premiere} .sh-logo { width: 100%; justify-content: center; }
+${premiere} .sh-logo img { max-width: ${u(520)}; object-position: 50% 100%; }
+${premiere} .cn-note { left: ${u(190)}; right: ${u(190)}; text-align: center; }
+${premiere} .cn-progress { left: ${u(300)}; right: ${u(300)}; }
 `;

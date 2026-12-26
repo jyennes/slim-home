@@ -140,3 +140,20 @@ test("a looping row has tiles at both sides and none twice", () => {
     assert.ok(places[0] < at && places[places.length - 1] > at);
   }
 });
+test("a column of games has its buttons at the right", () => {
+  const move = (i: number, way: string) => (way === "down" && i < 3 ? i + 1 : way === "up" && i ? i - 1 : undefined);
+  const c: NavContext = { ...ctx, tabs: ["games"], cardCount: 0, side: true, grid: { move, page: () => undefined } };
+  assert.equal(run(["down", "down"], start, c).focus.games, "3");
+  const play = run(["down", "right"], start, c);
+  assert.deepEqual([play.zone, play.action, play.focus.games], ["actions", 0, "2"]);
+  assert.equal(step(play, "a", c).event, "action");
+  assert.equal(run(["right", "left"], play, c).action, 0);
+  assert.equal(run(["left"], play, c).zone, "row");
+  assert.equal(run(["b"], play, c).zone, "row");
+  assert.equal(run(["down"], play, c).zone, "actions");
+  // The top bar can be reached from anywhere in the list.
+  assert.equal(run(["up"], play, c).zone, "top");
+  assert.equal(run(["up", "down"], play, c).focus.games, "2");
+  assert.equal(run(["up"], start, c).zone, "top");
+  assert.equal(run(["right"], start, { ...c, actionCount: 0 }).zone, "row");
+});

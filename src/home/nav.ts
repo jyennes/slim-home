@@ -29,6 +29,8 @@ export interface NavContext {
     move: (index: number, way: "up" | "down" | "left" | "right") => number | undefined;
     page: (index: number, by: 1 | -1) => number | undefined;
   };
+  /** The games are a column at the left, with the buttons at its right and not under it. Needs `grid`. */
+  side?: boolean;
   actionCount: number;
   cardCount: number;
 }
@@ -112,6 +114,7 @@ export function step(state: NavState, button: Button, ctx: NavContext): NavResul
       if (ctx.grid && (by || button === "up" || button === "down")) {
         const next = ctx.grid.move(focusedIndex(state, ctx.keys), button as "up" | "down" | "left" | "right");
         if (next !== undefined) return toTile(next);
+        if (ctx.side && button === "right" && ctx.actionCount) return to({ zone: "actions", action: 0 });
         if (by) return stay; // up and down can leave the grid
       }
       if (by) {
@@ -129,6 +132,8 @@ export function step(state: NavState, button: Button, ctx: NavContext): NavResul
 
     case "actions":
       if (!ctx.actionCount) return to({ zone: "row" });
+      if (ctx.side && button === "left" && !state.action) return to({ zone: "row" });
+      if (ctx.side && button === "up") return ctx.topCount ? to({ zone: "top", top: 0 }) : stay;
       if (by) return slide("action", by, ctx.actionCount);
       if (button === "up" || button === "b") return to({ zone: "row" });
       if (button === "down") return ctx.cardCount ? to({ zone: "cards", card: 0 }) : stay;
