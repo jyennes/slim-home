@@ -1,9 +1,9 @@
-import { ButtonItem, DropdownItem, PanelSection, PanelSectionRow, ToggleField } from "@decky/ui";
+import { ButtonItem, ConfirmModal, DropdownItem, PanelSection, PanelSectionRow, showModal, ToggleField } from "@decky/ui";
 import { useState } from "react";
 import { Icon } from "./home/icons";
 import { paletteKey, PALETTES, paletteOf } from "./home/palettes";
 import { lastError } from "./HomeSwitch";
-import { Settings, SORTS, updateSettings, useSettings } from "./settings";
+import { allDefaults, lookDefaults, Settings, SORTS, updateSettings, useSettings } from "./settings";
 import { Support } from "./Support";
 import { check, CURRENT, offer, setTestVersions, useUpdate } from "./update/updater";
 
@@ -39,14 +39,14 @@ const XBOX_BOTTOMS: { data: Settings["xboxBottom"]; label: string }[] = [
 ];
 const CINEMA_BOTTOMS: { data: Settings["cinemaBottom"]; label: string }[] = [
   { data: "progress", label: "Progress bar" },
-  { data: "details", label: "Game details" },
   { data: "none", label: "None" },
 ];
 
 const DOCK_BACKGROUNDS: { data: Settings["dockBackground"]; label: string }[] = [
   { data: "art", label: "Game art" },
-  { data: "dark", label: "Dark" },
   { data: "light", label: "Light" },
+  { data: "dark", label: "Dark" },
+  { data: "oled", label: "OLED black" },
 ];
 
 const MOSAIC_THEMES: { data: Settings["mosaicTheme"]; label: string }[] = [
@@ -71,6 +71,10 @@ const GALLERY_BACKGROUNDS: { data: Settings["galleryBackground"]; label: string 
 ];
 
 const COLOURS = PALETTES.map(({ id, name }) => ({ data: id, label: name }));
+
+/** Asks first, because the old choices are gone afterwards. */
+const restore = (title: string, description: string, defaults: () => Partial<Settings>) =>
+  void showModal(<ConfirmModal strTitle={title} strDescription={description} strOKButtonText="Restore" onOK={() => updateSettings(defaults())} />, window);
 
 /** Always in the same place and always checks. Installing has its own button. */
 function CheckButton() {
@@ -114,7 +118,8 @@ export function Panel() {
   const dock = settings.look === "dock";
   const mosaic = settings.look === "mosaic";
   const gallery = settings.look === "gallery";
-  const optionsName = `${LOOKS.find((look) => look.data === settings.look)?.label} options`;
+  const lookName = LOOKS.find((look) => look.data === settings.look)?.label;
+  const optionsName = `${lookName} options`;
   const [options, setOptions] = useState(false);
   // Decided when the panel opens, so nothing above moves while the controller is on it.
   const { update } = useUpdate();
@@ -166,6 +171,9 @@ export function Panel() {
         {ps5 && toggle("shortcuts", "Library and Store buttons")}
         {ps5 && toggle("buttons", "Play and options buttons")}
         {ps5 && toggle("cards", "Game info cards")}
+        <PanelSectionRow>
+          <ButtonItem layout="below" onClick={() => restore(`Restore ${lookName} defaults?`, `This resets the colour and options of the ${lookName} look. Other looks and settings stay the same.`, () => lookDefaults(settings.look))}>Restore {lookName} defaults</ButtonItem>
+        </PanelSectionRow>
       </>}
     </PanelSection>
     <PanelSection title="Home">
@@ -199,6 +207,11 @@ export function Panel() {
         {toggle("floatSides", "Sidebars")}
         {toggle("floatOptions", "Options menu")}
       </>}
+    </PanelSection>
+    <PanelSection title="Defaults">
+      <PanelSectionRow>
+        <ButtonItem layout="below" onClick={() => restore("Restore all defaults?", "This resets every Slim Home setting, for every look. Your choice about test versions stays.", allDefaults)}>Restore all defaults</ButtonItem>
+      </PanelSectionRow>
     </PanelSection>
     </>}
     <PanelSection title="Updates">

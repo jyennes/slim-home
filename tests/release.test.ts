@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { isNewer, newestUpdate, REPO, updateFrom } from "../src/update/release.ts";
-import { PALETTES, paletteOf, PLAIN_COLOURS } from "../src/home/palettes.ts";
+import { DOCK_PLAIN, PALETTES, paletteOf, PLAIN_COLOURS } from "../src/home/palettes.ts";
 
 const release = (version = "1.10.0", asset = {}, extra = {}) => ({
   tag_name: `v${version}`,
@@ -56,6 +56,14 @@ test("every colour set is readable", () => {
     assert.ok(contrast(p.accent, PLAIN_COLOURS.dark.back) >= 3, `${p.id} focus ring on plain dark`);
     assert.ok(contrast(p.glow, PLAIN_COLOURS.light.back) >= 4.5, `${p.id} focus ring on plain light`);
     assert.ok(contrast("255, 255, 255", p.glow) >= 4.5, `${p.id} focused icon on plain light`);
+  }
+  // The Dock look's themes, plain and where the colour set is strongest.
+  const mix = (over: string, under: string, a: number) => { const [x, y] = [over, under].map((c) => c.split(",").map(Number)); return x.map((v, i) => v * a + y[i] * (1 - a)).join(","); };
+  for (const p of PALETTES) for (const theme of ["light", "dark"] as const) for (const strength of [0, DOCK_PLAIN[theme].wash]) for (const base of [DOCK_PLAIN[theme].top, DOCK_PLAIN[theme].bottom]) {
+    const back = mix(theme === "light" ? p.accent : p.glow, base, strength);
+    assert.ok(contrast(PLAIN_COLOURS[theme].text, back) >= 7, `${p.id} text on dock ${theme}`);
+    assert.ok(contrast(PLAIN_COLOURS[theme].dim, back) >= 4.5, `${p.id} dim text on dock ${theme}: ${contrast(PLAIN_COLOURS[theme].dim, back)}`);
+    assert.ok(contrast(theme === "light" ? p.glow : p.accent, back) >= 3, `${p.id} frame on dock ${theme}`);
   }
   for (const { back, text, dim } of Object.values(PLAIN_COLOURS)) {
     assert.ok(contrast(text, back) >= 7);

@@ -263,7 +263,7 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
       </div>
   ));
   const background = dock ? settings.dockBackground : mosaic ? settings.mosaicBackground : "art";
-  const art = !["plain", "dark", "light"].includes(background);
+  const art = !["plain", "light", "dark", "oled"].includes(background);
   const empty = library && !library.games.length && nav.tab === "games" ? "No games to show. Change which games appear in Quick Access → Slim Home." : "";
   // Only tiles near the selection exist, however large the library is.
   const [from, to] = cinema ? cinemaRange(selected) : mosaic ? mosaicRange(selected) : shelf ? [selected - SHELF_REACH, selected + SHELF_REACH] : shown ? [firstShown - 2, firstShown + shown + 1] : [selected - 2, selected + 13];
@@ -341,13 +341,12 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
         {xbox && cards.length > 0 && <div className="sh-cards">{cardList}</div>}
         {xbox && library && bottom === "details" && <div className="xb-details"><div key={item.key}>
           <b>{name}</b>
-          {game && <GameFacts game={game} lastPlayed />}
+          {game && <GameFacts game={game} />}
         </div></div>}
         {xbox && empty && <div className="xb-note">{empty}</div>}
         {library && cinema && <>
           {empty && <div className="cn-note">{empty}</div>}
-          <CinemaInfo game={game} title={item.label} icon={item.icon} short={bottom === "details"} verb={verb} launching={launching} onPlay={() => activate(item)} />
-          {bottom === "details" && game && <div className="cn-facts"><GameFacts game={game} /></div>}
+          <CinemaInfo game={game} title={item.label} icon={item.icon} verb={verb} launching={launching} onPlay={() => activate(item)} />
           {bottom === "progress" && <CinemaProgress index={selected} count={tiles.length} onMove={(by) => tiles[selected + by] && tapTile(tiles[selected + by].key)} />}
         </>}
         {(xbox || docked || gallery) && launching && game && <div className="xb-launch">

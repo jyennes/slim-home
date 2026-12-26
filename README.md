@@ -14,7 +14,7 @@
 
 ## ✨ Features
 
-- 🎮 **Six looks:** PS5, Xbox, Cinema, Switch Dock, Tiile U or Spotlight, each with its own layout and eight colours. Switch Dock can use game art or a plain dark or light background, Tiile U has light, dark and OLED themes with a plain, blurred art or sharp art background, and Spotlight has two layouts.
+- 🎮 **Six looks:** PS5, Xbox, Cinema, Switch Dock, Tiile U or Spotlight, each with its own layout and eight colours. Switch Dock can use game art or a plain light, dark or OLED theme, Tiile U has light, dark and OLED themes with a plain, blurred art or sharp art background, and Spotlight has two layouts.
 - 🖼️ **Full-screen art** on Home and on Steam's game page.
 - ⚡ **Light and quick,** even with a big library.
 - 🫧 **Floating menus:** one switch rounds off Steam's sidebars and the options menu, in your colour. Choose just one if you like.
@@ -66,7 +66,7 @@ To go back to Steam's Home, turn off **Use Slim Home**.
 | **Swipe** | Scroll through games |
 | **A** | Play or open |
 | **Y** or **Menu** | Game options |
-| **L1 / R1** | Switch between Games and Media (PS5 look) |
+| **L1 / R1** | Switch between Games and Media (PS5 look, with its Media tab on) |
 | **L1 / R1** in the Wall library | Next or previous tab |
 | **X** in the Wall library | Sort |
 | **L1 / R1** on a game page | Previous or next game |

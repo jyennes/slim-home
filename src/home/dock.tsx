@@ -1,10 +1,10 @@
 // The Dock look: one row of large games across the middle, and Steam's places in a dock under it. The background is the
-// selected game's art, or plain dark or light.
+// selected game's art, or a plain light, dark or OLED theme.
 // Home.tsx does the work; this is only layout. Sizes are in u() units.
 import { achievementsOf, type Game } from "../steam/library";
 import * as format from "./format";
 import { Icon } from "./icons";
-import { PLAIN_COLOURS } from "./palettes";
+import { DOCK_ICONS, DOCK_PLAIN, PLAIN_COLOURS } from "./palettes";
 import type { TileSpot, TopItem } from "./parts";
 import { u } from "./styles";
 import { TOP_CSS } from "./xbox";
@@ -54,8 +54,14 @@ export function Dock({ items, focused }: { items: TopItem[]; focused: number }) 
 }
 
 const themed = ":is(.sh-top, .sh-row, .dk-dock, .dk-note)";
-const plain = ".sh-stage:is([data-background=dark], [data-background=light])";
 const light = ".sh-stage[data-background=light]";
+const dark = ".sh-stage[data-background=dark]";
+const oled = ".sh-stage[data-background=oled]";
+const plain = ".sh-stage:not([data-background=art])";
+const wash = (colour: "accent" | "glow", { top, bottom, wash }: (typeof DOCK_PLAIN)["light"]) => `
+  radial-gradient(ellipse at 6% 0, rgba(var(--sh-${colour}), ${wash}), transparent 58%),
+  radial-gradient(ellipse at 96% 100%, rgba(var(--sh-${colour}), ${wash}), transparent 58%),
+  linear-gradient(180deg, rgb(${top}), rgb(${bottom}))`;
 
 export const DOCK_CSS = `
 ${TOP_CSS}
@@ -77,9 +83,10 @@ ${TOP_CSS}
 /* The plain colour is over the art, and fades to show it when a game starts. That screen keeps the usual colours. */
 .dk-plain { position: absolute; inset: 0; transition: opacity .3s; }
 .sh-stage[data-launching=true] .dk-plain { opacity: 0; }
-.sh-stage[data-background=dark] .dk-plain { background: rgb(${PLAIN_COLOURS.dark.back}); }
-.sh-stage[data-background=dark] ${themed} { --sh-dim: rgb(${PLAIN_COLOURS.dark.dim}); }
-${light} .dk-plain { background: rgb(${PLAIN_COLOURS.light.back}); }
+${dark} .dk-plain { background: ${wash("glow", DOCK_PLAIN.dark)}; }
+${oled} .dk-plain { background: #000; }
+${plain} ${themed} { --sh-dim: rgb(${PLAIN_COLOURS.dark.dim}); }
+${light} .dk-plain { background: ${wash("accent", DOCK_PLAIN.light)}; }
 /* Accents are pale, to stand out on art. The same set's glow is its dark colour. */
 ${light} ${themed} { --sh-text: rgb(${PLAIN_COLOURS.light.text}); --sh-dim: rgb(${PLAIN_COLOURS.light.dim}); --sh-focus: rgb(var(--sh-glow)); --sh-on-focus: #fff; color: var(--sh-text); }
 ${plain} ${themed}, ${plain} ${themed} * { text-shadow: none; }
@@ -88,7 +95,11 @@ ${plain} ${themed}, ${plain} ${themed} * { text-shadow: none; }
 .sh-tile { top: auto; bottom: var(--dk-tiles); width: ${u(TILE.big)}; height: ${u(TILE.big)}; border-radius: ${u(24)}; transform-origin: 0 100%; }
 .sh-tile::before { inset: ${u(-8)}; border-width: ${u(4)}; border-radius: ${u(32)}; }
 .sh-art { position: relative; box-shadow: 0 ${u(6)} ${u(18)} rgba(0,0,0,.35); }
-${light} .sh-art { background: #fff; box-shadow: 0 ${u(4)} ${u(14)} rgba(0,0,0,.18); }
+${light} .sh-art { background: #fff; box-shadow: 0 ${u(5)} ${u(16)} rgba(28,34,52,.22); }
+/* On a plain theme the selected game is in a solid frame, and its name is in the same colour. */
+${plain} .sh-tile::before { border-width: ${u(5)}; background: #000; }
+${light} .sh-tile::before { background: #fff; box-shadow: 0 ${u(10)} ${u(30)} rgba(28,34,52,.24); }
+${plain} .dk-name { color: var(--sh-focus); }
 .sh-art > span { font-size: ${u(24)}; }
 .sh-caption { position: absolute; left: 0; right: 0; bottom: 0; padding: ${u(44)} ${u(18)} ${u(15)}; background: linear-gradient(transparent, rgba(0,0,0,.72) 42%, rgba(0,0,0,.88)); color: #fff; font-size: ${u(17)}; line-height: ${u(24)}; animation: sh-in .2s ease-out both; }
 .sh-caption strong { font-size: ${u(26)}; }
@@ -99,12 +110,14 @@ ${light} .sh-art { background: #fff; box-shadow: 0 ${u(4)} ${u(14)} rgba(0,0,0,.
 .dk-name { position: absolute; bottom: calc(var(--dk-tiles) + ${u(TILE.big + 16)}); font-size: ${u(28)}; line-height: ${u(36)}; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 ${u(1)} ${u(6)} #000; animation: sh-in .15s ease-out both; }
 
 .dk-dock { position: absolute; bottom: var(--dk-base); left: 50%; transform: translateX(-50%); display: flex; gap: ${u(20)}; padding: ${u(7)} ${u(14)}; border-radius: ${u(39)}; background: rgba(var(--sh-shade), .62); }
-.sh-stage[data-background=dark] .dk-dock { background: rgba(255,255,255,.08); }
-${light} .dk-dock { background: #fff; box-shadow: 0 ${u(2)} ${u(10)} rgba(0,0,0,.12); }
+${dark} .dk-dock { background: rgba(255,255,255,.08); box-shadow: inset 0 0 0 ${u(1)} rgba(255,255,255,.09); }
+${oled} .dk-dock { background: #000; box-shadow: inset 0 0 0 ${u(1.5)} rgba(255,255,255,.2); }
+${light} .dk-dock { background: #fff; box-shadow: 0 ${u(4)} ${u(18)} rgba(28,34,52,.16); }
 .dk-icon { position: relative; width: ${u(64)}; height: ${u(64)}; border-radius: 50%; display: grid; place-items: center; }
 .dk-icon svg { width: ${u(36)}; height: ${u(36)}; }
 .dk-icon span { position: absolute; bottom: ${u(78)}; left: 50%; transform: translateX(-50%); font-size: ${u(22)}; line-height: ${u(28)}; white-space: nowrap; text-shadow: 0 ${u(1)} ${u(4)} #000; opacity: 0; }
-.dk-icon[data-focus=true] { background: var(--sh-focus); color: var(--sh-on-focus); }
+${DOCK_ICONS.map(([onLight, onDark], i) => `${plain} .dk-icon:nth-child(${i + 1}) { color: ${onDark}; } ${light} .dk-icon:nth-child(${i + 1}) { color: ${onLight}; }`).join("\n")}
+.sh-stage .dk-dock .dk-icon[data-focus=true] { background: var(--sh-focus); color: var(--sh-on-focus); }
 .dk-icon[data-focus=true] span { color: var(--sh-text); opacity: 1; }
 
 .dk-note { position: absolute; left: ${u(80)}; top: ${u(112)}; font-size: ${u(20)}; text-shadow: 0 ${u(1)} ${u(4)} #000; }

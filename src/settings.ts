@@ -27,10 +27,10 @@ export interface Settings {
   xboxBottom: "cards" | "details" | "stats" | "none";
   /** The Cinema look can use any of the other looks' top bars, or none. */
   cinemaBar: "xbox" | "text" | "ps5" | "none";
-  /** Under the cards in the Cinema look: arrows, a bar and the game's number, or facts about the selected game. */
-  cinemaBottom: "progress" | "details" | "none";
-  /** Behind the games in the Dock look: the selected game's art, or a plain colour. */
-  dockBackground: "art" | "dark" | "light";
+  /** Under the cards in the Cinema look: arrows, a bar and the game's number, or nothing. */
+  cinemaBottom: "progress" | "none";
+  /** Behind the games in the Dock look: the selected game's art, or a plain theme. OLED is black, so those pixels are off. */
+  dockBackground: "art" | "light" | "dark" | "oled";
   /** Colours of everything but the games in the Mosaic look. OLED is black, so those pixels are off. */
   mosaicTheme: "light" | "dark" | "oled";
   /** Behind the tiles in the Mosaic look, in any theme: dotted paper, or the selected game's art. */
@@ -80,19 +80,19 @@ export const DEFAULTS: Settings = {
   instantLaunch: true,
   clock24: false,
   cards: true,
-  media: true,
+  media: false,
   shortcuts: true,
   buttons: true,
   xboxBar: "xbox",
   xboxBottom: "cards",
   cinemaBar: "xbox",
-  cinemaBottom: "progress",
+  cinemaBottom: "none",
   dockBackground: "art",
   mosaicTheme: "light",
   mosaicBackground: "plain",
   galleryLayout: "shelf",
   galleryBackground: "blurred",
-  galleryAngled: false,
+  galleryAngled: true,
   floatMenus: false,
   floatSides: true,
   floatOptions: true,
@@ -107,6 +107,20 @@ export const DEFAULTS: Settings = {
   galleryPalette: "midnight",
   autoUpdate: true,
 };
+
+/** What belongs to one look only: its colour and its options. */
+export const LOOK_SETTINGS: Record<Settings["look"], (keyof Settings)[]> = {
+  ps5: ["palette", "media", "shortcuts", "buttons", "cards"],
+  xbox: ["xboxPalette", "xboxBar", "xboxBottom"],
+  cinema: ["cinemaPalette", "cinemaBar", "cinemaBottom"],
+  dock: ["dockPalette", "dockBackground"],
+  mosaic: ["mosaicPalette", "mosaicTheme", "mosaicBackground"],
+  gallery: ["galleryPalette", "galleryLayout", "galleryBackground", "galleryAngled"],
+};
+
+export const lookDefaults = (look: Settings["look"]): Partial<Settings> => Object.fromEntries(LOOK_SETTINGS[look].map((key) => [key, DEFAULTS[key]]));
+/** Everything, for every look. Test versions stay as chosen: they are about which version is installed. */
+export const allDefaults = (): Partial<Settings> => ({ ...DEFAULTS, librarySort: undefined });
 
 const FLOATS = ["floatSides", "floatOptions"] as const;
 /** Which menus float now. */
@@ -124,7 +138,9 @@ export function upgrade({ hints, xboxCards, tileStats, cinemaProgress, ...saved 
   if (saved.showcasePalette) saved.cinemaPalette ??= saved.showcasePalette;
   // What is at the bottom was on / off settings until the last test versions of 0.8.0.
   if (xboxCards === false) saved.xboxBottom ??= tileStats ? "stats" : "none";
-  if (cinemaProgress === false) saved.cinemaBottom ??= "none";
+  if (typeof cinemaProgress === "boolean") saved.cinemaBottom ??= cinemaProgress ? "progress" : "none";
+  // Cinema could show game details at the bottom until 0.8.0-beta.21.
+  if (saved.cinemaBottom === "details") delete saved.cinemaBottom;
   // Mosaic's theme and background were one setting in its first test versions. Art was always dark.
   if (["light", "dark", "art"].includes(saved.mosaicBackground)) {
     saved.mosaicTheme ??= saved.mosaicBackground === "light" ? "light" : "dark";

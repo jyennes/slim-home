@@ -38,6 +38,16 @@ export const PLAIN_COLOURS = {
   light: { back: "235, 236, 239", text: "38, 40, 46", dim: "84, 88, 98" },
 };
 
+/** The Dock look's plain light and dark: a soft fade between two greys, with the colour set in two corners at this strength.
+ * Light takes the set's accent, dark its glow. */
+export const DOCK_PLAIN = {
+  light: { top: "250, 251, 253", bottom: "231, 234, 240", wash: 0.26 },
+  dark: { top: "35, 37, 44", bottom: "18, 19, 23", wash: 0.5 },
+};
+
+/** A colour for each place in the dock, for light and then dark backgrounds. */
+export const DOCK_ICONS = [["#1779ba", "#7cc8ff"], ["#c2410c", "#ffab7a"], ["#0f7f6e", "#6fe0cd"], ["#7c3fc4", "#cba6ff"], ["#2f7d32", "#8fdc92"], ["#a66300", "#ffd166"], ["#5b6478", "#c3cbdc"], ["#c62850", "#ff9db4"]];
+
 export const paletteOf = (id: string): Palette => PALETTES.find((p) => p.id === id) ?? PALETTES[0];
 
 /** Each look remembers its own colour. */

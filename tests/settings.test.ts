@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { DEFAULTS, floating, upgrade } from "../src/settings.ts";
+import { paletteKey } from "../src/home/palettes.ts";
+import { allDefaults, DEFAULTS, floating, LOOK_SETTINGS, lookDefaults, type Settings, upgrade } from "../src/settings.ts";
 
 test("a new install gets the defaults", () => assert.deepEqual(upgrade({}), DEFAULTS));
 
@@ -13,11 +14,13 @@ test("older on / off settings become a choice for the bottom", () => {
 });
 
 test("a newer choice wins, and the old settings are dropped", () => {
-  const settings = upgrade({ xboxCards: false, xboxBottom: "details", cinemaProgress: false, cinemaBottom: "details" });
+  const settings = upgrade({ xboxCards: false, xboxBottom: "details", cinemaProgress: false, cinemaBottom: "progress" });
   assert.equal(settings.xboxBottom, "details");
-  assert.equal(settings.cinemaBottom, "details");
+  assert.equal(settings.cinemaBottom, "progress");
   assert.ok(!("xboxCards" in settings) && !("cinemaProgress" in settings));
 });
+
+test("Cinema's game details, no longer offered, become the default", () => assert.equal(upgrade({ cinemaBottom: "details" }).cinemaBottom, DEFAULTS.cinemaBottom));
 
 test("Mosaic's old background becomes a theme and a background", () => {
   const from = (mosaicBackground: string) => { const s = upgrade({ mosaicBackground }); return [s.mosaicTheme, s.mosaicBackground]; };
@@ -38,4 +41,18 @@ test("one switch turns every floating menu on or off", () => {
   assert.ok(!("floatPrompts" in upgrade({ floatMenus: true, floatPrompts: true })));
   assert.ok(Object.values(floating({ ...upgrade(off), floatMenus: true })).every(Boolean));
   assert.deepEqual(floating(upgrade({ ...off, floatSides: true })), { ...off, floatSides: true });
+});
+
+test("restoring a look resets its colour and options, and nothing else", () => {
+  const looks = Object.keys(LOOK_SETTINGS) as Settings["look"][];
+  for (const look of looks) assert.ok(LOOK_SETTINGS[look].includes(paletteKey(look)));
+  // A new option of a look must be added to its list.
+  for (const look of looks) for (const key of Object.keys(DEFAULTS)) if (key.startsWith(look)) assert.ok(LOOK_SETTINGS[look].includes(key as keyof Settings), key);
+  const changed = upgrade({ look: "xbox", xboxPalette: "rose", xboxBottom: "none", cinemaPalette: "rose", thinBars: true });
+  assert.deepEqual({ ...changed, ...lookDefaults("xbox") }, { ...DEFAULTS, look: "xbox", cinemaPalette: "rose", thinBars: true });
+});
+
+test("restoring everything keeps only the choice about test versions", () => {
+  const changed = upgrade({ look: "gallery", librarySort: "name", palette: "rose", testVersions: true });
+  assert.deepEqual(JSON.parse(JSON.stringify({ ...changed, ...allDefaults() })), { ...DEFAULTS, testVersions: true });
 });

@@ -135,14 +135,14 @@ export const Backdrop = memo(function Backdrop({ game, soft }: { game?: Game; so
 });
 
 /** A row of short facts, only to read. Not memoised, because Steam can load achievements after the library. */
-export function GameFacts({ game, lastPlayed }: { game: Game; lastPlayed?: boolean }) {
+export function GameFacts({ game }: { game: Game }) {
   const earned = achievementsOf(game);
   return (
     <div className="sh-facts">
       <div><small>Time played</small>{format.playtime(game.playtime)}</div>
       {earned && <div><small>Completion</small>{Math.floor((earned.unlocked / earned.total) * 100)}%</div>}
       {earned && <div><small>Achievements</small><Icon name="trophy" />{earned.unlocked} of {earned.total}</div>}
-      {lastPlayed && game.lastPlayed > 0 && <div><small>Last played</small>{format.lastPlayedShort(game.lastPlayed)}</div>}
+      {game.lastPlayed > 0 && <div><small>Last played</small>{format.lastPlayedShort(game.lastPlayed)}</div>}
     </div>
   );
 }

@@ -26,20 +26,18 @@ interface InfoProps {
   title: string;
   /** For things that are not games. */
   icon?: IconName;
-  /** Playtime and achievements are under the cards, so they are left out here. */
-  short: boolean;
   verb: string;
   launching: boolean;
   onPlay: () => void;
 }
 
 /** Not memoised, because Steam can load achievements after the library. */
-export function CinemaInfo({ game, title, icon = "library", short, verb, launching, onPlay }: InfoProps) {
+export function CinemaInfo({ game, title, icon = "library", verb, launching, onPlay }: InfoProps) {
   const earned = game && achievementsOf(game);
   const details = game
     ? [
-        !short && game.playtime > 0 && `${format.playtime(game.playtime)} played`,
-        !short && earned && `${earned.unlocked} of ${earned.total} achievements`,
+        game.playtime > 0 && `${format.playtime(game.playtime)} played`,
+        earned && `${earned.unlocked} of ${earned.total} achievements`,
         !game.installed ? "Not installed" : game.sizeOnDisk && format.gigabytes(game.sizeOnDisk),
       ].filter(Boolean).join("  ·  ")
     : "";
@@ -104,7 +102,6 @@ export const CINEMA_CSS = `
 .cn-note { position: absolute; left: ${u(69)}; top: ${u(124)}; font-size: ${u(20)}; ${shadow} }
 
 .cn-progress { position: absolute; left: ${u(CARD.left)}; right: ${u(69)}; bottom: var(--cn-base); height: ${u(46)}; display: flex; align-items: center; gap: ${u(12)}; }
-.cn-facts { position: absolute; left: ${u(CARD.left)}; right: ${u(69)}; bottom: var(--cn-base); height: ${u(50)}; }
 .cn-arrow { flex: none; width: ${u(46)}; height: ${u(46)}; border-radius: 50%; display: grid; place-items: center; border: ${u(2)} solid rgba(255,255,255,.4); background: rgba(var(--sh-shade), .45); }
 .cn-arrow[data-off=true] { opacity: .35; }
 .cn-arrow svg { width: ${u(22)}; height: ${u(22)}; }

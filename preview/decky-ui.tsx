@@ -68,6 +68,7 @@ export const ButtonItem = ({ description, disabled, onClick, children }: any) =>
 export const DialogButton = ({ onOKActionDescription, ...rest }: any) => <button {...rest} />;
 export const Field = ({ children }: any) => <div>{children}</div>;
 export const ModalRoot = ({ children }: any) => <div className="menu">{children}</div>;
+export const ConfirmModal = ({ strTitle, strDescription, strOKButtonText, onOK }: any) => <div className="menu"><b>{strTitle}</b><p>{strDescription}</p><button onClick={onOK}>{strOKButtonText}</button><button>Cancel</button></div>;
 export const showModal = (modal: any) => showContextMenu(modal);
 export const PanelSection = ({ title, children }: any) => <section><h4>{title}</h4>{children}</section>;
 export const PanelSectionRow = ({ children }: any) => <div className="row">{children}</div>;

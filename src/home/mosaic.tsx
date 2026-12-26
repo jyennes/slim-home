@@ -7,7 +7,7 @@ import type { Profile } from "../steam/profile";
 import * as format from "./format";
 import { PAGE_COLUMNS, PAGE_ROWS, pageCount, pageOf, pageStart, slotOf } from "./grid";
 import { Icon } from "./icons";
-import { PLAIN_COLOURS } from "./palettes";
+import { DOCK_ICONS, PLAIN_COLOURS } from "./palettes";
 import type { TileSpot } from "./parts";
 import { u } from "./styles";
 
@@ -85,8 +85,6 @@ const light = ".sh-stage[data-theme=light]";
 const oled = ".sh-stage[data-theme=oled]";
 /** Everything but the launch screen, which is always white on art. */
 const parts = ":is(.sh-top, .sh-row, .dk-dock, .ms-foot)";
-/** A colour for each place in the dock, for light and then dark backgrounds. */
-const DOCK_COLOURS = [["#1779ba", "#7cc8ff"], ["#c2410c", "#ffab7a"], ["#0f7f6e", "#6fe0cd"], ["#7c3fc4", "#cba6ff"], ["#2f7d32", "#8fdc92"], ["#a66300", "#ffd166"], ["#5b6478", "#c3cbdc"], ["#c62850", "#ff9db4"]];
 
 export const MOSAIC_CSS = `
 .sh-stage { --ms-base: ${u(74)}; --ms-plate: rgb(58, 60, 68); --ms-frame: rgb(74, 76, 86); --ms-ring: rgb(var(--sh-accent)); --ms-ink: 255, 255, 255; --ms-line: transparent; }
@@ -145,8 +143,8 @@ ${oled} .dk-plain { background:
 .sh-tile::before { inset: ${u(-5)}; z-index: -1; border: 0; border-radius: ${u(25)}; background: var(--ms-ring); }
 .sh-art { position: relative; border: ${u(4)} solid var(--ms-frame); background: var(--ms-frame); box-shadow: 0 ${u(3)} ${u(9)} rgba(0,0,0,.2); }
 .sh-art img { border-radius: ${u(15)}; }
-.sh-art svg { width: ${u(68)}; height: ${u(68)}; color: ${DOCK_COLOURS[0][1]}; }
-${light} .sh-art svg { color: ${DOCK_COLOURS[0][0]}; }
+.sh-art svg { width: ${u(68)}; height: ${u(68)}; color: ${DOCK_ICONS[0][1]}; }
+${light} .sh-art svg { color: ${DOCK_ICONS[0][0]}; }
 .sh-art > span { font-weight: 600; }
 /* Hero art has no name on it, so the logo goes over it. */
 .ms-logo { position: absolute; left: ${u(18)}; right: 30%; bottom: ${u(16)}; height: ${u(92)}; display: flex; align-items: flex-end; color: #fff; }
@@ -159,7 +157,7 @@ ${light} .sh-art svg { color: ${DOCK_COLOURS[0][0]}; }
 .dk-icon svg { width: ${u(30)}; height: ${u(30)}; }
 /* The name at the top says it instead. */
 .dk-icon span { display: none; }
-${DOCK_COLOURS.map(([onLight, onDark], i) => `.dk-icon:nth-child(${i + 1}) { color: ${onDark}; } ${light} .dk-icon:nth-child(${i + 1}) { color: ${onLight}; }`).join("\n")}
+${DOCK_ICONS.map(([onLight, onDark], i) => `.dk-icon:nth-child(${i + 1}) { color: ${onDark}; } ${light} .dk-icon:nth-child(${i + 1}) { color: ${onLight}; }`).join("\n")}
 .sh-stage .dk-dock .dk-icon[data-focus=true] { background: var(--sh-focus); color: var(--sh-on-focus); transform: scale(1.12); }
 
 .ms-foot { position: absolute; left: ${u(LEFT)}; right: ${u(LEFT)}; bottom: calc(var(--ms-base) + ${u(7)}); display: flex; gap: ${u(540)}; transition: opacity .2s; }
