@@ -23,3 +23,10 @@ export function clock(date: Date, h24: boolean): string {
 }
 
 export const gigabytes = (bytes: number) => `${(bytes / 1024 ** 3).toFixed(1)} GB`;
+
+/** The largest title, in u() units, that fits the space: long names and long words get smaller. */
+export function titleSize(name: string, width: number): number {
+  const word = Math.max(1, ...name.split(/\s+/).map((part) => part.length));
+  const size = name.length <= 14 ? 76 : name.length <= 30 ? 60 : 44;
+  return Math.max(30, Math.min(size, Math.floor(width / (word * 0.74))));
+}

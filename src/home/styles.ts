@@ -18,9 +18,10 @@ export const CSS = `
 .sh-root *, .sh-root *::before { box-sizing: border-box; }
 .sh-stage { --u: calc(100cqw / 1280); position: absolute; inset: 0; color: var(--sh-text); font-family: var(--sh-font); font-size: ${u(16)}; }
 
-.sh-back, .sh-back img, .sh-shade { position: absolute; inset: 0; width: 100%; height: 100%; }
-.sh-back { background: radial-gradient(ellipse at 72% 24%, rgb(var(--sh-glow)), rgb(var(--sh-shade)) 68%); }
-.sh-back img { object-fit: cover; object-position: 50% 20%; animation: sh-in .45s ease-out both; }
+.sh-back, .sh-back img, .sh-blank, .sh-shade { position: absolute; inset: 0; width: 100%; height: 100%; }
+.sh-back, .sh-blank { background: radial-gradient(ellipse at 72% 24%, rgb(var(--sh-glow)), rgb(var(--sh-shade)) 68%); }
+.sh-back img { object-fit: cover; object-position: 50% 20%; }
+.sh-back img, .sh-blank { animation: sh-in .45s ease-out both; }
 .sh-shade { background:
   linear-gradient(90deg, rgba(var(--sh-shade), .8), rgba(var(--sh-shade), .28) 56%, rgba(var(--sh-shade), .08)),
   linear-gradient(180deg, rgba(var(--sh-shade), .62), transparent 34%, transparent 55%, rgba(var(--sh-shade), .85)); }

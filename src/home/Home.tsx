@@ -13,7 +13,7 @@ import { Button, focusedIndex, NavContext, NavState, scrollRow, step, Tab, TABS 
 import { Backdrop, Logo, ps5Spot, Tile, TileItem, TopItem } from "./parts";
 import { paletteKey, paletteOf, paletteVars } from "./palettes";
 import { CSS } from "./styles";
-import { SHOWCASE_CSS, ShowcaseBackdrop, ShowcaseInfo, ShowcaseProgress, showcaseRange, showcaseSpot } from "./showcase";
+import { SHOWCASE_CSS, ShowcaseInfo, ShowcaseProgress, showcaseRange, showcaseSpot } from "./showcase";
 import { SHOWN, TileStats, TOP_CSS, XBOX_CSS, xboxSpot, XboxTop } from "./xbox";
 
 const BUTTONS: Partial<Record<GamepadButton, Button>> = {
@@ -258,7 +258,7 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
         onOKActionDescription={nav.zone === "row" ? verb : "Select"}
         onOptionsActionDescription="Options"
       >
-        {showcase ? <ShowcaseBackdrop game={game} index={selected} next={tiles[selected + 1]?.game} /> : <Backdrop game={game} />}
+        <Backdrop game={game} />
         <div className="sh-shade" />
 
         {!ps5 ? <XboxTop profile={profile} items={FULL_TOP} focused={nav.zone === "top" ? nav.top : -1}>{status}</XboxTop> : <div className="sh-top">

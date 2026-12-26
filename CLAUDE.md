@@ -12,7 +12,7 @@ A Decky Loader plugin that replaces Steam's Home on a Steam Deck with a small co
 - `src/home/nav.ts`: controller navigation as a pure function. Change it together with `tests/nav.test.ts`.
 - `src/home/Home.tsx`, `styles.ts`: layout. Sizes are in `u()` units, 1/1280 of the screen width.
 - `src/home/xbox.tsx`: the Xbox look's layout and styles, added after `styles.ts`. All looks share `Home.tsx` and `nav.ts`.
-- `src/home/showcase.tsx`: the Showcase look. The selected game is the background and the first card, and the next games follow it. Art grows out of its card with nested boxes that slide apart, so only `transform` moves. `layers.ts` keeps art underneath until something above has filled the screen, so quick presses never uncover the background; change it together with `tests/layers.test.ts`.
+- `src/home/showcase.tsx`: the Showcase look. The selected game is the background and the first card, and the next games follow it.
 - `src/home/palettes.ts`: colour sets. Each look remembers its own. Tests enforce contrast.
 - `src/gamepage/`: CSS and L1 / R1 to switch games, over Steam's own game page, using Decky's list of Steam class names. If any name is missing it does nothing. Never rebuild that page.
 - `src/update/`: finds GitHub releases and opens Decky's update prompt.

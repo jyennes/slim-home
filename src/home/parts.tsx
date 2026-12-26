@@ -70,7 +70,7 @@ export const Tile = memo(function Tile({ item, x, scale, selected, caption, focu
 
 /** Waits for the selection to settle, then fades the new art over the old once it is decoded. */
 export const Backdrop = memo(function Backdrop({ game }: { game?: Game }) {
-  const [layers, setLayers] = useState<{ id: number; url: string }[]>([]);
+  const [layers, setLayers] = useState<{ key: number; id?: number; url?: string }[]>([]);
   const id = game?.appid;
   useEffect(() => {
     let cancelled = false;
@@ -78,8 +78,11 @@ export const Backdrop = memo(function Backdrop({ game }: { game?: Game }) {
     const settle = setTimeout(async () => {
       const url = game && (await firstLoadable(artworkOf(game).hero));
       if (cancelled) return;
-      if (!url || id === undefined) return setLayers([]);
-      setLayers((old) => (old[old.length - 1]?.id === id ? old : [...old.slice(-1), { id, url }]));
+      setLayers((old) => {
+        const top = old[old.length - 1];
+        // Art that is still fading in needs what is under it, or the background would show through.
+        return top && top.id === id ? old : [...old.slice(-2), { key: (top?.key ?? 0) + 1, id, url }];
+      });
       cleanup = setTimeout(() => setLayers((old) => old.slice(-1)), 600);
     }, 220);
     return () => {
@@ -90,7 +93,7 @@ export const Backdrop = memo(function Backdrop({ game }: { game?: Game }) {
   }, [id]);
   return (
     <div className="sh-back">
-      {layers.map((layer) => <img key={layer.id} src={layer.url} alt="" />)}
+      {layers.map(({ key, url }) => (url ? <img key={key} src={url} alt="" /> : <div key={key} className="sh-blank" />))}
     </div>
   );
 });
