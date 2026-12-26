@@ -20,6 +20,7 @@ const LOOKS: { data: Settings["look"]; label: string }[] = [
   { data: "dock", label: "Switch Dock" },
   { data: "mosaic", label: "Tiile U" },
   { data: "gallery", label: "Spotlight" },
+  { data: "curtain", label: "Curtain" },
 ];
 
 const XBOX_BARS: { data: Settings["xboxBar"]; label: string }[] = [
@@ -29,6 +30,10 @@ const XBOX_BARS: { data: Settings["xboxBar"]; label: string }[] = [
 const CINEMA_BARS: { data: Settings["cinemaBar"]; label: string }[] = [
   ...XBOX_BARS,
   { data: "ps5", label: "PS5" },
+  { data: "none", label: "None" },
+];
+const CURTAIN_BARS: { data: Settings["curtainBar"]; label: string }[] = [
+  ...XBOX_BARS,
   { data: "none", label: "None" },
 ];
 const XBOX_BOTTOMS: { data: Settings["xboxBottom"]; label: string }[] = [
@@ -112,6 +117,7 @@ export function Panel() {
   const dock = settings.look === "dock";
   const mosaic = settings.look === "mosaic";
   const gallery = settings.look === "gallery";
+  const curtain = settings.look === "curtain";
   const lookName = LOOKS.find((look) => look.data === settings.look)?.label;
   // Decided when the panel opens, so nothing above moves while the controller is on it.
   const { update } = useUpdate();
@@ -121,7 +127,7 @@ export function Panel() {
       <ToggleField label={label} checked={settings[key]} onChange={(on: boolean) => updateSettings({ [key]: on })} />
     </PanelSectionRow>
   );
-  const choice = (key: "xboxBar" | "xboxBottom" | "cinemaBar" | "cinemaBottom" | "dockTheme" | "dockBackground" | "mosaicTheme" | "mosaicBackground" | "galleryLayout" | "galleryBackground", label: string, choices: { data: string; label: string }[]) => (
+  const choice = (key: "xboxBar" | "xboxBottom" | "cinemaBar" | "cinemaBottom" | "dockTheme" | "dockBackground" | "mosaicTheme" | "mosaicBackground" | "galleryLayout" | "galleryBackground" | "curtainBar", label: string, choices: { data: string; label: string }[]) => (
     <PanelSectionRow>
       <DropdownItem label={label} rgOptions={choices} selectedOption={settings[key]} onChange={(o) => updateSettings({ [key]: o.data })} />
     </PanelSectionRow>
@@ -155,6 +161,7 @@ export function Panel() {
       {gallery && choice("galleryLayout", "Layout", GALLERY_LAYOUTS)}
       {gallery && settings.galleryLayout === "shelf" && choice("galleryBackground", "Background", GALLERY_BACKGROUNDS)}
       {gallery && toggle("galleryAngled", "Angled covers")}
+      {curtain && choice("curtainBar", "Top bar", CURTAIN_BARS)}
       {ps5 && toggle("media", "Media tab")}
       {ps5 && toggle("shortcuts", "Library and Store buttons")}
       {ps5 && toggle("buttons", "Play and options buttons")}

@@ -25,8 +25,8 @@ export function gamePageCSS(classes: SteamClasses, palette: Palette, look: Setti
     return `.${value}`;
   };
   const page = c("page", "InnerContainer");
-  // Home's art is dark at the side in the PS5 look, and only at the bottom in the Xbox and Gallery looks.
-  const side = look === "xbox" || look === "gallery" ? "" : `linear-gradient(90deg, rgba(${palette.shade}, .7), rgba(${palette.shade}, .1) 60%),`;
+  // Home's art is dark at the side in the PS5 look, and only at the bottom in the Xbox, Gallery and Curtain looks.
+  const side = look === "xbox" || look === "gallery" || look === "curtain" ? "" : `linear-gradient(90deg, rgba(${palette.shade}, .7), rgba(${palette.shade}, .1) 60%),`;
   const play = `${page} ${c("action", "Green")} ${c("action", "PlayButton")}`;
   const menu = `${page} ${c("basic", "AppButtons")} ${c("play", "MenuButton")}`;
   const child = `${page} ${c("basic", "AppActionButton")} ${c("action", "ButtonChild")}`;

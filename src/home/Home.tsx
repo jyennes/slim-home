@@ -14,11 +14,13 @@ import { type Button, focusedIndex, LOOP_LEAST, NavContext, NavState, placesArou
 import { Backdrop, GameFacts, Logo, PS5_PITCH, ps5Spot, Starting, Tile, TileItem, TopItem } from "./parts";
 import { paletteKey, paletteOf, paletteVars } from "./palettes";
 import { CinemaInfo, CinemaProgress, CINEMA_PITCH, cinemaRange, cinemaSpot } from "./cinema";
+import { CURTAIN_PITCH, CurtainInfo, curtainVars, Slice } from "./curtain";
 import { Dock, DockCaption, DockName, DOCK_PITCH, DOCK_SHOWN, dockSpot } from "./dock";
 import { neighbourOf, turnPage } from "./grid";
 import { lookCSS } from "./looks";
 import { MOSAIC_PITCH, MosaicFoot, mosaicRange, mosaicSpot, MosaicTop, Wells } from "./mosaic";
 import { GalleryInfo, galleryPitch, galleryShown, gallerySpot, GalleryTop, SHELF_REACH } from "./gallery";
+import { openAt, openWidth, sliceAt, sliceRange } from "./slices";
 import { SHOWN, TileStats, XBOX_PITCH, xboxSpot, XboxTop } from "./xbox";
 
 const SHORTCUTS: TopItem[] = [
@@ -88,14 +90,15 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
   const dock = settings.look === "dock";
   const mosaic = settings.look === "mosaic";
   const gallery = settings.look === "gallery";
+  const curtain = settings.look === "curtain";
   const layout = settings.galleryLayout;
   const shelf = gallery && layout === "shelf";
-  const ps5 = !xbox && !cinema && !dock && !mosaic && !gallery;
+  const ps5 = !xbox && !cinema && !dock && !mosaic && !gallery && !curtain;
   /** Steam's places are in a dock under the games. */
   const docked = dock || mosaic;
   /** Tiles that fit, in the looks where the row stands still while the selection moves along it. */
   const shown = xbox ? SHOWN : dock ? DOCK_SHOWN : gallery ? galleryShown(layout) : 0;
-  const bar = ps5 ? "ps5" : xbox ? settings.xboxBar : docked ? "dock" : gallery ? "gallery" : settings.cinemaBar;
+  const bar = ps5 ? "ps5" : xbox ? settings.xboxBar : docked ? "dock" : gallery ? "gallery" : curtain ? settings.curtainBar : settings.cinemaBar;
   /** The Xbox bar, with buttons or words. */
   const xboxBar = bar === "xbox" || bar === "text";
   // Only the PS5 look has the Media tab, and can hide parts of its bar. In the Cinema look the same bar never has Media.
@@ -124,7 +127,7 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
   const nav: NavState = {
     ...saved,
     tab: tabs.includes(saved.tab) ? saved.tab : "games",
-    zone: (!ps5 && saved.zone === "actions") || ((cinema || docked || gallery) && saved.zone === "cards") || (saved.zone === "top" && !topCount) ? "row" : saved.zone,
+    zone: (!ps5 && saved.zone === "actions") || ((cinema || docked || gallery || curtain) && saved.zone === "cards") || (saved.zone === "top" && !topCount) ? "row" : saved.zone,
     top: Math.max(0, Math.min(saved.top, topCount - 1)),
   };
   remembered = nav;
@@ -153,6 +156,7 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
   const selected = focusedIndex(nav, keys);
   const item = tiles[selected];
   if (shown) firstShown = scrollRow(firstShown, selected, tiles.length, shown);
+  const open = { at: openAt(selected, tiles.length), width: openWidth(tiles.length) };
   const loop = shelf && tiles.length >= LOOP_LEAST;
   if (loop) shelfAt = turnTo(shelfAt, selected, tiles.length);
   const game = item.game;
@@ -214,7 +218,7 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
   const handlers = useButtons(press);
 
   // ───── touch ─────
-  const pitch = cinema ? CINEMA_PITCH : xbox ? XBOX_PITCH : dock ? DOCK_PITCH : mosaic ? MOSAIC_PITCH : gallery ? galleryPitch(layout) : PS5_PITCH;
+  const pitch = cinema ? CINEMA_PITCH : xbox ? XBOX_PITCH : dock ? DOCK_PITCH : mosaic ? MOSAIC_PITCH : gallery ? galleryPitch(layout) : curtain ? CURTAIN_PITCH : PS5_PITCH;
   const move = (by: 1 | -1): boolean => {
     if (!library || launching || !onHomePage()) return false;
     const list = keys[remembered.tab];
@@ -266,7 +270,7 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
   const art = background !== "plain";
   const empty = library && !library.games.length && nav.tab === "games" ? "No games to show. Change which games appear in Quick Access → Slim Home." : "";
   // Only tiles near the selection exist, however large the library is.
-  const [from, to] = cinema ? cinemaRange(selected) : mosaic ? mosaicRange(selected) : shelf ? [selected - SHELF_REACH, selected + SHELF_REACH] : shown ? [firstShown - 2, firstShown + shown + 1] : [selected - 2, selected + 13];
+  const [from, to] = cinema ? cinemaRange(selected) : mosaic ? mosaicRange(selected) : curtain ? sliceRange(selected, tiles.length) : shelf ? [selected - SHELF_REACH, selected + SHELF_REACH] : shown ? [firstShown - 2, firstShown + shown + 1] : [selected - 2, selected + 13];
   const places = loop ? placesAround(shelfAt, tiles.length, SHELF_REACH) : tiles.map((_, i) => i).filter((i) => i >= from && i <= to);
   return (
     <div className="sh-root" data-slim-home="" ref={root} style={paletteVars(paletteOf(settings[paletteKey(settings.look)]))}>
@@ -282,7 +286,7 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
         data-theme={dock ? settings.dockTheme : mosaic ? settings.mosaicTheme : undefined}
         data-layout={gallery ? layout : undefined}
         data-launching={launching}
-        style={{ outline: "none" }}
+        style={{ outline: "none", ...(curtain && curtainVars(open.at, open.width)) }}
         onOKActionDescription={nav.zone === "row" ? verb : "Select"}
         onOptionsActionDescription="Options"
       >
@@ -313,6 +317,7 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
         {library && places.map((place) => {
           const i = wrap(place, tiles.length);
           const tile = tiles[i];
+          if (curtain) return <Slice key={`${nav.tab}:${tile.key}`} item={tile} x={sliceAt(i, selected, tiles.length)} width={open.width} first={!i} selected={i === selected} focused={i === selected && nav.zone === "row"} onPress={tapTile} />;
           return (
             <Tile
               // Going round, a tile that changes sides is a new one, or it would fly across the screen.
@@ -338,6 +343,7 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
         {docked && <Dock items={topItems} focused={nav.zone === "top" ? nav.top : -1} />}
         {dock && empty && <div className="dk-note">{empty}</div>}
         {library && gallery && <GalleryInfo game={game} title={item.label} note={empty} />}
+        {library && curtain && <CurtainInfo game={game} title={item.label} note={empty} />}
         {xbox && cards.length > 0 && <div className="sh-cards">{cardList}</div>}
         {xbox && library && bottom === "details" && <div className="xb-details"><div key={item.key}>
           <b>{name}</b>
@@ -349,7 +355,7 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
           <CinemaInfo game={game} title={item.label} icon={item.icon} verb={verb} launching={launching} onPlay={() => activate(item)} />
           {bottom === "progress" && <CinemaProgress index={selected} count={tiles.length} onMove={(by) => tiles[selected + by] && tapTile(tiles[selected + by].key)} />}
         </>}
-        {(xbox || docked || gallery) && launching && game && <div className="xb-launch">
+        {(xbox || docked || gallery || curtain) && launching && game && <div className="xb-launch">
           <div className="sh-logo"><Logo key={game.appid} game={game} /></div>
           <div className="sh-meta"><Starting /></div>
         </div>}

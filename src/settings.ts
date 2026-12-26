@@ -2,7 +2,7 @@ import { useSyncExternalStore } from "react";
 
 export interface Settings {
   enabled: boolean;
-  look: "ps5" | "xbox" | "cinema" | "dock" | "mosaic" | "gallery";
+  look: "ps5" | "xbox" | "cinema" | "dock" | "mosaic" | "gallery" | "curtain";
   source: "installed" | "all" | "favorites";
   sort: "recent" | "name" | "playtime";
   /** Our Library, called Wall, in place of Steam's. */
@@ -43,6 +43,8 @@ export interface Settings {
   galleryBackground: "blurred" | "sharp";
   /** Covers beside the selected one are turned towards it. */
   galleryAngled: boolean;
+  /** The Curtain look's top bar: a few words, round buttons, or none. */
+  curtainBar: "text" | "xbox" | "none";
   /** Steam's menus as floating cards, in any look. Read the parts with `floating`, as this turns all of them off. */
   floatMenus: boolean;
   /** Steam's sidebars, and the options of a game. */
@@ -61,6 +63,7 @@ export interface Settings {
   dockPalette: string;
   mosaicPalette: string;
   galleryPalette: string;
+  curtainPalette: string;
   autoUpdate: boolean;
   /** Offer test versions too. Unset until chosen, or until a test version is installed. */
   testVersions?: boolean;
@@ -96,6 +99,7 @@ export const DEFAULTS: Settings = {
   galleryLayout: "shelf",
   galleryBackground: "blurred",
   galleryAngled: true,
+  curtainBar: "text",
   floatMenus: false,
   floatSides: true,
   floatOptions: true,
@@ -108,6 +112,7 @@ export const DEFAULTS: Settings = {
   dockPalette: "midnight",
   mosaicPalette: "violet",
   galleryPalette: "midnight",
+  curtainPalette: "midnight",
   autoUpdate: true,
 };
 
@@ -119,6 +124,7 @@ export const LOOK_SETTINGS: Record<Settings["look"], (keyof Settings)[]> = {
   dock: ["dockPalette", "dockTheme", "dockBackground"],
   mosaic: ["mosaicPalette", "mosaicTheme", "mosaicBackground"],
   gallery: ["galleryPalette", "galleryLayout", "galleryBackground", "galleryAngled"],
+  curtain: ["curtainPalette", "curtainBar"],
 };
 
 export const lookDefaults = (look: Settings["look"]): Partial<Settings> => Object.fromEntries(LOOK_SETTINGS[look].map((key) => [key, DEFAULTS[key]]));
