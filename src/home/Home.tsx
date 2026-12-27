@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { floating, useSettings } from "../settings";
 import { go, playSound } from "../steam/actions";
 import { openGameMenu, openMenu } from "../steam/gameMenu";
-import { useBattery, useClock, useLibrary, useStatusChanges } from "../steam/hooks";
+import { useBattery, useClock, useLibrary, useNeighbourArt, useStatusChanges } from "../steam/hooks";
 import { achievementsOf, Game } from "../steam/library";
 import { useProfile } from "../steam/profile";
 import { statusOf } from "../steam/status";
@@ -21,7 +21,7 @@ import { Dock, DockCaption, DockName, DOCK_PITCH, DOCK_SHOWN, dockSpot } from ".
 import { FRAME_PITCH, FrameBorder, frameRange, frameSpot, FrameStats } from "./frame";
 import { neighbourOf, pageOf, pageRange, turnPage } from "./grid";
 import { lookCSS, styleOf } from "./looks";
-import { MOSAIC_PITCH, MosaicFoot, mosaicShift, mosaicSpot, MosaicTop, Preview, Wells } from "./mosaic";
+import { MOSAIC_PITCH, MosaicFoot, mosaicSpot, MosaicTop, Pages, Preview } from "./mosaic";
 import { GalleryInfo, galleryPitch, galleryShown, gallerySpot, GalleryTop, SHELF_REACH } from "./gallery";
 import { Card, cardSpot, pagesStyle, panoramaPitch, reelStyle, wallStyle } from "./panorama";
 import { jump, openAt, openWidth, reelMove, sliceAt, sliceRange, sliceShift, stackPlaces, wallLeap, wallMove, wallRange } from "./slices";
@@ -209,6 +209,9 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
   const moving = moves && visible && !launching && !gameRunning();
   const wake = useRest(root, moving);
 
+  const beside = grid ? (["right", "left", "down", "up"] as const).map((way) => grid.move(selected, way)) : [1, -1].map((by) => (loop ? wrap(selected + by, tiles.length) : selected + by));
+  useNeighbourArt(beside.flatMap((at) => (at === undefined ? [] : tiles[at]?.game ?? [])), art || style === "showcase", visible && !launching && !gameRunning());
+
   const activate = (target: TileItem) => {
     if (!target.game) return playSound("select"), target.open?.();
     if (!settings.instantLaunch) return playSound("select"), go.game(target.game);
@@ -317,11 +320,11 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
   const start = Math.max(0, from);
   const places = stack ? stackPlaces(at, tiles.length) : loop ? placesAround(shelfAt, tiles.length, SHELF_REACH) : Array.from({ length: Math.max(0, Math.min(tiles.length - 1, to) - start + 1) }, (_, i) => start + i);
   /** Where a tile is on the screen. */
-  const spotOf = (place: number) => cinema ? cinemaSpot(settings.cinemaStyle, place, at, firstShown) : frame ? frameSpot(place, selected) : xbox ? xboxSpot(place, selected, firstShown) : dock ? dockSpot(place, selected, firstShown) : mosaic ? mosaicSpot(settings.mosaicStyle, place, selected, place === selected && nav.zone === "row") : gallery ? gallerySpot(layout, place, at, firstShown, settings.galleryAngled) : ps5Spot(place, selected);
+  const spotOf = (place: number) => cinema ? cinemaSpot(settings.cinemaStyle, place, at, firstShown) : frame ? frameSpot(place, selected) : xbox ? xboxSpot(place, selected, firstShown) : dock ? dockSpot(place, selected, firstShown) : gallery ? gallerySpot(layout, place, at, firstShown, settings.galleryAngled) : ps5Spot(place, selected);
   // The row moves, and tiles have fixed places on it but for those that the selection comes to or leaves. The tile after the selected one shows how far it is.
-  const shift = tidy(style === "curtain" ? sliceShift(selected, tiles.length) : mosaic ? mosaicShift(settings.mosaicStyle, selected) : curtain ? 0 : ((next) => (frame ? next.y ?? 0 : next.x) - (at + 1) * pitch)(spotOf(at + 1)));
-  /** Stack, Tilt, Edge and Chapter move in ways of their own. */
-  const slides = !stack && !tilt && !edge && !chapter;
+  const shift = tidy(style === "curtain" ? sliceShift(selected, tiles.length) : curtain || mosaic ? 0 : ((next) => (frame ? next.y ?? 0 : next.x) - (at + 1) * pitch)(spotOf(at + 1)));
+  /** Stack, Tilt, Edge, Chapter and the pages of Mosaic move in ways of their own. */
+  const slides = !mosaic && !stack && !tilt && !edge && !chapter;
   const rowStyle = tilt ? wallStyle(selected, tiles.length, leap) : edge ? pagesStyle(selected, leap) : !slides ? undefined
     : { transform: reel ? reelStyle(selected, tiles.length) : frame ? `translateY(calc(var(--u) * ${shift}))` : `translateX(calc(var(--u) * ${shift}))`, ...(leap && { transition: "none" }) };
   const away = nav.zone === "actions" || nav.zone === "cards";
@@ -377,7 +380,11 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
         </div>}
 
         <div className={slides ? "sh-row sh-slide" : "sh-row"} data-away={away} style={rowStyle}>
-        {library && places.map((place) => {
+        {library && mosaic && <Pages style={settings.mosaicStyle} selected={selected} count={tiles.length}>{(i) => {
+          const tile = tiles[i], focused = i === selected && nav.zone === "row";
+          return <Tile key={tile.key} item={tile} {...mosaicSpot(settings.mosaicStyle, i, focused)} selected={i === selected} badge={tile.game && statusOf(tile.game)} focused={focused} onPress={tapTile} />;
+        }}</Pages>}
+        {library && !mosaic && places.map((place) => {
           const i = wrap(place, tiles.length);
           const tile = tiles[i];
           if (stack || tilt || reel || edge) {
@@ -405,7 +412,6 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
           const { key, game } = tiles[i];
           return game && <TileStats key={key} game={game} x={tidy(spotOf(i).x - shift)} selected={i === selected} />;
         })}
-        {library && mosaic && <Wells style={settings.mosaicStyle} selected={selected} count={tiles.length} shift={shift} />}
         </div>
         {/* What stands still while the row moves. */}
         <div className="sh-row" data-away={away}>

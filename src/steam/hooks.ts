@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { Settings } from "../settings";
-import { clearArtwork } from "./artwork";
+import { artworkOf, clearArtwork, firstLoadable } from "./artwork";
 import { attempt, steam } from "./globals";
 import { type Game, librarySignature, readLibrary, readShelves, shelvesSignature } from "./library";
 import { statusOf } from "./status";
@@ -53,6 +53,25 @@ export function useStatusChanges(games: Game[], visible: boolean) {
     const timer = setInterval(look, 1000);
     return () => clearInterval(timer);
   }, [visible]);
+}
+
+/** Once the selection rests, loads the logo, and the wide art if `art`, of the games next to it, one after another. */
+export function useNeighbourArt(games: Game[], art: boolean, active: boolean) {
+  const latest = useRef(games);
+  latest.current = games;
+  const key = games.map((game) => game.appid).join();
+  useEffect(() => {
+    if (!active) return;
+    let on = true;
+    const timer = setTimeout(async () => {
+      for (const game of latest.current) {
+        const { logo, hero } = artworkOf(game);
+        if (on) await firstLoadable(logo);
+        if (on && art) await firstLoadable(hero);
+      }
+    }, 200);
+    return () => ((on = false), clearTimeout(timer));
+  }, [key, art, active]);
 }
 
 export function useClock(visible: boolean): Date {

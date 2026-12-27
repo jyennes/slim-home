@@ -1,8 +1,8 @@
 // The Mosaic look: pages of framed tiles in different sizes on plain paper or art, the name at the top, and Steam's
-// places in a dock. Its styles differ only in the tiles: sizes mixed (Mosaic), small ones beside a large preview (Showcase),
+// places in a dock. Its styles differ only in the tiles: sizes mixed (iiSU, `mosaic` in code), small ones beside a large preview (Showcase),
 // or five large ones (Five). Inspired by the menus of handheld consoles. Where tiles go is in grid.ts, and Home.tsx does the work;
 // this is only layout. Sizes are in u() units.
-import type { ReactNode } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import type { Settings } from "../settings";
 import { achievementsOf, type Game } from "../steam/library";
 import type { Profile } from "../steam/profile";
@@ -30,16 +30,14 @@ const SIZES: Record<Style, { left: number; x: number; y: number; gap: number }> 
 /** How far a finger goes to turn a page. */
 export const MOSAIC_PITCH = 460;
 
-/** The selected tile's page is in the middle, and the edges of the pages beside it show. */
-export function mosaicSpot(style: Style, index: number, selected: number, focused = false): TileSpot {
+/** From the left edge of the tile's own page: the page is what moves, so turning one changes no tile. */
+export function mosaicSpot(style: Style, index: number, focused = false): TileSpot {
   const { x, y, w, h } = slotOf(index, style);
   const size = SIZES[style];
   const width = w * size.x - size.gap, height = h * size.y - size.gap;
-  const page = pageOf(selected, style);
-  const left = size.left + (x - page * PAGES[style].columns) * size.x;
+  const left = size.left + (x - pageOf(index, style) * PAGES[style].columns) * size.x;
   return {
-    // Pages before go under Showcase's preview and out of the screen, or they would show at its left.
-    x: left - (style === "showcase" && pageOf(index, style) < page ? 500 : 0),
+    x: left,
     y: y * size.y,
     w: width,
     h: height,
@@ -49,17 +47,55 @@ export function mosaicSpot(style: Style, index: number, selected: number, focuse
   };
 }
 
-/** How far the pages have moved, for the selected one to be in the middle. */
-export const mosaicShift = (style: Style, selected: number) => -pageOf(selected, style) * PAGES[style].columns * SIZES[style].x;
+/** Longer than a page takes to turn. */
+const TURN_MS = 280;
 
-/** The empty places on a last page that is not full. */
-export function Wells({ style, selected, count, shift }: { style: Style; selected: number; count: number; shift: number }) {
-  const pages = pageCount(count, style);
-  if (pages - 1 > pageOf(selected, style) + 1) return null;
-  return Array.from({ length: pageStart(pages, style) - count }, (_, i) => {
-    const { x, y = 0, w = 0, h = 0 } = mosaicSpot(style, count + i, selected);
-    return <div key={count + i} className="ms-well" style={{ width: u(w), height: u(h), transform: `translate3d(${u(x - shift)}, ${u(y)}, 0)` }} />;
-  });
+/** The pages, side by side in one strip that moves as a whole. In Showcase they are in one place, and only the selected one shows.
+ * Drawing a page of covers is slow, so the next one is added once a turn is over, unless it is needed at once. */
+export function Pages({ style, selected, count, children }: { style: Style; selected: number; count: number; children: (index: number) => ReactNode }) {
+  const page = pageOf(selected, style);
+  const [settled, setSettled] = useState(page);
+  useEffect(() => {
+    const timer = setTimeout(() => setSettled(page), TURN_MS);
+    return () => clearTimeout(timer);
+  }, [page]);
+  /** The page that is leaving stays until the turn is over. */
+  const turn = useRef({ page, from: page });
+  if (turn.current.page !== page) turn.current = { page, from: turn.current.page };
+  const width = PAGES[style].columns * SIZES[style].x;
+  const still = style === "showcase";
+  const drawn = [...new Set([page, turn.current.from, settled - 1, settled, settled + 1])]
+    .filter((p) => p === page || (Math.abs(p - page) <= 1 && p >= 0 && p < pageCount(count, style))).sort((a, b) => a - b);
+  return (
+    <div className="ms-strip" style={still ? undefined : { transform: `translate3d(${u(-page * width)}, 0, 0)` }}>
+      {drawn.map((p) => <Page key={p} on={p === page} left={still ? undefined : u(p * width)} style={style} from={pageStart(p, style)} to={pageStart(p + 1, style)} count={count}>{children}</Page>)}
+    </div>
+  );
+}
+
+/** Tiles added in one frame to a page that is not needed yet. */
+const AT_ONCE = 3;
+
+function Page({ on, left, style, from, to, count, children }: { on: boolean; left?: string; style: Style; from: number; to: number; count: number; children: (index: number) => ReactNode }) {
+  const [ready, setReady] = useState(on ? to - from : 0);
+  const shown = on ? to - from : ready;
+  useEffect(() => {
+    if (shown > ready) return setReady(shown);
+    if (ready >= to - from) return;
+    const frame = requestAnimationFrame(() => setReady(ready + AT_ONCE));
+    return () => cancelAnimationFrame(frame);
+  }, [shown, ready, from, to]);
+  return (
+    <div className="ms-page" data-on={on} style={{ left }}>
+      {Array.from({ length: Math.min(shown, to - from) }, (_, i) => {
+        const index = from + i;
+        if (index < count) return children(index);
+        // The empty places on a last page that is not full.
+        const { x, y = 0, w = 0, h = 0 } = mosaicSpot(style, index);
+        return <div key={index} className="ms-well" style={{ width: u(w), height: u(h), transform: `translate3d(${u(x)}, ${u(y)}, 0)` }} />;
+      })}
+    </div>
+  );
 }
 
 /** The Showcase style's large preview of the selected game. It stands still, and only what is in it changes. */
@@ -68,7 +104,7 @@ export function Preview({ item, onPress }: { item: TileItem; onPress: (key: stri
   return (
     <div className="ms-preview" role="button" aria-label={item.label} onClick={() => onPress(item.key)}>
       <div className="ms-art">
-        <Backdrop game={game} />
+        <Backdrop game={game} wait={40} />
         {game ? <div key={game.appid} className="ms-logo"><Logo game={game} /></div> : <Icon name={item.icon ?? "library"} />}
       </div>
       <div className="ms-info">{game ? <GameFacts game={game} /> : <span>{item.label}</span>}</div>
@@ -167,8 +203,9 @@ ${oled} .dk-plain { background: #000; }
 /* In the middle of the space between the top bar and the dock. */
 .sh-row { position: absolute; left: 0; top: calc(50cqh - var(--ms-base) / 2 + ${u((84 - DOCK - HEIGHT) / 2)}); }
 .sh-row[data-away=true] { opacity: 1; }
-.sh-tile { top: 0; border-radius: ${u(20)}; transform-origin: 50% 50%; }
-.sh-tile, .sh-slide { transition-duration: .28s; }
+.sh-tile { top: 0; border-radius: ${u(20)}; transform-origin: 50% 50%; transition-duration: .16s; }
+.ms-strip, .ms-page { position: absolute; left: 0; top: 0; }
+.ms-strip { transition: transform .24s cubic-bezier(.2,.7,.3,1); will-change: transform; }
 .sh-tile[data-focus=true] { z-index: 1; }
 /* The ring is behind the art, so only its edge shows. */
 .sh-tile::before { inset: ${u(-5)}; z-index: -1; border: 0; border-radius: ${u(25)}; background: var(--ms-ring); }
@@ -181,7 +218,7 @@ ${light} .sh-art svg { color: ${DOCK_ICONS[0][0]}; }
 .ms-logo { position: absolute; left: ${u(18)}; right: 30%; bottom: ${u(16)}; height: ${u(92)}; display: flex; align-items: flex-end; color: #fff; }
 .sh-art .ms-logo img { width: auto; height: auto; max-width: 100%; max-height: 100%; border-radius: 0; object-fit: contain; object-position: 0 100%; filter: drop-shadow(0 ${u(2)} ${u(6)} rgba(0,0,0,.7)); }
 .ms-logo .sh-title { font-size: ${u(30)}; }
-.ms-well { position: absolute; left: 0; top: 0; border-radius: ${u(20)}; border: ${u(2)} solid rgba(var(--ms-ink), .09); background: rgba(var(--ms-ink), .035); transition: transform .28s cubic-bezier(.2,.7,.3,1); }
+.ms-well { position: absolute; left: 0; top: 0; border-radius: ${u(20)}; border: ${u(2)} solid rgba(var(--ms-ink), .09); background: rgba(var(--ms-ink), .035); }
 
 .dk-dock { position: absolute; bottom: var(--ms-base); left: 50%; transform: translateX(-50%); height: ${u(DOCK)}; display: flex; align-items: center; gap: ${u(12)}; }
 .dk-icon { width: ${u(54)}; height: ${u(54)}; border-radius: ${u(17)}; display: grid; place-items: center; background: var(--ms-plate); box-shadow: 0 ${u(2)} ${u(7)} rgba(0,0,0,.13), inset 0 0 0 ${u(1)} var(--ms-line); transition: transform .15s; }
@@ -204,8 +241,11 @@ ${DOCK_ICONS.map(([onLight, onDark], i) => `.dk-icon:nth-child(${i + 1}) { color
 .ms-pages i { width: ${u(9)}; height: ${u(9)}; border-radius: 50%; background: rgba(var(--ms-ink), .25); }
 .ms-pages i[data-on=true] { background: var(--sh-focus); }
 
-/* Showcase. Over the tiles, because pages turn under it. */
+/* Showcase. Its pages change in place, so that no tile ever goes behind the preview. */
 ${showcase} { --ms-left: ${u(SHOWCASE.left)}; }
+${showcase} .ms-page { opacity: 0; pointer-events: none; transition: opacity .1s; }
+${showcase} .ms-page[data-on=true] { opacity: 1; pointer-events: auto; }
+.ms-art .sh-back :is(img, .sh-blank) { animation-duration: .1s; }
 .ms-preview { position: absolute; z-index: 2; left: var(--ms-left); top: 0; width: ${u(SHOWCASE.preview)}; height: ${u(HEIGHT)}; border: ${u(4)} solid var(--ms-frame); border-radius: ${u(24)}; overflow: hidden; background: var(--ms-plate); box-shadow: 0 ${u(3)} ${u(9)} rgba(0,0,0,.2); }
 .ms-art { position: absolute; inset: 0 0 ${u(SHOWCASE.info)}; overflow: hidden; display: grid; place-items: center; }
 .ms-art > svg { position: relative; width: ${u(110)}; height: ${u(110)}; color: #fff; }
