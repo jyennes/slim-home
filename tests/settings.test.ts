@@ -37,6 +37,14 @@ test("Dock's old background becomes a theme and a background that look the same"
   assert.deepEqual(upgrade({ dockTheme: "light", dockBackground: "blurred" }), { ...DEFAULTS, dockTheme: "light", dockBackground: "blurred" });
 });
 
+test("Logos and Edge stay on Home in the looks they moved to", () => {
+  assert.deepEqual(upgrade({ look: "gallery", galleryLayout: "logos", cinemaStyle: "noir" }), { ...DEFAULTS, look: "cinema", cinemaStyle: "logos" });
+  assert.deepEqual(upgrade({ look: "mosaic", mosaicStyle: "edge" }), { ...DEFAULTS, look: "curtain", curtainStyle: "edge" });
+  // In a look that is not on, the style only goes back to the first one.
+  assert.deepEqual(upgrade({ look: "ps5", galleryLayout: "logos", mosaicStyle: "edge", cinemaStyle: "noir" }), { ...DEFAULTS, cinemaStyle: "noir" });
+  assert.equal(upgrade({ look: "gallery", galleryLayout: "banner" }).galleryLayout, "banner");
+});
+
 test("one switch turns every floating menu on or off", () => {
   assert.ok(Object.values(floating(upgrade({ floatMenus: true }))).every(Boolean));
   assert.ok(!Object.values(floating(upgrade({ floatMenus: false }))).some(Boolean));

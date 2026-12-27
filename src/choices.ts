@@ -10,11 +10,11 @@ export const CINEMA_STYLES: { data: Settings["cinemaStyle"]; label: string }[] =
   { data: "noir", label: "Noir" },
   { data: "premiere", label: "Premiere" },
   { data: "chapter", label: "Chapter" },
+  { data: "logos", label: "Logos" },
 ];
 export const MOSAIC_STYLES: { data: Settings["mosaicStyle"]; label: string }[] = [
   { data: "mosaic", label: "Mosaic" },
   { data: "showcase", label: "Showcase" },
-  { data: "edge", label: "Edge" },
   { data: "five", label: "Five" },
 ];
 export const CINEMA_BARS: { data: Settings["cinemaBar"]; label: string }[] = [
@@ -27,6 +27,7 @@ export const CURTAIN_STYLES: { data: Settings["curtainStyle"]; label: string }[]
   { data: "stack", label: "Stack" },
   { data: "tilt", label: "Tilt" },
   { data: "reel", label: "Reel" },
+  { data: "edge", label: "Edge" },
 ];
 export const CURTAIN_BARS: { data: Settings["curtainBar"]; label: string }[] = [
   ...XBOX_BARS,
@@ -69,7 +70,6 @@ export const BACKGROUNDS: { data: Settings["dockBackground"]; label: string }[] 
 export const GALLERY_LAYOUTS: { data: Settings["galleryLayout"]; label: string }[] = [
   { data: "shelf", label: "Shelf" },
   { data: "banner", label: "Banner" },
-  { data: "logos", label: "Logos" },
 ];
 
 export const GALLERY_BACKGROUNDS: { data: Settings["galleryBackground"]; label: string }[] = [

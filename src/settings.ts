@@ -27,8 +27,8 @@ export interface Settings {
   xboxBar: "xbox" | "text";
   /** Under the row in the Xbox look: cards, the selected game's name and facts, or hours and achievements under each game. */
   xboxBottom: "cards" | "details" | "stats" | "none";
-  /** The Cinema look: a big title beside covers ("classic"), black with the art coming out of it ("noir"), centred ("premiere"), or names in place of covers ("chapter"). */
-  cinemaStyle: "classic" | "noir" | "premiere" | "chapter";
+  /** The Cinema look: a big title beside covers ("classic"), black with the art coming out of it ("noir"), centred ("premiere"), or names ("chapter") or logos ("logos") in place of covers. */
+  cinemaStyle: "classic" | "noir" | "premiere" | "chapter" | "logos";
   /** The Cinema look can use any of the other looks' top bars, or none. */
   cinemaBar: "xbox" | "text" | "ps5" | "none";
   /** Under the cards in the Cinema look: arrows, a bar and the game's number, or nothing. */
@@ -37,20 +37,20 @@ export interface Settings {
   dockTheme: "light" | "dark" | "oled";
   /** Behind the games in the Dock look, in any theme: a plain colour, or the selected game's art. */
   dockBackground: "plain" | "blurred" | "sharp";
-  /** The Mosaic look's tiles: different sizes, small ones beside a large preview, covers that fill the screen, or five large ones. */
-  mosaicStyle: "mosaic" | "showcase" | "edge" | "five";
+  /** The Mosaic look's tiles: different sizes, small ones beside a large preview, or five large ones. */
+  mosaicStyle: "mosaic" | "showcase" | "five";
   /** Colours of everything but the games in the Mosaic look. OLED is black, so those pixels are off. */
   mosaicTheme: "light" | "dark" | "oled";
-  /** Behind the tiles in the Mosaic look, in any theme: paper (dotted, but plain black in OLED), or the selected game's art. The Edge style covers it. */
+  /** Behind the tiles in the Mosaic look, in any theme: paper (dotted, but plain black in OLED), or the selected game's art. */
   mosaicBackground: "plain" | "blurred" | "sharp";
-  /** The Gallery look: the selected game in the middle, or covers or game logos along the bottom under sharp art. */
-  galleryLayout: "shelf" | "banner" | "logos";
-  /** The art behind the shelf. In the other layouts it is always sharp. */
+  /** The Gallery look: the selected game in the middle, or covers along the bottom under sharp art. */
+  galleryLayout: "shelf" | "banner";
+  /** The art behind the shelf. In the banner it is always sharp. */
   galleryBackground: "blurred" | "sharp";
-  /** Covers beside the selected one are turned towards it. Logos never are. */
+  /** Covers beside the selected one are turned towards it. */
   galleryAngled: boolean;
-  /** The Panorama look: big art, in one of four ways to go through it. In code it has the name of its first style, Curtain. */
-  curtainStyle: "curtain" | "stack" | "tilt" | "reel";
+  /** The Panorama look: big art, in one of five ways to go through it. In code it has the name of its first style, Curtain. */
+  curtainStyle: "curtain" | "stack" | "tilt" | "reel" | "edge";
   /** The Panorama look's top bar: a few words, round buttons, or none. */
   curtainBar: "text" | "xbox" | "none";
   /** Around the window in the Frame look: the main colour of the art, or the colour set. */
@@ -189,6 +189,15 @@ export function upgrade({ hints, xboxCards, tileStats, cinemaProgress, ...saved 
   if (["art", "light", "dark", "oled"].includes(saved.dockBackground)) {
     saved.dockTheme ??= saved.dockBackground === "art" ? "dark" : saved.dockBackground;
     saved.dockBackground = saved.dockBackground === "art" ? "sharp" : "plain";
+  }
+  // Two styles changed looks after 1.0.2-beta.5: Logos went from Gallery to Cinema, and Edge from Mosaic to Panorama. Whoever has one on Home keeps it.
+  if (saved.galleryLayout === "logos") {
+    if (saved.look === "gallery") Object.assign(saved, { look: "cinema", cinemaStyle: "logos" });
+    delete saved.galleryLayout;
+  }
+  if (saved.mosaicStyle === "edge") {
+    if (saved.look === "mosaic") Object.assign(saved, { look: "curtain", curtainStyle: "edge" });
+    delete saved.mosaicStyle;
   }
   // 0.8.0-beta.15 had a switch for each menu, all off, and none for the whole.
   if (saved.floatMenus === undefined && "floatSides" in saved) {

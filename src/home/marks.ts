@@ -1,4 +1,4 @@
-// The size of a game's logo in the Logos layout of the Gallery look. Sizes are in u() units.
+// The size of a game's logo in the Logos style of the Cinema look. Sizes are in u() units.
 
 /** The selected logo's box. The others are the same box, scaled. */
 export const MARK = { width: 300, height: 146, margin: 7 };

@@ -1,4 +1,4 @@
-import { type CSSProperties, memo, type ReactNode, useEffect, useRef, useState } from "react";
+import { memo, type ReactNode, useEffect, useRef, useState } from "react";
 import { artworkOf, firstLoadable } from "../steam/artwork";
 import { achievementsOf, type Game } from "../steam/library";
 import * as format from "./format";
@@ -30,9 +30,6 @@ export interface TileSpot {
   y?: number;
   w?: number;
   h?: number;
-  /** In place of `y` and `h` where rows follow the screen's height: CSS lengths. */
-  top?: string;
-  tall?: string;
   /** Degrees the tile is turned, as a door is. Unset in looks where tiles never turn. */
   turn?: number;
   /** Which art fits the tile's shape. Hero art gets the game's logo over it, and "logo" is only that. */
@@ -73,7 +70,7 @@ interface TileProps extends TileSpot {
   onPress: (key: string) => void;
 }
 
-export const Tile = memo(function Tile({ item, x, y = 0, w, h, top, tall, turn, art, scale, selected, caption, badge, focused, onPress }: TileProps) {
+export const Tile = memo(function Tile({ item, x, y = 0, w, h, turn, art, scale, selected, caption, badge, focused, onPress }: TileProps) {
   // Around the tile's middle, wherever its transform-origin is. Flat tiles list the same steps, or the turn could not be animated.
   const turned = turn === undefined ? "" : ` translateX(50%) perspective(calc(var(--u) * 900)) rotateY(${turn}deg) translateX(-50%)`;
   return (
@@ -83,7 +80,7 @@ export const Tile = memo(function Tile({ item, x, y = 0, w, h, top, tall, turn, 
       data-selected={selected}
       data-focus={focused}
       data-faint={item.faint || undefined}
-      style={{ transform: `translate3d(calc(var(--u) * ${x}), calc(var(--u) * ${y}), 0) scale(${scale})${turned}`, ...(w && { width: u(w), height: tall ?? u(h ?? w) }), ...(top && { "--top": top }) } as CSSProperties}
+      style={{ transform: `translate3d(calc(var(--u) * ${x}), calc(var(--u) * ${y}), 0) scale(${scale})${turned}`, ...(w && { width: u(w), height: u(h ?? w) }) }}
       onClick={() => onPress(item.key)}
     >
       <div className="sh-art">

@@ -23,8 +23,7 @@ const SWITCHES: Partial<Record<Settings["look"], Switch[]>> = {
   mosaic: [
     { key: "mosaicTheme", icon: "theme", name: "Theme", choices: THEMES },
     { key: "mosaicStyle", icon: "style", name: "Style", choices: MOSAIC_STYLES },
-    // Edge has no room around its tiles to see one. Last, so that the style button stays put when this one goes.
-    { key: "mosaicBackground", icon: "background", name: "Background", choices: BACKGROUNDS, when: (settings) => settings.mosaicStyle !== "edge" },
+    { key: "mosaicBackground", icon: "background", name: "Background", choices: BACKGROUNDS },
   ],
   gallery: [
     { key: "galleryLayout", icon: "style", name: "Layout", choices: GALLERY_LAYOUTS },

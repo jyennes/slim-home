@@ -1,11 +1,13 @@
 // The Cinema look: the selected game fills the screen, with a big title at the left. At the right is its card, then the games
-// after it. It has three more styles: Noir, black with the art coming out of it and small covers along the bottom, and Premiere, with
-// everything centred over wide cards. In the last, Chapter, the games are names above and below the selected one's logo. Home.tsx does the work; this is only layout.
+// after it. It has four more styles: Noir, black with the art coming out of it and small covers along the bottom, and Premiere, with
+// everything centred over wide cards. In Chapter the games are names above and below the selected one's logo,
+// and in Logos they are a row of logos. Home.tsx does the work; this is only layout.
 import { memo } from "react";
 import type { Settings } from "../settings";
 import { achievementsOf, type Game } from "../steam/library";
 import * as format from "./format";
 import { Icon, type IconName } from "./icons";
+import { MARK } from "./marks";
 import { Logo, Starting, type TileItem, type TileSpot } from "./parts";
 import { u } from "./styles";
 
@@ -17,8 +19,12 @@ const NOIR = { width: 112, height: 168, scale: 0.8, left: 69, pitch: 106 };
 const PREMIERE = { width: 256, height: 120, scale: 0.8, pitch: 226, apart: 20 };
 /** Chapter. Places are from the middle of the screen: the block with the logo, facts and Play, then the names around it. */
 const CHAPTER = { top: -93, logo: 116, height: 225, name: 44, pitch: 48, gap: 20, reach: 2 };
+/** Logos. The row stands still while the selection moves along it, so `shown` is how many whole ones fit. */
+const LOGOS = { left: 48, small: 160, pitch: 176, shown: 6 };
 /** Units from one card to the next. */
-export const cinemaPitch = (style: Style) => ({ classic: PITCH, noir: NOIR.pitch, premiere: PREMIERE.pitch, chapter: 80 })[style];
+export const cinemaPitch = (style: Style) => ({ classic: PITCH, noir: NOIR.pitch, premiere: PREMIERE.pitch, chapter: 80, logos: LOGOS.pitch })[style];
+/** Whole logos that fit in the row that stands still. In the other styles the row moves, so they have no such number. */
+export const cinemaShown = (style: Style) => (style === "logos" ? LOGOS.shown : 0);
 const TITLE_WIDTH = 490;
 /** Cards that fit across the screen, counting the one cut off by its edge. */
 const SLOTS = 4;
@@ -26,9 +32,10 @@ const SLOTS = 4;
 /** The selected game is in the first place. Those before it leave to the left. */
 const slotX = (slot: number) => CARD.left + slot * PITCH + (slot > 0 ? CARD.big - CARD.small : 0);
 
-/** In Premiere the row can go round, so places are counted without wrapping. */
-export function cinemaSpot(style: Style, place: number, at: number): TileSpot {
+/** In Premiere the row can go round, so places are counted without wrapping. `first` is the first logo that shows. */
+export function cinemaSpot(style: Style, place: number, at: number, first: number): TileSpot {
   const far = place - at;
+  if (style === "logos") return { x: LOGOS.left + (place - first) * LOGOS.pitch + (far > 0 ? MARK.width - LOGOS.small : 0), scale: far ? LOGOS.small / MARK.width : 1, art: "logo" };
   if (style === "noir") return { x: NOIR.left + far * NOIR.pitch + (far > 0 ? 24 : 0), scale: far ? NOIR.scale : 1 };
   if (style === "premiere") {
     const { width, height, pitch, apart } = PREMIERE, scale = far ? PREMIERE.scale : 1;
@@ -58,7 +65,7 @@ interface InfoProps {
   /** For things that are not games. */
   icon?: IconName;
   verb: string;
-  /** What Steam is doing with the game, in Chapter, which has no tile to say it on. */
+  /** What Steam is doing with the game, in Chapter and Logos, where the selected game has no tile to say it on. */
   status?: string;
   /** The selection is on the game, and not in the top bar. */
   focused: boolean;
@@ -80,8 +87,8 @@ export function CinemaInfo({ style, game, title, icon = "library", verb, status,
     <div className="cn-info">
       <div key={game?.appid ?? title}>
         {style === "classic" ? <>{game && <div className="cn-kicker">{format.lastPlayed(game.lastPlayed)}</div>}
-        <div className="cn-title" style={{ fontSize: u(format.titleSize(title, TITLE_WIDTH)) }}>{title}</div></> : <div className="sh-logo">{game ? <Logo game={game} /> : <div className="sh-title">{title}</div>}</div>}
-        <div className="cn-details">{launching ? <Starting /> : <>{status && <span className="sh-badge">{status}</span>}{details || (style === "chapter" && game && format.lastPlayed(game.lastPlayed))}</>}</div>
+        <div className="cn-title" style={{ fontSize: u(format.titleSize(title, TITLE_WIDTH)) }}>{title}</div></> : style === "logos" && !launching ? null : <div className="sh-logo">{game ? <Logo game={game} /> : <div className="sh-title">{title}</div>}</div>}
+        <div className="cn-details">{launching ? <Starting /> : <>{status && <span className="sh-badge">{status}</span>}{details || ((style === "chapter" || style === "logos") && game && format.lastPlayed(game.lastPlayed))}</>}</div>
         {style === "noir" && earned && <div className="cn-earned"><i style={{ transform: `scaleX(${earned.unlocked / earned.total})` }} /></div>}
       </div>
       <div className="cn-play" role="button" data-focus={focused} onClick={onPlay}>
@@ -110,6 +117,7 @@ const shadow = `text-shadow: 0 ${u(1)} ${u(5)} rgba(0,0,0,.8);`;
 const noir = ".sh-stage[data-style=noir]";
 const premiere = ".sh-stage[data-style=premiere]";
 const chapter = ".sh-stage[data-style=chapter]";
+const logos = ".sh-stage[data-style=logos]";
 
 export const CINEMA_CSS = `
 /* Steam's footer covers the bottom 60 units. Everything else is measured up from here. */
@@ -151,10 +159,10 @@ export const CINEMA_CSS = `
 
 /* What the newer styles share: the game's logo, and a filled Play button. */
 .cn-info .sh-logo { height: ${u(130)}; }
-:is(${noir}, ${premiere}, ${chapter}) .cn-details { min-height: ${u(27)}; font-size: ${u(19)}; line-height: ${u(27)}; color: var(--sh-text); }
-:is(${noir}, ${premiere}, ${chapter}) .cn-play { gap: ${u(4)}; height: ${u(52)}; padding: 0 ${u(32)} 0 ${u(18)}; border-radius: ${u(26)}; background: var(--sh-focus); color: var(--sh-on-focus); }
-:is(${noir}, ${premiere}, ${chapter}) .cn-play i { width: ${u(30)}; background: none; color: inherit; }
-:is(${noir}, ${premiere}, ${chapter}) .cn-play span { min-width: 0; padding: 0; border: 0; background: none; font-size: ${u(20)}; font-weight: 700; }
+:is(${noir}, ${premiere}, ${chapter}, ${logos}) .cn-details { min-height: ${u(27)}; font-size: ${u(19)}; line-height: ${u(27)}; color: var(--sh-text); }
+:is(${noir}, ${premiere}, ${chapter}, ${logos}) .cn-play { gap: ${u(4)}; height: ${u(52)}; padding: 0 ${u(32)} 0 ${u(18)}; border-radius: ${u(26)}; background: var(--sh-focus); color: var(--sh-on-focus); }
+:is(${noir}, ${premiere}, ${chapter}, ${logos}) .cn-play i { width: ${u(30)}; background: none; color: inherit; }
+:is(${noir}, ${premiere}, ${chapter}, ${logos}) .cn-play span { min-width: 0; padding: 0; border: 0; background: none; font-size: ${u(20)}; font-weight: 700; }
 
 /* Noir. The art is at the right, and the shade is black over its edges, so none of the screen under it is lit. */
 ${noir} { --sh-shade: 0, 0, 0; --sh-glow: 34, 36, 42; background: #000; }
@@ -206,4 +214,21 @@ ${chapter} .cn-play { margin-top: ${u(18)}; transition: opacity .2s, background-
 ${chapter} .cn-play[data-focus=false] { background: rgba(255,255,255,.2); color: var(--sh-text); }
 /* The list goes up and down, so its arrows do too. */
 ${chapter} .cn-arrow svg { transform: rotate(90deg); }
+
+/* Logos. There is no box around them: the selected one is bigger and brighter, with a line under it. */
+${logos} .sh-shade { background: linear-gradient(180deg, rgba(var(--sh-shade), .5), transparent 20%, transparent 40%, rgba(var(--sh-shade), .66) 68%, rgba(var(--sh-shade), .92)); }
+${logos} .sh-tile { width: ${u(MARK.width)}; height: ${u(MARK.height)}; transform-origin: 0 50%; }
+${logos} .sh-row .sh-tile { opacity: 1; pointer-events: auto; }
+${logos} .sh-tile::before { inset: auto auto ${u(-6)} 50%; width: ${u(44)}; height: ${u(4)}; margin-left: ${u(-22)}; border: 0; border-radius: ${u(2)}; background: var(--sh-focus); }
+/* Above the logo, or it would cover a small one. */
+${logos} .sh-tile .sh-badge { top: auto; bottom: 100%; transform-origin: 0 100%; }
+${logos} .sh-art { background: none; box-shadow: none; opacity: .7; transition: opacity .2s; }
+${logos} .sh-tile[data-selected=true] .sh-art { opacity: 1; }
+${logos} .sh-art canvas { width: 100%; height: 100%; animation: sh-in .2s ease-out both; }
+${logos} .sh-art span { font-size: ${u(34)}; font-weight: 700; text-shadow: 0 ${u(2)} ${u(8)} rgba(0,0,0,.8); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; padding: 0 ${u(10)}; }
+${logos} :is(.cn-info, .sh-hub) { bottom: calc(var(--cn-low) + ${u(MARK.height + 30)}); width: ${u(700)}; }
+${logos} .cn-details { margin-top: 0; }
+${logos} .cn-play { margin-top: ${u(18)}; }
+${logos} .cn-details .sh-badge { position: static; display: inline-block; margin-right: ${u(12)}; text-shadow: none; }
+${logos} .cn-progress { left: ${u(69)}; }
 `;

@@ -1,9 +1,10 @@
 // The other styles of the Panorama look, beside Curtain (curtain.tsx): Stack, a pile of wide cards; Tilt, a leaning wall of
-// covers; and Reel, one game to a page, up and down. Home.tsx does the work, and slices.ts has the places; this is only layout.
+// covers; Reel, one game to a page, up and down; and Edge, pages of covers from edge to edge, with no gaps. Home.tsx does the work, and slices.ts has the places; this is only layout.
 // Sizes are in u() units.
 import { memo } from "react";
 import type { Settings } from "../settings";
 import { CURTAIN_PITCH } from "./curtain";
+import { PAGES, pageOf, slotOf } from "./grid";
 import { Icon } from "./icons";
 import { Cover, type TileItem } from "./parts";
 import { stackSpot, WALL, wallPlace, wallShift } from "./slices";
@@ -12,14 +13,18 @@ import { u } from "./styles";
 type Style = Settings["curtainStyle"];
 
 /** For touch: units from one game to the next. */
-export const panoramaPitch = (style: Style) => ({ curtain: CURTAIN_PITCH, stack: 240, tilt: WALL.width + WALL.gap, reel: 320 })[style];
+export const panoramaPitch = (style: Style) => ({ curtain: CURTAIN_PITCH, stack: 240, tilt: WALL.width + WALL.gap, reel: 320, edge: 460 })[style];
 
 const STACK_WIDTH = 847;
 /** A page of the reel and the gap after it. It follows the screen's height, so that the next game always shows under it. */
 const REEL = `(100cqh - ${u(182)})`;
 
-/** Where a card goes. `place` and `at` are counted without wrapping in the stack, and are indexes in the others. */
-export function cardSpot(style: Style, place: number, at: number, count: number): { transform: string; layer: number; out: boolean } {
+/** A column of Edge. Its rows follow the screen's height, and leave room for the name under them. */
+const EDGE = 1280 / PAGES.edge.columns;
+const EDGE_ROW = "var(--ed-row)";
+
+/** Where a card goes. `place` and `at` are counted without wrapping in the stack, and are indexes in the others. Only Edge has cards of more than one size. */
+export function cardSpot(style: Style, place: number, at: number, count: number): { transform: string; layer: number; out: boolean; width?: string; height?: string } {
   const far = place - at;
   if (style === "stack") {
     const { edge, scale } = stackSpot(far);
@@ -28,6 +33,10 @@ export function cardSpot(style: Style, place: number, at: number, count: number)
   if (style === "tilt") {
     const { x, y } = wallPlace(place);
     return { transform: `translate3d(calc(var(--u) * ${x - WALL.width / 2}), calc(var(--u) * ${y - WALL.height / 2}), 0) scale(${far ? 1 : 1.1})`, layer: far ? 0 : 1, out: false };
+  }
+  if (style === "edge") {
+    const { x, y, w, h } = slotOf(place, "edge");
+    return { transform: `translate3d(calc(var(--u) * ${x * EDGE}), calc(${EDGE_ROW} * ${y}), 0)`, layer: far ? 0 : 1, out: false, width: u(w * EDGE), height: `calc(${EDGE_ROW} * ${h})` };
   }
   // The last page is lower, where the next game would have been.
   const low = count > 1 && at === count - 1 ? 108 : 0;
@@ -40,13 +49,21 @@ export function wallStyle(selected: number, count: number, leap: boolean) {
   return { transform: `translate3d(calc(var(--u) * ${x}), calc(var(--u) * ${y}), 0) rotate(${WALL.lean}deg)`, ...(leap && { transition: "none" }) };
 }
 
+/** Edge moves its pages together too. */
+export const pagesStyle = (selected: number, leap: boolean) => ({ transform: `translate3d(calc(var(--u) * ${-1280 * pageOf(selected, "edge")}), 0, 0)`, ...(leap && { transition: "none" }) });
+/** Too far to slide: only the pages beside this one are drawn. */
+export const pagesLeap = (from: number, to: number) => Math.abs(pageOf(from, "edge") - pageOf(to, "edge")) > 1;
+
 interface CardProps {
   item: TileItem;
   transform: string;
   layer: number;
+  /** Unset where all cards are one size. */
+  width?: string;
+  height?: string;
   /** Off the screen, but still moving there. */
   out: boolean;
-  /** Tilt has covers; the others have wide art. */
+  /** Tilt and Edge have covers; the others have wide art. */
   wide: boolean;
   /** Comes after the selected one. */
   after: boolean;
@@ -55,9 +72,9 @@ interface CardProps {
   onPress: (key: string) => void;
 }
 
-export const Card = memo(function Card({ item, transform, layer, out, wide, after, selected, focused, onPress }: CardProps) {
+export const Card = memo(function Card({ item, transform, layer, width, height, out, wide, after, selected, focused, onPress }: CardProps) {
   return (
-    <div className="sh-tile" data-key={item.key} data-selected={selected} data-focus={focused} data-after={after} data-out={out} style={{ transform, zIndex: layer }} onClick={() => onPress(item.key)}>
+    <div className="sh-tile" data-key={item.key} data-selected={selected} data-focus={focused} data-after={after} data-out={out} style={{ transform, zIndex: layer, width, height }} onClick={() => onPress(item.key)}>
       <div className="pn-card">
         {item.game ? <Cover game={item.game} art={wide ? "banner" : "cover"} /> : <Icon name={item.icon ?? "library"} />}
       </div>
@@ -72,6 +89,7 @@ export const Card = memo(function Card({ item, transform, layer, out, wide, afte
 const stack = ".sh-stage[data-style=stack]";
 const tilt = ".sh-stage[data-style=tilt]";
 const reel = ".sh-stage[data-style=reel]";
+const edge = ".sh-stage[data-style=edge]";
 const launching = ".sh-stage[data-launching=true]";
 const slide = "transform .26s cubic-bezier(.2,.7,.3,1)";
 
@@ -85,7 +103,7 @@ ${launching} .pn-soft { opacity: 0; }
 
 /* Cards have an order of their own, which must not put them over the menu. */
 .sh-row { isolation: isolate; }
-:is(${stack}, ${tilt}, ${reel}) .sh-tile { transition: ${slide}, opacity .2s; }
+:is(${stack}, ${tilt}, ${reel}, ${edge}) .sh-tile { transition: ${slide}, opacity .2s; }
 .pn-card { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; display: grid; place-items: center; background: linear-gradient(145deg, rgb(var(--sh-glow)), rgb(var(--sh-shade))); transition: transform .4s ease-out; }
 .pn-card ~ :is(.cu-dim, .cu-low) { border-radius: inherit; }
 .pn-card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; }
@@ -93,9 +111,9 @@ ${launching} .pn-soft { opacity: 0; }
 .pn-card > span { padding: ${u(24)}; font-size: ${u(30)}; line-height: 1.15; text-align: center; overflow-wrap: anywhere; }
 .pn-name { display: none; }
 .sh-tile[data-out=true] { opacity: 0; pointer-events: none; }
-:is(${stack}, ${tilt}, ${reel}) .sh-tile::before { display: block; z-index: 1; border-width: ${u(4)}; }
+:is(${stack}, ${tilt}, ${reel}, ${edge}) .sh-tile::before { display: block; z-index: 1; border-width: ${u(4)}; }
 ${launching} :is(.pn-card, .pn-name) { transition: transform .4s ease-out; }
-.sh-stage:is([data-style=stack], [data-style=tilt], [data-style=reel])[data-launching=true] .sh-tile { opacity: 0; transition: opacity .25s; }
+.sh-stage:is([data-style=stack], [data-style=tilt], [data-style=reel], [data-style=edge])[data-launching=true] .sh-tile { opacity: 0; transition: opacity .25s; }
 .pn-floor { position: absolute; left: 0; right: 0; bottom: 0; height: ${u(400)}; pointer-events: none; background: linear-gradient(180deg, transparent, rgba(var(--sh-shade), .94) 75%); transition: opacity .2s; }
 
 /* Stack. The name is under the cards, so there is less room for it. */
@@ -126,4 +144,18 @@ ${reel} .pn-name { display: block; position: absolute; left: ${u(45)}; right: ${
 ${reel} .sh-tile[data-after=true] .pn-name { opacity: 1; }
 ${reel} :is(.cu-info, .xb-launch) { bottom: ${u(200)}; }
 ${reel}[data-end=true] :is(.cu-info, .xb-launch) { bottom: ${u(92)}; }
+
+/* Edge. The name is under the covers, as in Stack. */
+${edge} { --ed-row: calc((100cqh - ${u(212)}) / ${PAGES.edge.rows}); }
+${edge}[data-footer=false] { --ed-row: calc((100cqh - ${u(176)}) / ${PAGES.edge.rows}); }
+${edge} .sh-row { transition: ${slide}, opacity .2s; will-change: transform; }
+${edge} .sh-tile { top: 0; left: 0; }
+${edge} .sh-tile::before { inset: 0; border-width: ${u(5)}; border-radius: 0; }
+${edge} .pn-card img { object-position: 50% 50%; }
+${edge} .cu-low { display: none; }
+${edge} .cu-dim { background: rgba(var(--sh-shade), .4); }
+${edge} :is(.cu-info, .xb-launch) { bottom: ${u(76)}; width: ${u(847)}; }
+${edge}[data-footer=false] :is(.cu-info, .xb-launch) { bottom: ${u(40)}; }
+${edge} :is(.cu-info, .xb-launch) .sh-logo { height: ${u(84)}; }
+${edge} :is(.cu-info, .xb-launch) .sh-title { -webkit-line-clamp: 1; }
 `;

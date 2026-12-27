@@ -116,11 +116,10 @@ export function Panel() {
       {cinema && choice("cinemaBottom", "Bottom", CINEMA_BOTTOMS)}
       {dock && choice("dockBackground", "Background", BACKGROUNDS)}
       {mosaic && choice("mosaicStyle", "Style", MOSAIC_STYLES)}
-      {/* Edge has no room around its tiles to see one. */}
-      {mosaic && settings.mosaicStyle !== "edge" && choice("mosaicBackground", "Background", BACKGROUNDS)}
+      {mosaic && choice("mosaicBackground", "Background", BACKGROUNDS)}
       {gallery && choice("galleryLayout", "Layout", GALLERY_LAYOUTS)}
       {gallery && settings.galleryLayout === "shelf" && choice("galleryBackground", "Background", GALLERY_BACKGROUNDS)}
-      {gallery && settings.galleryLayout !== "logos" && toggle("galleryAngled", "Angled covers")}
+      {gallery && toggle("galleryAngled", "Angled covers")}
       {curtain && choice("curtainStyle", "Style", CURTAIN_STYLES)}
       {curtain && choice("curtainBar", "Top bar", CURTAIN_BARS)}
       {settings.look === "frame" && choice("frameBorder", "Border", FRAME_BORDERS)}

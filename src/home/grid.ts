@@ -1,4 +1,4 @@
-// Where the Mosaic look's tiles go, and which one is next in each direction. No React and no page, so tests/grid.test.ts can check it.
+// Where the tiles go in the looks with pages of them (Mosaic, and the Edge style of Panorama), and which one is next in each direction. No React and no page, so tests/grid.test.ts can check it.
 
 import type { Settings } from "../settings";
 
@@ -16,7 +16,7 @@ export type Direction = "up" | "down" | "left" | "right";
 export const PAGE_COLUMNS = 7;
 export const PAGE_ROWS = 3;
 
-type Style = Settings["mosaicStyle"];
+type Style = Settings["mosaicStyle"] | "edge";
 /** [x, y, w, h] */
 type Cells = number[][];
 
@@ -31,11 +31,11 @@ export const PAGES: Record<Style, { columns: number; rows: number; first: Cells;
     rest: [[0, 0, 1, 1], [1, 0, 1, 1], [2, 0, 2, 2], [4, 0, 1, 1], [5, 0, 2, 1], [0, 1, 2, 1], [4, 1, 1, 2], [5, 1, 1, 1], [6, 1, 1, 1], [0, 2, 1, 1], [1, 2, 1, 1], [2, 2, 2, 1], [5, 2, 2, 1]],
   },
   showcase: { columns: 5, rows: 3, first: even(5, 3), rest: even(5, 3) },
-  /** Only as wide as they are high, in cells: a cell has nearly the shape of a cover. */
+  /** Cells have the shape of a cover, and so do the large tiles. */
   edge: {
-    columns: 7, rows: 3,
-    first: [[0, 0, 3, 3], [3, 0, 2, 2], [5, 0, 1, 1], [6, 0, 1, 1], [5, 1, 1, 1], [6, 1, 1, 1], [3, 2, 1, 1], [4, 2, 1, 1], [5, 2, 1, 1], [6, 2, 1, 1]],
-    rest: [[0, 0, 1, 1], [1, 0, 1, 1], [2, 0, 2, 2], [4, 0, 1, 1], [5, 0, 1, 1], [6, 0, 1, 1], [0, 1, 1, 1], [1, 1, 1, 1], [4, 1, 1, 1], [5, 1, 2, 2], [0, 2, 1, 1], [1, 2, 1, 1], [2, 2, 1, 1], [3, 2, 1, 1], [4, 2, 1, 1]],
+    columns: 7, rows: 2,
+    first: [[0, 0, 2, 2], [2, 0, 1, 1], [3, 0, 1, 1], [4, 0, 1, 1], [5, 0, 1, 1], [6, 0, 1, 1], [2, 1, 1, 1], [3, 1, 1, 1], [4, 1, 1, 1], [5, 1, 1, 1], [6, 1, 1, 1]],
+    rest: [[0, 0, 1, 1], [1, 0, 1, 1], [2, 0, 1, 1], [3, 0, 2, 2], [5, 0, 1, 1], [6, 0, 1, 1], [0, 1, 1, 1], [1, 1, 1, 1], [2, 1, 1, 1], [5, 1, 1, 1], [6, 1, 1, 1]],
   },
   /** Narrow, tall cells. The large tile changes sides after the first page. */
   five: {
@@ -52,6 +52,9 @@ export const pageOf = (index: number, style: Style) => {
 export const pageCount = (count: number, style: Style) => pageOf(Math.max(0, count - 1), style) + 1;
 /** The first tile on a page. The one after its last is the next page's. */
 export const pageStart = (page: number, style: Style) => (page <= 0 ? 0 : PAGES[style].first.length + (page - 1) * PAGES[style].rest.length);
+
+/** The tiles to draw: this page and the ones beside it. */
+export const pageRange = (style: Style, selected: number): [number, number] => [pageStart(pageOf(selected, style) - 1, style), pageStart(pageOf(selected, style) + 2, style) - 1];
 
 export function slotOf(index: number, style: Style): Slot {
   const page = pageOf(index, style);

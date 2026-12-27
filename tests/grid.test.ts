@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { type Direction, neighbourOf, pageCount, pageOf, PAGES, pageStart, slotOf, turnPage } from "../src/home/grid.ts";
+import { type Direction, neighbourOf, pageCount, pageOf, PAGES, pageStart, slotOf, turnPage, pageRange } from "../src/home/grid.ts";
 
 const STYLES = Object.keys(PAGES) as (keyof typeof PAGES)[];
 
@@ -55,4 +55,8 @@ test("the other styles move to the tile alongside too", () => {
   assert.equal(neighbourOf(0, "right", 30, "five"), 1);
   assert.equal(neighbourOf(1, "down", 30, "five"), 3);
   assert.equal(neighbourOf(4, "right", 30, "five"), 8);
+});
+test("only this page and the ones beside it are drawn", () => {
+  assert.deepEqual(pageRange("edge", 0), [0, 21]);
+  assert.deepEqual(pageRange("edge", 25), [11, 43]);
 });
