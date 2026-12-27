@@ -1,9 +1,10 @@
-import { memo, type ReactNode, useEffect, useRef, useState } from "react";
+import { memo, type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { artworkOf, firstLoadable, firstUsable, markBroken, readyImage } from "../steam/artwork";
 import { achievementsOf, type Game } from "../steam/library";
 import * as format from "./format";
 import { Icon, IconName } from "./icons";
-import { MARK, markSize } from "./marks";
+import { drawMark, MARK, markSize } from "./marks";
+import { askSmall, keptSmall, smallKey } from "./small";
 import { TILE, u } from "./styles";
 
 export interface TileItem {
@@ -32,18 +33,58 @@ export interface TileSpot {
   h?: number;
   /** Degrees the tile is turned, as a door is. Unset in looks where tiles never turn. */
   turn?: number;
-  /** Which art fits the tile's shape. Hero art gets the game's logo over it, and "logo" is only that. */
-  art?: "cover" | "wide" | "hero" | "logo";
+  /** Which art fits the tile's shape. Hero art gets the game's logo over it, "logo" is only that, and "small" is for small squares. */
+  art?: "cover" | "wide" | "hero" | "logo" | "small";
 }
 
-/** "banner" is hero art without the logo. */
-export function Cover({ game, art = "cover" }: { game: Game; art?: TileSpot["art"] | "banner" }) {
-  const cover = artworkOf(game)[art === "banner" ? "hero" : art];
+/** "banner" is hero art without the logo. `onShown` tells which picture was found. */
+export function Cover({ game, art = "cover", onShown }: { game: Game; art?: TileSpot["art"] | "banner"; onShown?: (url: string) => void }) {
+  const cover = artworkOf(game)[art === "banner" ? "hero" : art === "small" ? "cover" : art];
   const [attempt, setAttempt] = useState(() => firstUsable(cover));
   if (art === "logo") return <Mark game={game} />;
+  if (art === "small") return <Small key={smallKey(artworkOf(game))} game={game} />;
   if (attempt >= cover.length) return <span>{game.name}</span>;
-  const image = <img src={cover[attempt]} alt="" decoding="async" onError={() => (markBroken(cover[attempt]), setAttempt(attempt + 1))} />;
+  const image = <img src={cover[attempt]} alt="" decoding="async" onLoad={onShown && (() => onShown(cover[attempt]))} onError={() => (markBroken(cover[attempt]), setAttempt(attempt + 1))} />;
   return art === "hero" ? <>{image}<div className="ms-logo"><Logo game={game} /></div></> : image;
+}
+
+/** The cover, until the game's logo on its wide art has been drawn (small.ts). A cover that the user set stays, and so does that of a game without a logo. */
+function Small({ game }: { game: Game }) {
+  const art = artworkOf(game);
+  const canvas = useRef<HTMLCanvasElement>(null);
+  /** From before, so it is there at once. */
+  const [ready] = useState(() => !!keptSmall(art));
+  const [picture, setPicture] = useState(() => keptSmall(art));
+  const [wanted, setWanted] = useState(ready);
+  const [covered, setCovered] = useState(ready);
+  useLayoutEffect(() => {
+    const el = canvas.current;
+    if (!el || !picture) return;
+    el.width = el.height = picture.width;
+    el.getContext("2d")?.drawImage(picture, 0, 0);
+  }, [picture]);
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = box.current, view = el?.ownerDocument.defaultView;
+    if (!wanted || !el || !view) return;
+    let cancel = () => {};
+    const ask = () => {
+      cancel();
+      // A little more than the tile, which grows when it is selected.
+      const size = Math.round(el.clientWidth * view.devicePixelRatio * 1.07);
+      if (size && keptSmall(art)?.width !== size) cancel = askSmall({ art, size, page: el.ownerDocument, near: () => !!el.closest(".ms-page[data-on=true]"), done: setPicture });
+    };
+    ask();
+    // The size changes in a dock.
+    view.addEventListener("resize", ask);
+    return () => (cancel(), view.removeEventListener("resize", ask));
+  }, [wanted]);
+  return (
+    <div className="ms-small" ref={box}>
+      {!covered && <Cover game={game} onShown={(url) => setWanted(!art.chosen.includes(url))} />}
+      {picture && <canvas ref={canvas} role="img" aria-label={game.name} data-new={!ready} onAnimationEnd={() => setCovered(true)} />}
+    </div>
+  );
 }
 
 /** Units from one tile to the next. */
@@ -216,11 +257,7 @@ function Mark({ game }: { game: Game }) {
         el.width = Math.round(MARK.width * unit);
         el.height = Math.round(MARK.height * unit);
         brush.imageSmoothingQuality = "high";
-        const draw = () => brush.drawImage(image, ((MARK.width - width) / 2) * unit, ((MARK.height - height) / 2) * unit, width * unit, height * unit);
-        brush.filter = `grayscale(1) invert(1) contrast(1.6) blur(${1.6 * unit}px)`;
-        draw();
-        brush.filter = "none";
-        draw();
+        drawMark(brush, image, (MARK.width / 2) * unit, (MARK.height / 2) * unit, width * unit, height * unit, 1.6 * unit);
       });
       sizes.observe(el);
     });

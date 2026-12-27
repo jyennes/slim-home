@@ -11,6 +11,7 @@ import { PAGE_COLUMNS, PAGE_ROWS, pageCount, pageOf, PAGES, pageStart, slotOf } 
 import { Icon } from "./icons";
 import { DOCK_ICONS, PLAIN_COLOURS } from "./palettes";
 import { Backdrop, GameFacts, Logo, type TileItem, type TileSpot } from "./parts";
+import { restSmall } from "./small";
 import { u } from "./styles";
 
 type Style = Settings["mosaicStyle"];
@@ -43,7 +44,7 @@ export function mosaicSpot(style: Style, index: number, focused = false): TileSp
     h: height,
     // Every size grows by the same amount.
     scale: focused ? 1 + 10 / width : 1,
-    art: width > 2 * PITCH ? "hero" : width > height * 1.5 ? "wide" : "cover",
+    art: w * h === 1 ? "small" : width > 2 * PITCH ? "hero" : width > height * 1.5 ? "wide" : "cover",
   };
 }
 
@@ -56,6 +57,7 @@ export function Pages({ style, selected, count, children }: { style: Style; sele
   const page = pageOf(selected, style);
   const [settled, setSettled] = useState(page);
   useEffect(() => {
+    restSmall(TURN_MS);
     const timer = setTimeout(() => setSettled(page), TURN_MS);
     return () => clearTimeout(timer);
   }, [page]);
@@ -210,7 +212,11 @@ ${oled} .dk-plain { background: #000; }
 /* The ring is behind the art, so only its edge shows. */
 .sh-tile::before { inset: ${u(-5)}; z-index: -1; border: 0; border-radius: ${u(25)}; background: var(--ms-ring); }
 .sh-art { position: relative; border: ${u(4)} solid var(--ms-frame); background: var(--ms-frame); box-shadow: 0 ${u(3)} ${u(9)} rgba(0,0,0,.2); }
-.sh-art img { border-radius: ${u(15)}; }
+.sh-art :is(img, canvas) { border-radius: ${u(15)}; }
+.ms-small { position: absolute; inset: 0; display: grid; place-items: center; }
+/* Over the cover until it has faded in. */
+.sh-art canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.sh-art canvas[data-new=true] { animation: sh-in .2s ease-out both; }
 .sh-art svg { width: ${u(68)}; height: ${u(68)}; color: ${DOCK_ICONS[0][1]}; }
 ${light} .sh-art svg { color: ${DOCK_ICONS[0][0]}; }
 .sh-art > span { font-weight: 600; }

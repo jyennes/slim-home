@@ -3,7 +3,11 @@ import type { Game } from "./library.ts";
 
 export interface Artwork {
   cover: string[];
+  /** Those of the covers that the user set. */
+  chosen: string[];
   hero: string[];
+  /** Those of the hero art that are only banners, with the name on them. */
+  banners: string[];
   /** About twice as wide as it is tall, with the name on it. */
   wide: string[];
   logo: string[];
@@ -38,13 +42,17 @@ export function artworkOf(game: Game): Artwork {
     ...hosted(game, "header.jpg"),
   ];
   const hero = unique([...fromSteam(game, "GetCustomHeroImageURLs"), ...hosted(game, "library_hero.jpg"), ...wide]);
+  const chosen = fromSteam(game, "GetCustomVerticalCapsuleURLs");
   const art: Artwork = {
+    chosen,
     cover: unique([
-      ...fromSteam(game, "GetCustomVerticalCapsuleURLs", "GetVerticalCapsuleURLForApp", "GetCachedVerticalImageURLForApp"),
+      ...chosen,
+      ...fromSteam(game, "GetVerticalCapsuleURLForApp", "GetCachedVerticalImageURLForApp"),
       ...hosted(game, "library_600x900.jpg"),
       ...wide,
     ]),
     hero,
+    banners: wide,
     wide: unique([...wide, ...hero]),
     logo: unique([...fromSteam(game, "GetCustomLogoImageURLs"), ...hosted(game, "logo.png")]),
   };

@@ -45,7 +45,9 @@ if (query.has("brokenlibrary")) {
   g.collectionStore = { get GetCollection() { if (history.location.pathname === "/library") throw new Error("changed"); return get.GetCollection; }, get allAppsCollection() { if (history.location.pathname === "/library") throw new Error("changed"); return get.allAppsCollection; } };
 }
 g.appStore = {
-  GetCustomVerticalCapsuleURLs: (a: any) => a.i === 7 ? ["data:image/png;base64,broken"] : [scene(a.i, 600, 900)],
+  // Only a few covers are the user's own, as those are never replaced by a logo on a small tile.
+  GetCustomVerticalCapsuleURLs: (a: any) => a.i === 7 ? ["data:image/png;base64,broken"] : a.i === 3 ? [scene(a.i, 600, 900)] : [],
+  GetVerticalCapsuleURLForApp: (a: any) => a.i === 7 ? undefined : scene(a.i, 600, 900),
   GetCustomLandscapeImageURLs: (a: any) => [scene(a.i, 460, 215)],
   GetCustomHeroImageURLs: (a: any) => [scene(a.i, 1920, 620)],
   GetCustomLogoImageURLs: (a: any) => a.i === 4 || a.i === 12 ? [] : [logo(a.display_name)],
