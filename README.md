@@ -14,7 +14,7 @@
 
 ## ✨ Features
 
-- 🎮 **Eight looks:** PS5, Xbox, Cinema, Switch Dock, Tiile U, Spotlight, Panorama and Frame, each with its own layout and eleven colors, three of them gradients that move. Switch Dock and Tiile U also have light, dark and OLED themes.
+- 🎮 **Eight looks:** PS5, Xbox, Cinema, Switch Dock, Tiile U, Spotlight, Panorama and Frame, each with its own layout and 16 colors, half of them gradients that move. Switch Dock and Tiile U also have light, dark and OLED themes.
 - 🎨 **More styles inside them:** Panorama comes as Curtain, Stack, Tilt, Reel or Edge, Cinema as Classic, Noir, Premiere, Chapter or Logos, Tiile U as iiSU, Showcase, Five or Grid, and Spotlight as Shelf or Banner.
 - 🔍 **A grid that zooms:** in Tiile U's Grid style, L2 shows more games and R2 makes them larger, from 10 to 36 on a page. Tiile U also has a Soft finish, with a smooth background and raised bars.
 - 🚀 **Full-screen launch art:** the game's art and logo stay up while it starts, in place of Steam's loading screen. It works for **non-Steam games** too, and wherever you press Play.

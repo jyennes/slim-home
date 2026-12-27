@@ -1,7 +1,8 @@
 import { ButtonItem, ConfirmModal, DropdownItem, PanelSection, PanelSectionRow, showModal, ToggleField } from "@decky/ui";
 import { useState } from "react";
 import { Icon } from "./home/icons";
-import { paletteKey, PALETTES, paletteOf } from "./home/palettes";
+import { paletteKey, paletteOf } from "./home/palettes";
+import { Colors } from "./Colors";
 import { BACKGROUNDS, CINEMA_BARS, CINEMA_BOTTOMS, CINEMA_STYLES, CURTAIN_BARS, CURTAIN_STYLES, FRAME_BORDERS, GALLERY_BACKGROUNDS, GALLERY_LAYOUTS, GAME_PAGE_STYLES, LIBRARY_STYLES, MOSAIC_FINISHES, MOSAIC_STYLES, MOSAIC_ZOOMS, THEMES, XBOX_BARS, XBOX_BOTTOMS } from "./choices";
 import { lastError } from "./HomeSwitch";
 import { libraryStyleOf, allDefaults, lookDefaults, Settings, SORTS, updateSettings, useSettings } from "./settings";
@@ -24,8 +25,6 @@ const LOOKS: { data: Settings["look"]; label: string }[] = [
   { data: "curtain", label: "Panorama" },
   { data: "frame", label: "Frame" },
 ];
-
-const COLOURS = PALETTES.map(({ id, name }) => ({ data: id, label: name }));
 
 /** Asks first, because the old choices are gone afterwards. */
 const restore = (title: string, description: string, defaults: () => Partial<Settings>) =>
@@ -105,9 +104,7 @@ export function Panel() {
       </PanelSectionRow>
       {dock && choice("dockTheme", "Theme", THEMES)}
       {mosaic && choice("mosaicTheme", "Theme", THEMES)}
-      <PanelSectionRow>
-        <DropdownItem layout="below" label="Color" rgOptions={COLOURS} selectedOption={paletteOf(settings[colour]).id} onChange={(o) => updateSettings({ [colour]: o.data })} />
-      </PanelSectionRow>
+      <Colors selected={paletteOf(settings[colour])} onChange={(id) => updateSettings({ [colour]: id })} />
       {/* Options for this look only. Each look has just a few, so they are always shown. */}
       {xbox && choice("xboxBar", "Top bar", XBOX_BARS)}
       {xbox && choice("xboxBottom", "Bottom", XBOX_BOTTOMS)}
