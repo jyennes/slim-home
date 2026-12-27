@@ -133,7 +133,12 @@ Most of the code was written with Claude, Anthropic's AI. I choose what goes in 
 
 ## 🙏 Thanks
 
-The Spotlight look and the floating menus are inspired by [Float](https://github.com/andrefgneves/float), a CSS Loader theme by andrefgneves.
+Slim Home is its own code, but these projects gave it ideas:
+
+- [iiSU](https://github.com/iisu-network/iiSU), a launcher for Android handhelds: the Tiile U look and its iiSU style.
+- [Float](https://github.com/andrefgneves/float) by andrefgneves, a CSS Loader theme: the Spotlight look and the floating menus.
+
+And thanks to [Decky Loader](https://github.com/SteamDeckHomebrew/decky-loader), which makes plugins like this possible.
 
 ## 📄 License
 
