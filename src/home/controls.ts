@@ -3,9 +3,12 @@ import { GamepadButton } from "@decky/ui";
 import { type RefObject, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { play, playSound } from "../steam/actions";
 import type { Game } from "../steam/library";
+import { gameRunning, sideMenuOpen } from "../steam/shell";
+import { PAD_BUTTONS, padClick, padsTaken, watchTrackpads } from "../steam/trackpad";
 import { closeCover, showCover } from "./cover";
 import type { Button } from "./nav";
 import { createSwipe } from "./swipe";
+import { createWheel } from "./wheel";
 
 const BUTTONS: Partial<Record<GamepadButton, Button>> = {
   [GamepadButton.DIR_UP]: "up",
@@ -35,9 +38,17 @@ export function useButtons(press: (button: Button) => boolean) {
       event?.stopPropagation?.();
     };
     const mapped = on((event) => BUTTONS[event?.detail?.button as GamepadButton]);
+    /** A finger on a trackpad that we are reading. Steam would act on it. */
+    const pad = (event: any): boolean => {
+      if (!padsTaken() || !PAD_BUTTONS.includes(event?.detail?.button)) return false;
+      event.preventDefault?.();
+      event.stopPropagation?.();
+      return true;
+    };
     return {
       onGamepadDirection: mapped,
-      onButtonDown: mapped,
+      onButtonDown: (event: any) => void (pad(event) || mapped(event)),
+      onButtonUp: (event: any) => void pad(event),
       onOKButton: on(() => "a"),
       onSecondaryButton: on(() => "x"),
       onOptionsButton: on(() => "y"),
@@ -90,6 +101,26 @@ export function useSwipe(root: RefObject<HTMLElement | null>, way: SwipeWay) {
     };
   }, []);
   return swipe;
+}
+
+/** The "Trackpad wheel" setting: a thumb going round either trackpad moves through the games, one at a time. `move` is false at the end of them. */
+export function useWheel(root: RefObject<HTMLElement | null>, active: boolean, onPage: () => boolean, move: (by: 1 | -1) => boolean) {
+  const latest = useRef(move);
+  latest.current = move;
+  useEffect(() => {
+    const el = root.current;
+    if (!el || !active) return;
+    const doc = el.ownerDocument;
+    /** Not over a game, which needs the trackpads itself, nor with a menu or question in front. */
+    const may = () => onPage() && !gameRunning() && !sideMenuOpen() && doc.hasFocus() && (el.contains(doc.activeElement) || doc.activeElement === doc.body);
+    let controller = 0;
+    const make = (side: "left" | "right") => createWheel({ move: (by) => latest.current(by), tick: () => padClick(side, controller) });
+    const wheels = { left: make("left"), right: make("right") };
+    return watchTrackpads(doc, may, (side, x, y, from) => {
+      controller = from;
+      wheels[side].touch(x, y, performance.now());
+    });
+  }, [active]);
 }
 
 /** Starting the selected game, with its art kept above Steam's own pages. `onPage` tells whether our screen is still the one showing. */

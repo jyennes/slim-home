@@ -88,9 +88,9 @@ export function Panel() {
   // Decided when the panel opens, so nothing above moves while the controller is on it.
   const { update } = useUpdate();
   const [updateFirst] = useState(!!update);
-  const toggle = (key: "enabled" | "library" | "libraryWide" | "instantLaunch" | "clock24" | "cards" | "media" | "shortcuts" | "buttons" | "footer" | "thinBars" | "floatMenus" | "floatSides" | "floatOptions" | "gamePage" | "galleryAngled" | "lookButtons" | "movingBackground" | "autoUpdate", label: string) => (
+  const toggle = (key: "enabled" | "library" | "libraryWide" | "instantLaunch" | "clock24" | "cards" | "media" | "shortcuts" | "buttons" | "footer" | "thinBars" | "floatMenus" | "floatSides" | "floatOptions" | "gamePage" | "galleryAngled" | "lookButtons" | "movingBackground" | "trackpadWheel" | "autoUpdate", label: string, description?: string) => (
     <PanelSectionRow>
-      <ToggleField label={label} checked={settings[key]} onChange={(on: boolean) => updateSettings({ [key]: on })} />
+      <ToggleField label={label} description={description} checked={settings[key]} onChange={(on: boolean) => updateSettings({ [key]: on })} />
     </PanelSectionRow>
   );
   // Every dropdown is under its label, as wide as the buttons. Inline, Steam fits each to its text, so no two match.
@@ -150,6 +150,7 @@ export function Panel() {
       <PanelSectionRow>
         <DropdownItem layout="below" label="Sort by" rgOptions={SORTS} selectedOption={settings.sort} onChange={(o) => updateSettings({ sort: o.data })} />
       </PanelSectionRow>
+      {toggle("trackpadWheel", "Trackpad wheel", "Circle your thumb on a trackpad to move through games.")}
     </PanelSection>
     <PanelSection title="Library">
       {toggle("library", "Slim Home library")}

@@ -81,7 +81,32 @@ async function launch(id: string) {
   tell("Lifetime", { bRunning: true });
   g.quitGame = () => (tell("Lifetime", { bRunning: false }), navigate("/library/home"));
 }
+// The trackpads. Steam tells of them only in its keyboard's mode, and drops that unless it is asked for again. circle(2) goes round the left one twice
+// in two seconds, circle(-1, 1, "right") back round the right one. g.pads says how it is now.
+g.pads = { mode: false, analog: false, at: 0, ticks: 0, log: [] as string[] };
+const pads = g.pads;
+g.circle = async (turns = 1, seconds = Math.abs(turns), side = "left") => {
+  const tell = (x: number, y: number) => {
+    if (pads.mode && performance.now() - pads.at > 2500) pads.mode = false;
+    if (pads.mode && pads.analog) [...(watchers.Analog ?? [])].forEach((f: any) => f(0, side === "left" ? 48 : 49, true, x, y));
+    return pads.mode && pads.analog;
+  };
+  const steps = Math.ceil(seconds * 120), start = performance.now();
+  for (let i = 0; i <= steps; ) {
+    const angle = -2 * Math.PI * turns * (i / steps);
+    if (tell(Math.cos(angle) * 0.8, Math.sin(angle) * 0.8) && !i) document.activeElement?.dispatchEvent(new CustomEvent("vgp_onbuttondown", { bubbles: true, cancelable: true, detail: { button: side === "left" ? 19 : 21 } }));
+    await new Promise((done) => setTimeout(done, 8));
+    i = Math.max(i + 1, Math.min(steps, Math.round((performance.now() - start) * 0.12))) ;
+  }
+  tell(0, 0);
+};
 g.SteamClient = {
+  Input: {
+    RegisterForControllerAnalogInputMessages: register("Analog"),
+    EnableControllerAnalogInputMessages: (on: boolean) => void (pads.analog = on),
+    SetKeyboardActionset: (on: boolean) => { if (on !== pads.mode) pads.log.push(`${on ? "on" : "off"} ${page()}`); Object.assign(pads, { mode: on, at: performance.now() }); },
+    TriggerSimpleHapticEvent: () => void pads.ticks++,
+  },
   Apps: { RunGame: async (id: string) => (log(`RunGame ${id}`), launch(id)), ...Object.fromEntries(["Start", "TaskChange", "UserRequest", "ShowError", "End"].map((n) => [`RegisterForGameAction${n}`, register(n)])) },
   GameSessions: { RegisterForAppLifetimeNotifications: register("Lifetime") },
   System: { RegisterForBatteryStateChanges: (f: any) => (f({ bHasBattery: true, flLevel: 0.82, eACState: 1 }), { unregister() {} }) },

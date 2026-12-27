@@ -28,6 +28,7 @@
 - 🏷️ **Status badges:** see which game is running, downloading or needs an update.
 - 🔀 **Your games, your order:** show installed, all or favorites, sorted by recent, name or most played.
 - 👆 **Controller and touch,** in every look.
+- 🎡 **Trackpad wheel (optional):** circle your thumb on either trackpad to spin through your games, with a click you can feel.
 - ⚡ **Light and quick,** even with a big library.
 - 🔄 **Updates itself:** offers new versions on Home, never during a game.
 - 🛟 **Safe:** if anything goes wrong, Steam's own Home comes back.
@@ -109,6 +110,7 @@ To go back to Steam's Home, turn off **Use Slim Home**.
 |:---:|---|
 | **D-pad / stick** | Move |
 | **Swipe** | Scroll through games |
+| **Circle on a trackpad** | Scroll through games, with **Trackpad wheel** on |
 | **A** | Play or open |
 | **Y** or **Menu** | Game options |
 | **L1 / R1** | Switch between Games and Media (PS5 look, with its Media tab on) |
@@ -140,6 +142,7 @@ Slim Home is its own code, but these projects gave it ideas:
 - [ThemeHub](https://github.com/Kaal31/benderthemes) by Kaal31, a Decky plugin: the PS5 look.
 - [iiSU](https://github.com/iisu-network/iiSU), a launcher for Android handhelds: the Tiile U look and its iiSU style.
 - [Float](https://github.com/andrefgneves/float) by andrefgneves, a CSS Loader theme: the Spotlight look and the floating menus.
+- [Spindeck](https://github.com/justinca92/spindeck) by justinca92, a Decky plugin: the trackpad wheel.
 
 ## 📄 License
 

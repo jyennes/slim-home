@@ -3,17 +3,22 @@ import { createRoot } from "react-dom/client";
 import { useEffect, useRef } from "react";
 import { log, navigate } from "./steam";
 
-export const GamepadButton = { OK: 1, CANCEL: 2, SECONDARY: 3, OPTIONS: 4, BUMPER_LEFT: 5, BUMPER_RIGHT: 6, TRIGGER_LEFT: 7, TRIGGER_RIGHT: 8, DIR_UP: 9, DIR_DOWN: 10, DIR_LEFT: 11, DIR_RIGHT: 12, START: 14, REAR_LEFT_UPPER: 23, REAR_LEFT_LOWER: 24, REAR_RIGHT_UPPER: 25, REAR_RIGHT_LOWER: 26 };
+export const GamepadButton = { OK: 1, CANCEL: 2, SECONDARY: 3, OPTIONS: 4, BUMPER_LEFT: 5, BUMPER_RIGHT: 6, TRIGGER_LEFT: 7, TRIGGER_RIGHT: 8, DIR_UP: 9, DIR_DOWN: 10, DIR_LEFT: 11, DIR_RIGHT: 12, START: 14, LPAD_TOUCH: 19, LPAD_CLICK: 20, RPAD_TOUCH: 21, RPAD_CLICK: 22, REAR_LEFT_UPPER: 23, REAR_LEFT_LOWER: 24, REAR_RIGHT_UPPER: 25, REAR_RIGHT_LOWER: 26 };
 const KEYS: Record<string, [string, number]> = {
   ArrowUp: ["onGamepadDirection", 9], ArrowDown: ["onGamepadDirection", 10], ArrowLeft: ["onGamepadDirection", 11], ArrowRight: ["onGamepadDirection", 12],
   Enter: ["onOKButton", 1], Escape: ["onButtonDown", 2], q: ["onButtonDown", 5], e: ["onButtonDown", 6], z: ["onButtonDown", 7], c: ["onButtonDown", 8], "1": ["onButtonDown", 23], "2": ["onButtonDown", 25],
   x: ["onSecondaryButton", 3], y: ["onOptionsButton", 4], m: ["onMenuButton", 14],
 };
 
-export function Focusable({ children, autoFocus, noFocusRing, onGamepadDirection, onButtonDown, onOKButton, onSecondaryButton, onOptionsButton, onMenuButton, onOKActionDescription, onOptionsActionDescription, onSecondaryActionDescription, actionDescriptionMap, ...rest }: any) {
+export function Focusable({ children, autoFocus, noFocusRing, onGamepadDirection, onButtonDown, onButtonUp, onOKButton, onSecondaryButton, onOptionsButton, onMenuButton, onOKActionDescription, onOptionsActionDescription, onSecondaryActionDescription, actionDescriptionMap, ...rest }: any) {
   const el = useRef<HTMLDivElement>(null);
   // Like Steam, keep the first render's handlers.
   const first = useRef<any>({ onGamepadDirection, onButtonDown, onOKButton, onSecondaryButton, onOptionsButton, onMenuButton });
+  useEffect(() => {
+    const pad = (e: any) => { first.current.onButtonDown?.(e); if (!e.defaultPrevented) log(`Steam handles button ${e.detail.button}`); };
+    el.current?.addEventListener("vgp_onbuttondown", pad);
+    return () => el.current?.removeEventListener("vgp_onbuttondown", pad);
+  }, []);
   useEffect(() => { if (autoFocus) el.current?.focus(); }, []);
   useEffect(() => { if (onOKActionDescription) document.querySelector("#hints")!.textContent = `${actionDescriptionMap ? `L2 ${actionDescriptionMap[7]}   R2 ${actionDescriptionMap[8]}   ` : ""}Ⓐ ${onOKActionDescription}   ${onSecondaryActionDescription ? `Ⓧ ${onSecondaryActionDescription}   ` : ""}Ⓨ ${onOptionsActionDescription}`; });
   return (
@@ -72,7 +77,7 @@ export const ConfirmModal = ({ strTitle, strDescription, strOKButtonText, onOK }
 export const showModal = (modal: any) => showContextMenu(modal);
 export const PanelSection = ({ title, children }: any) => <section><h4>{title}</h4>{children}</section>;
 export const PanelSectionRow = ({ children }: any) => <div className="row">{children}</div>;
-export const ToggleField = ({ label, checked, onChange }: any) => <label>{label}<input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} /></label>;
+export const ToggleField = ({ label, description, checked, onChange }: any) => <label title={description}>{label}<input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} /></label>;
 // Like Steam's: the button shows the chosen label, which can hold more than text, and the list opens over the page.
 export const DropdownItem = ({ layout, label, rgOptions, selectedOption, onChange }: any) => (
   <label className={layout}>{label}<button className="select" aria-label={label} onClick={() => showContextMenu(<Menu label={label}>{rgOptions.map((o: any, i: number) => o.bIsSeparator ? <hr key={i} /> : <MenuItem key={o.data} onClick={() => onChange(o)}>{o.label}</MenuItem>)}</Menu>)}>{rgOptions.find((o: any) => o.data === selectedOption)?.label}<i>▾</i></button></label>

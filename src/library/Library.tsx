@@ -2,7 +2,7 @@
 // Steam's own tabs. The selected one can open into wide art. It takes the colours of the chosen look. Where covers go is in wall.ts.
 import { Focusable } from "@decky/ui";
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useButtons, useLaunch, useSwipe } from "../home/controls";
+import { useButtons, useLaunch, useSwipe, useWheel } from "../home/controls";
 import * as format from "../home/format";
 import { Icon } from "../home/icons";
 import { MOSAIC_CSS, MOSAIC_PITCH } from "../home/mosaic";
@@ -257,6 +257,15 @@ export function Library({ onShowSteamLibrary }: { onShowSteamLibrary: () => void
       select(next);
       return true;
     },
+  });
+
+  // One at a time in every style, also where touch goes by rows or pages.
+  useWheel(root, settings.trackpadWheel && visible && !launching, onLibraryPage, (by) => {
+    const next = indexNow() + by;
+    if (launching || !onLibraryPage() || !(next in keys)) return false;
+    swipe.current?.stop();
+    select(next);
+    return true;
   });
 
   const latestTap = useRef<(key: string) => void>(() => {});

@@ -8,7 +8,7 @@ import { achievementsOf, Game } from "../steam/library";
 import { useProfile } from "../steam/profile";
 import { statusOf } from "../steam/status";
 import { gameRunning, onHomePage, useHiddenFooter, useHiddenTopBar, useSideMenuOpen, useVisible } from "../steam/shell";
-import { useButtons, useLaunch, useSwipe } from "./controls";
+import { useButtons, useLaunch, useSwipe, useWheel } from "./controls";
 import * as format from "./format";
 import { Icon } from "./icons";
 import { type Button, focusedIndex, LOOP_LEAST, NavContext, NavState, placesAround, scrollRow, step, Tab, TABS, turnTo, wrap } from "./nav";
@@ -290,10 +290,26 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
     if (next === undefined) return false;
     // This row normally stands still. Under a finger it moves, and the selection keeps its place on screen.
     if (shown) firstShown += by;
-    playSound("move");
-    tap({ zone: "row", focus: { ...remembered.focus, [remembered.tab]: next }, action: 0, card: 0 });
+    showTile(next);
     return true;
   };
+  const showTile = (key: string) => {
+    playSound("move");
+    tap({ zone: "row", focus: { ...remembered.focus, [remembered.tab]: key }, action: 0, card: 0 });
+  };
+  /** The trackpad wheel goes through every game in order, also where touch turns whole pages. */
+  const roll = (by: 1 | -1): boolean => {
+    if (!library || launching || !onHomePage()) return false;
+    const list = keys[remembered.tab];
+    const at = focusedIndex(remembered, keys) + by;
+    const next = list[loop ? wrap(at, list.length) : at];
+    if (next === undefined) return false;
+    wake();
+    swipe.current?.stop();
+    showTile(next);
+    return true;
+  };
+  useWheel(root, settings.trackpadWheel && visible && !launching, onHomePage, roll);
   const swipe = useSwipe(root, { pitch, paged: !!pages, vertical: reel || frame || chapter, move });
   const tap = (patch: Partial<NavState>) => {
     remembered = { ...remembered, ...patch };

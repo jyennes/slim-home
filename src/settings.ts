@@ -63,6 +63,8 @@ export interface Settings {
   lookButtons: boolean;
   /** The art behind Home moves slowly while someone is using it. Not in Panorama, where the covers do. */
   movingBackground: boolean;
+  /** A thumb going round a trackpad moves through the games, on Home and in our Library. */
+  trackpadWheel: boolean;
   /** Steam's menus as floating cards, in any look. Read the parts with `floating`, as this turns all of them off. */
   floatMenus: boolean;
   /** Steam's sidebars, and the options of a game. */
@@ -130,6 +132,7 @@ export const DEFAULTS: Settings = {
   frameBorder: "art",
   lookButtons: true,
   movingBackground: false,
+  trackpadWheel: false,
   floatMenus: false,
   floatSides: true,
   floatOptions: true,
