@@ -13,7 +13,8 @@ export function deep(colour: string): string {
 }
 
 const line = (angle: number, stops: string[]) => `linear-gradient(${angle}deg, ${stops.map((stop) => `rgb(${stop})`).join(", ")})`;
-const shifted = (stops: string[]) => { const half = Math.ceil(stops.length / 2); return [...stops.slice(half), ...stops.slice(0, half)]; };
+/** Only a little further round: half way through the fade the two mix, and opposite colours would make a muddy grey. */
+const shifted = (stops: string[]) => { const by = Math.floor(stops.length / 3) || 1; return [...stops.slice(by), ...stops.slice(0, by)]; };
 
 /** What something filled with the colour set gets as its background. */
 export const fill = ({ stops, accent }: Palette) => (stops ? line(90, stops) : `rgb(${accent})`);
