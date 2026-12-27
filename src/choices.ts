@@ -16,6 +16,17 @@ export const MOSAIC_STYLES: { data: Settings["mosaicStyle"]; label: string }[] =
   { data: "mosaic", label: "iiSU" },
   { data: "showcase", label: "Showcase" },
   { data: "five", label: "Five" },
+  { data: "grid", label: "Grid" },
+];
+/** From the largest, as zooming goes. */
+export const MOSAIC_ZOOMS: { data: Settings["mosaicZoom"]; label: string }[] = [
+  { data: "large", label: "Large" },
+  { data: "medium", label: "Medium" },
+  { data: "small", label: "Small" },
+];
+export const MOSAIC_FINISHES: { data: Settings["mosaicFinish"]; label: string }[] = [
+  { data: "paper", label: "Paper" },
+  { data: "soft", label: "Soft" },
 ];
 export const CINEMA_BARS: { data: Settings["cinemaBar"]; label: string }[] = [
   ...XBOX_BARS,

@@ -3,19 +3,19 @@ import { createRoot } from "react-dom/client";
 import { useEffect, useRef } from "react";
 import { log, navigate } from "./steam";
 
-export const GamepadButton = { OK: 1, CANCEL: 2, SECONDARY: 3, OPTIONS: 4, BUMPER_LEFT: 5, BUMPER_RIGHT: 6, TRIGGER_LEFT: 7, TRIGGER_RIGHT: 8, DIR_UP: 9, DIR_DOWN: 10, DIR_LEFT: 11, DIR_RIGHT: 12, START: 14 };
+export const GamepadButton = { OK: 1, CANCEL: 2, SECONDARY: 3, OPTIONS: 4, BUMPER_LEFT: 5, BUMPER_RIGHT: 6, TRIGGER_LEFT: 7, TRIGGER_RIGHT: 8, DIR_UP: 9, DIR_DOWN: 10, DIR_LEFT: 11, DIR_RIGHT: 12, START: 14, REAR_LEFT_UPPER: 23, REAR_LEFT_LOWER: 24, REAR_RIGHT_UPPER: 25, REAR_RIGHT_LOWER: 26 };
 const KEYS: Record<string, [string, number]> = {
   ArrowUp: ["onGamepadDirection", 9], ArrowDown: ["onGamepadDirection", 10], ArrowLeft: ["onGamepadDirection", 11], ArrowRight: ["onGamepadDirection", 12],
-  Enter: ["onOKButton", 1], Escape: ["onButtonDown", 2], q: ["onButtonDown", 5], e: ["onButtonDown", 6], z: ["onButtonDown", 7], c: ["onButtonDown", 8],
+  Enter: ["onOKButton", 1], Escape: ["onButtonDown", 2], q: ["onButtonDown", 5], e: ["onButtonDown", 6], z: ["onButtonDown", 7], c: ["onButtonDown", 8], "1": ["onButtonDown", 23], "2": ["onButtonDown", 25],
   x: ["onSecondaryButton", 3], y: ["onOptionsButton", 4], m: ["onMenuButton", 14],
 };
 
-export function Focusable({ children, autoFocus, noFocusRing, onGamepadDirection, onButtonDown, onOKButton, onSecondaryButton, onOptionsButton, onMenuButton, onOKActionDescription, onOptionsActionDescription, onSecondaryActionDescription, ...rest }: any) {
+export function Focusable({ children, autoFocus, noFocusRing, onGamepadDirection, onButtonDown, onOKButton, onSecondaryButton, onOptionsButton, onMenuButton, onOKActionDescription, onOptionsActionDescription, onSecondaryActionDescription, actionDescriptionMap, ...rest }: any) {
   const el = useRef<HTMLDivElement>(null);
   // Like Steam, keep the first render's handlers.
   const first = useRef<any>({ onGamepadDirection, onButtonDown, onOKButton, onSecondaryButton, onOptionsButton, onMenuButton });
   useEffect(() => { if (autoFocus) el.current?.focus(); }, []);
-  useEffect(() => { document.querySelector("#hints")!.textContent = `Ⓐ ${onOKActionDescription}   ${onSecondaryActionDescription ? `Ⓧ ${onSecondaryActionDescription}   ` : ""}Ⓨ ${onOptionsActionDescription}`; });
+  useEffect(() => { if (onOKActionDescription) document.querySelector("#hints")!.textContent = `${actionDescriptionMap ? `L2 ${actionDescriptionMap[7]}   R2 ${actionDescriptionMap[8]}   ` : ""}Ⓐ ${onOKActionDescription}   ${onSecondaryActionDescription ? `Ⓧ ${onSecondaryActionDescription}   ` : ""}Ⓨ ${onOptionsActionDescription}`; });
   return (
     <div {...rest} ref={el} tabIndex={0} onKeyDown={(e) => {
       const [name, button] = KEYS[e.key] ?? [];

@@ -1,6 +1,6 @@
-import { Focusable } from "@decky/ui";
+import { Focusable, GamepadButton } from "@decky/ui";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { floating, useSettings } from "../settings";
+import { floating, getSettings, updateSettings, useSettings } from "../settings";
 import { go, playSound } from "../steam/actions";
 import { openGameMenu, openMenu } from "../steam/gameMenu";
 import { useBattery, useClock, useLibrary, useNeighbourArt, useStatusChanges } from "../steam/hooks";
@@ -19,7 +19,7 @@ import { ChapterName, CinemaInfo, CinemaProgress, cinemaPitch, cinemaRange, cine
 import { CurtainInfo, curtainVars, Slice, WIDE_REACH } from "./curtain";
 import { Dock, DockCaption, DockName, DOCK_PITCH, DOCK_SHOWN, dockSpot } from "./dock";
 import { FRAME_PITCH, FrameBorder, frameRange, frameSpot, FrameStats } from "./frame";
-import { neighbourOf, pageOf, pageRange, turnPage } from "./grid";
+import { neighbourOf, pageOf, pageRange, pageStyle, turnPage, zoomBy } from "./grid";
 import { lookCSS, styleOf } from "./looks";
 import { MOSAIC_PITCH, MosaicFoot, mosaicSpot, MosaicTop, Pages, Preview } from "./mosaic";
 import { GalleryInfo, galleryPitch, galleryShown, gallerySpot, GalleryTop, SHELF_REACH } from "./gallery";
@@ -92,6 +92,9 @@ let drawn = { list: "", at: 0 };
 /** A row slides this many tiles at most. Further, there would be nothing to see on the way, as only tiles near the selection are drawn. */
 const SLIDE_MOST = 5;
 /** Without the crumbs of adding fractions, which would make a tile that stays put look moved. */
+/** In Steam's footer. The four buttons on the back do the same, where Steam passes them on. */
+const ZOOM_HINTS = { [GamepadButton.TRIGGER_LEFT]: "More games", [GamepadButton.TRIGGER_RIGHT]: "Larger tiles" };
+
 const tidy = (n: number) => Math.round(n * 100) / 100;
 
 export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
@@ -104,6 +107,8 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
   /** The look, and which of its styles: "" in other looks. */
   const curtain = settings.look === "curtain";
   const style = styleOf(settings);
+  /** The size of the tiles can be changed with the controller. */
+  const zooms = mosaic && style === "grid";
   const stack = style === "stack", tilt = style === "tilt", reel = style === "reel", edge = style === "edge";
   const premiere = style === "premiere", chapter = style === "chapter", logos = style === "logos";
   const frame = settings.look === "frame";
@@ -113,7 +118,7 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
   /** Steam's places are in a dock under the games. */
   const docked = dock || mosaic;
   /** The style of the pages, in looks where tiles are in pages. */
-  const pages = mosaic ? settings.mosaicStyle : edge ? "edge" : undefined;
+  const pages = mosaic ? pageStyle(settings) : edge ? "edge" : undefined;
   /** Tiles that fit, in the looks where the row stands still while the selection moves along it. */
   const shown = xbox ? SHOWN : dock ? DOCK_SHOWN : gallery ? galleryShown(layout) : cinema ? cinemaShown(settings.cinemaStyle) : 0;
   const bar = ps5 || frame ? "ps5" : xbox ? settings.xboxBar : docked ? "dock" : gallery ? "gallery" : curtain ? settings.curtainBar : settings.cinemaBar;
@@ -246,7 +251,13 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
 
   const press = (button: Button): boolean => {
     wake();
-    if (button === "x" || button === "l2" || button === "r2" || !library || !onHomePage()) return false;
+    if (zooms && !launching && library && onHomePage() && ["l2", "r2", "backLeft", "backRight"].includes(button)) {
+      // From the newest settings, as two presses can arrive before a render.
+      const next = zoomBy(getSettings().mosaicZoom, button === "l2" || button === "backLeft" ? -1 : 1);
+      if (next) swipe.current?.stop(), playSound("move"), updateSettings({ mosaicZoom: next });
+      return true;
+    }
+    if (button === "x" || button === "l2" || button === "r2" || button === "backLeft" || button === "backRight" || !library || !onHomePage()) return false;
     swipe.current?.stop();
     if (launching) {
       if (button === "a") return true; // already on its way
@@ -348,6 +359,8 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
         data-theme={dock ? settings.dockTheme : mosaic ? settings.mosaicTheme : undefined}
         data-layout={gallery ? layout : undefined}
         data-style={style || undefined}
+        data-zoom={zooms ? settings.mosaicZoom : undefined}
+        data-finish={mosaic ? settings.mosaicFinish : undefined}
         data-end={reel && tiles.length > 1 && selected === tiles.length - 1}
         data-covered={covered}
         data-launching={launching}
@@ -356,6 +369,7 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
         style={{ outline: "none", ...(style === "curtain" && curtainVars(open.at, open.width)) }}
         onOKActionDescription={nav.zone === "row" ? verb : "Select"}
         onOptionsActionDescription="Options"
+        actionDescriptionMap={zooms ? ZOOM_HINTS : undefined}
       >
         {frame && <FrameBorder game={game} art={settings.frameBorder === "art"} />}
         {(art || launching) && <Backdrop game={game} />}
@@ -385,9 +399,9 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
         </div>}
 
         <div className={slides ? "sh-row sh-slide" : "sh-row"} data-away={away} style={rowStyle}>
-        {library && mosaic && <Pages style={settings.mosaicStyle} selected={selected} count={tiles.length}>{(i) => {
+        {library && mosaic && <Pages style={pageStyle(settings)} selected={selected} count={tiles.length}>{(i) => {
           const tile = tiles[i], focused = i === selected && nav.zone === "row";
-          return <Tile key={tile.key} item={tile} {...mosaicSpot(settings.mosaicStyle, i, focused)} selected={i === selected} badge={tile.game && statusOf(tile.game)} focused={focused} onPress={tapTile} />;
+          return <Tile key={tile.key} item={tile} {...mosaicSpot(pageStyle(settings), i, focused)} selected={i === selected} badge={tile.game && statusOf(tile.game)} focused={focused} onPress={tapTile} />;
         }}</Pages>}
         {library && !mosaic && places.map((place) => {
           const i = wrap(place, tiles.length);
@@ -425,7 +439,7 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
         {library && dock && <DockName key={item.key} name={item.label} x={dockSpot(selected, selected, firstShown).x} />}
         </div>
 
-        {library && mosaic && <MosaicFoot style={settings.mosaicStyle} game={game} selected={selected} count={tiles.length} onPage={move} />}
+        {library && mosaic && <MosaicFoot style={pageStyle(settings)} game={game} selected={selected} count={tiles.length} onPage={move} />}
         {docked && <Dock items={topItems} focused={nav.zone === "top" ? nav.top : -1} />}
         {dock && empty && <div className="dk-note">{empty}</div>}
         {library && gallery && <GalleryInfo game={game} title={item.label} note={empty} />}

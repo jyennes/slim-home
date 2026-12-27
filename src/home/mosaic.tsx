@@ -1,20 +1,19 @@
 // The Mosaic look: pages of framed tiles in different sizes on plain paper or art, the name at the top, and Steam's
 // places in a dock. Its styles differ only in the tiles: sizes mixed (iiSU, `mosaic` in code), small ones beside a large preview (Showcase),
-// or five large ones (Five). Inspired by the menus of handheld consoles. Where tiles go is in grid.ts, and Home.tsx does the work;
+// five large ones (Five), or all of one size, which zooms (Grid). Inspired by the menus of handheld consoles. Where tiles go is in grid.ts, and Home.tsx does the work;
 // this is only layout. Sizes are in u() units.
 import { type ReactNode, useEffect, useRef, useState } from "react";
-import type { Settings } from "../settings";
 import { achievementsOf, type Game } from "../steam/library";
 import type { Profile } from "../steam/profile";
 import * as format from "./format";
-import { PAGE_COLUMNS, PAGE_ROWS, pageCount, pageOf, PAGES, pageStart, slotOf } from "./grid";
+import { PAGE_COLUMNS, PAGE_ROWS, pageCount, pageOf, PAGES, type PageStyle, pageStart, slotOf } from "./grid";
 import { Icon } from "./icons";
 import { DOCK_ICONS, PLAIN_COLOURS } from "./palettes";
 import { Backdrop, GameFacts, Logo, type TileItem, type TileSpot } from "./parts";
 import { restSmall } from "./small";
 import { u } from "./styles";
 
-type Style = Settings["mosaicStyle"];
+type Style = PageStyle;
 
 export const CELL = 144, GAP = 14, PITCH = CELL + GAP;
 const HEIGHT = PAGE_ROWS * PITCH - GAP;
@@ -26,6 +25,9 @@ const SHOWCASE = { left: 50, preview: 390, info: 156 };
 const SIZES: Record<Style, { left: number; x: number; y: number; gap: number }> = {
   mosaic: { left: LEFT, x: PITCH, y: PITCH, gap: GAP },
   showcase: { left: SHOWCASE.left + SHOWCASE.preview + GAP, x: PITCH, y: PITCH, gap: GAP },
+  large: { left: LEFT, x: (PAGE_COLUMNS * PITCH) / 5, y: (HEIGHT + GAP) / 2, gap: GAP },
+  medium: { left: LEFT, x: PITCH, y: PITCH, gap: GAP },
+  small: { left: LEFT, x: (PAGE_COLUMNS * PITCH - GAP + 12) / 9, y: (HEIGHT + 12) / 4, gap: 12 },
   five: { left: LEFT, x: (PAGE_COLUMNS * PITCH) / 14, y: (HEIGHT + GAP) / 2, gap: GAP },
 };
 /** How far a finger goes to turn a page. */
@@ -44,7 +46,7 @@ export function mosaicSpot(style: Style, index: number, focused = false): TileSp
     h: height,
     // Every size grows by the same amount.
     scale: focused ? 1 + 10 / width : 1,
-    art: w * h === 1 ? "small" : width > 2 * PITCH ? "hero" : width > height * 1.5 ? "wide" : "cover",
+    art: w * h === 1 && style !== "large" ? "small" : width > 2 * PITCH ? "hero" : width > height * 1.5 ? "wide" : "cover",
   };
 }
 
@@ -68,11 +70,13 @@ export function Pages({ style, selected, count, children }: { style: Style; sele
   const still = style === "showcase";
   const drawn = [...new Set([page, turn.current.from, settled - 1, settled, settled + 1])]
     .filter((p) => p === page || (Math.abs(p - page) <= 1 && p >= 0 && p < pageCount(count, style))).sort((a, b) => a - b);
-  return (
+  const strip = (
     <div className="ms-strip" style={still ? undefined : { transform: `translate3d(${u(-page * width)}, 0, 0)` }}>
       {drawn.map((p) => <Page key={p} on={p === page} left={still ? undefined : u(p * width)} style={style} from={pageStart(p, style)} to={pageStart(p + 1, style)} count={count}>{children}</Page>)}
     </div>
   );
+  // A new size starts afresh. The other styles have no wrapper, so nothing about them changes.
+  return style === "large" || style === "medium" || style === "small" ? <div key={style} className="ms-grid">{strip}</div> : strip;
 }
 
 /** Tiles added in one frame to a page that is not needed yet. */
@@ -153,6 +157,8 @@ export function MosaicFoot({ style, game, selected, count, onPage }: { style: St
 const light = ".sh-stage[data-theme=light]";
 const oled = ".sh-stage[data-theme=oled]";
 const showcase = ".sh-stage[data-style=showcase]";
+const soft = ".sh-stage[data-finish=soft]";
+const small = ".sh-stage[data-zoom=small]";
 /** Everything but the launch screen, which is always white on art. */
 const parts = ":is(.sh-top, .sh-row, .dk-dock, .ms-foot)";
 
@@ -260,6 +266,31 @@ ${showcase} .ms-page[data-on=true] { opacity: 1; pointer-events: auto; }
 .ms-info { position: absolute; left: 0; right: 0; bottom: 0; height: ${u(SHOWCASE.info)}; padding: 0 ${u(20)}; display: grid; align-items: center; font-size: ${u(22)}; font-weight: 600; }
 .ms-info .sh-facts { display: grid; grid-template-columns: 1fr 1fr; gap: ${u(12)} ${u(14)}; font-size: ${u(20)}; text-shadow: none; }
 .ms-info .sh-facts small { font-size: ${u(16)}; font-weight: 400; }
+
+/* Grid. Changing the size draws other pages, which settle into place together. */
+.ms-grid { position: absolute; left: 0; top: 0; transform-origin: 50cqw ${u(HEIGHT / 2)}; animation: ms-zoom .2s cubic-bezier(.2,.7,.3,1) backwards; }
+@keyframes ms-zoom { from { opacity: 0; transform: scale(.94); } }
+${small} :is(.sh-tile, .ms-well) { border-radius: ${u(16)}; }
+${small} .sh-tile::before { border-radius: ${u(21)}; }
+${small} .sh-art { border-width: ${u(3)}; }
+${small} .sh-art :is(img, canvas) { border-radius: ${u(12)}; }
+
+/* The Soft finish: a smooth background, raised bars, and dock icons on their own colour. Nothing here moves or blurs. */
+${soft} { --ms-raised: linear-gradient(180deg, rgb(68, 71, 82), rgb(51, 53, 61)); --ms-lift: inset 0 ${u(1.5)} 0 rgba(255,255,255,.12), inset 0 ${u(-2)} 0 rgba(0,0,0,.25), 0 ${u(4)} ${u(12)} rgba(0,0,0,.28); }
+${soft}[data-theme=light] { --ms-raised: linear-gradient(180deg, #fff, rgb(245, 246, 250)); --ms-lift: inset 0 ${u(-2)} 0 rgba(var(--sh-glow), .14), 0 ${u(4)} ${u(12)} rgba(var(--sh-glow), .2); }
+${soft}[data-theme=oled] { --ms-raised: linear-gradient(180deg, rgb(24, 24, 28), rgb(12, 12, 14)); --ms-lift: inset 0 0 0 ${u(1)} var(--ms-line); }
+${soft} .dk-plain { background: radial-gradient(ellipse at 50% -10%, rgba(var(--sh-accent), .14), transparent 60%), linear-gradient(180deg, transparent 30%, rgba(var(--sh-glow), .55)), rgb(38, 39, 45); }
+${soft}[data-theme=light] .dk-plain { background: radial-gradient(ellipse at 50% -10%, #fff, transparent 65%), linear-gradient(180deg, rgba(var(--sh-accent), .16), rgba(var(--sh-accent), .42)), rgb(248, 249, 252); }
+${soft}[data-theme=oled] .dk-plain { background: #000; }
+${soft} :is(.ms-chip, .dk-icon) { background: var(--ms-raised); box-shadow: var(--ms-lift); }
+${soft} .dk-icon { position: relative; border: ${u(3)} solid var(--ms-frame); }
+${soft} .dk-icon::before { content: ""; position: absolute; inset: 0; border-radius: ${u(13)}; background: linear-gradient(180deg, currentColor, transparent 130%); opacity: .28; }
+${soft} .dk-icon[data-focus=true]::before { opacity: 0; }
+${soft} .dk-icon svg { position: relative; }
+/* A gap in the frame's colour, between the art and the ring. */
+${soft} .sh-tile::before { inset: ${u(-7)}; border-radius: ${u(27)}; box-shadow: 0 0 ${u(16)} rgba(var(--sh-accent), .5); }
+${soft}[data-zoom=small] .sh-tile::before { border-radius: ${u(23)}; }
+${soft} .sh-tile[data-focus=true] .sh-art { box-shadow: 0 0 0 ${u(2.5)} var(--ms-frame); }
 
 .xb-launch { position: absolute; left: ${u(80)}; bottom: ${u(96)}; animation: sh-in .3s .1s ease-out both; }
 .sh-stage[data-footer=false] .xb-launch { bottom: ${u(48)}; }

@@ -19,8 +19,8 @@ export interface SmallJob {
 const GAP_MS = 40;
 /** A slow connection must not hold up the rest. */
 const GIVE_UP_MS = 5000;
-/** Some more than three pages of the Showcase style. */
-const KEPT = 60;
+/** Some more than three pages of the smallest tiles in the Grid style. Each is about 0.1 MB on a Deck. */
+const KEPT = 120;
 
 const kept = new Map<string, HTMLCanvasElement>();
 let jobs: SmallJob[] = [];

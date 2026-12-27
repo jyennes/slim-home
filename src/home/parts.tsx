@@ -48,6 +48,9 @@ export function Cover({ game, art = "cover", onShown }: { game: Game; art?: Tile
   return art === "hero" ? <>{image}<div className="ms-logo"><Logo game={game} /></div></> : image;
 }
 
+/** Units across the art of a small tile, inside its frame. */
+const SMALL = 136;
+
 /** The cover, until the game's logo on its wide art has been drawn (small.ts). A cover that the user set stays, and so does that of a game without a logo. */
 function Small({ game }: { game: Game }) {
   const art = artworkOf(game);
@@ -70,8 +73,9 @@ function Small({ game }: { game: Game }) {
     let cancel = () => {};
     const ask = () => {
       cancel();
-      // A little more than the tile, which grows when it is selected.
-      const size = Math.round(el.clientWidth * view.devicePixelRatio * 1.07);
+      // For the largest small tile, so that one picture serves every size, and a little more, as a tile grows when it is selected.
+      const across = el.closest(".sh-stage")?.clientWidth ?? view.innerWidth;
+      const size = Math.round((across / 1280) * SMALL * view.devicePixelRatio * 1.07);
       if (size && keptSmall(art)?.width !== size) cancel = askSmall({ art, size, page: el.ownerDocument, near: () => !!el.closest(".ms-page[data-on=true]"), done: setPicture });
     };
     ask();

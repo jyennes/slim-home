@@ -38,7 +38,11 @@ export interface Settings {
   /** Behind the games in the Dock look, in any theme: a plain colour, or the selected game's art. */
   dockBackground: "plain" | "blurred" | "sharp";
   /** The Mosaic look's tiles: different sizes, small ones beside a large preview, or five large ones. */
-  mosaicStyle: "mosaic" | "showcase" | "five";
+  mosaicStyle: "mosaic" | "showcase" | "five" | "grid";
+  /** How large the tiles of the Grid style are. L2 and R2 change it too. */
+  mosaicZoom: "large" | "medium" | "small";
+  /** What the bars, the dock and the plain background look like: dotted paper, or soft and raised. */
+  mosaicFinish: "paper" | "soft";
   /** Colours of everything but the games in the Mosaic look. OLED is black, so those pixels are off. */
   mosaicTheme: "light" | "dark" | "oled";
   /** Behind the tiles in the Mosaic look, in any theme: paper (dotted, but plain black in OLED), or the selected game's art. */
@@ -116,6 +120,8 @@ export const DEFAULTS: Settings = {
   dockTheme: "dark",
   dockBackground: "sharp",
   mosaicStyle: "mosaic",
+  mosaicZoom: "medium",
+  mosaicFinish: "paper",
   mosaicTheme: "light",
   mosaicBackground: "plain",
   galleryLayout: "shelf",
@@ -151,7 +157,7 @@ export const LOOK_SETTINGS: Record<Settings["look"], (keyof Settings)[]> = {
   xbox: ["xboxPalette", "xboxBar", "xboxBottom"],
   cinema: ["cinemaPalette", "cinemaStyle", "cinemaBar", "cinemaBottom"],
   dock: ["dockPalette", "dockTheme", "dockBackground"],
-  mosaic: ["mosaicPalette", "mosaicStyle", "mosaicTheme", "mosaicBackground"],
+  mosaic: ["mosaicPalette", "mosaicStyle", "mosaicZoom", "mosaicFinish", "mosaicTheme", "mosaicBackground"],
   gallery: ["galleryPalette", "galleryLayout", "galleryBackground", "galleryAngled"],
   curtain: ["curtainPalette", "curtainStyle", "curtainBar"],
   frame: ["framePalette", "frameBorder"],

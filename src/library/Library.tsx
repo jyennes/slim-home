@@ -224,7 +224,7 @@ export function Library({ onShowSteamLibrary }: { onShowSteamLibrary: () => void
   };
 
   const press = (button: Button): boolean => {
-    if (!onLibraryPage()) return false;
+    if (!onLibraryPage() || button === "backLeft" || button === "backRight") return false;
     swipe.current?.stop();
     if (launching) {
       if (button === "a") return true; // already on its way
@@ -295,6 +295,7 @@ export function Library({ onShowSteamLibrary }: { onShowSteamLibrary: () => void
         className="sh-stage"
         data-footer={settings.footer}
         data-theme={theme}
+        data-finish={tiled && look === "mosaic" ? settings.mosaicFinish : undefined}
         data-style={libraryStyle}
         data-covered={background === "blurred"}
         data-launching={launching}

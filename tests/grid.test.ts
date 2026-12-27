@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { type Direction, neighbourOf, pageCount, pageOf, PAGES, pageStart, slotOf, turnPage, pageRange } from "../src/home/grid.ts";
+import { type Direction, neighbourOf, pageCount, pageOf, PAGES, pageStart, slotOf, turnPage, pageRange, pageStyle, zoomBy } from "../src/home/grid.ts";
 
 const STYLES = Object.keys(PAGES) as (keyof typeof PAGES)[];
 
@@ -59,4 +59,17 @@ test("the other styles move to the tile alongside too", () => {
 test("only this page and the ones beside it are drawn", () => {
   assert.deepEqual(pageRange("edge", 0), [0, 24]);
   assert.deepEqual(pageRange("edge", 25), [10, 54]);
+});
+test("zooming goes one size at a time and stops at both ends", () => {
+  assert.equal(zoomBy("large", -1), "medium");
+  assert.equal(zoomBy("medium", -1), "small");
+  assert.equal(zoomBy("small", -1), undefined);
+  assert.equal(zoomBy("small", 1), "medium");
+  assert.equal(zoomBy("large", 1), undefined);
+});
+test("only the Grid style has sizes", () => {
+  assert.equal(pageStyle({ mosaicStyle: "grid", mosaicZoom: "small" }), "small");
+  assert.equal(pageStyle({ mosaicStyle: "mosaic", mosaicZoom: "small" }), "mosaic");
+  assert.equal(pageCount(36, "small"), 1);
+  assert.equal(neighbourOf(8, "right", 72, "small"), 36);
 });

@@ -78,3 +78,9 @@ test("the library goes with the look until a style is chosen", () => {
   assert.equal(libraryStyleOf(upgrade({ look: "mosaic", libraryStyle: "wall" })), "wall");
   assert.equal(libraryStyleOf(upgrade({ look: "ps5", libraryStyle: "tiles" })), "tiles");
 });
+
+test("the Grid style and the Soft finish are extra: nothing changes until they are chosen", () => {
+  const { mosaicStyle, mosaicFinish } = upgrade({ look: "mosaic" });
+  assert.deepEqual([mosaicStyle, mosaicFinish], ["mosaic", "paper"]);
+  assert.equal(upgrade({ look: "mosaic", mosaicStyle: "five" }).mosaicStyle, "five");
+});

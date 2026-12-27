@@ -1,6 +1,6 @@
 // Controller navigation as a pure function: no React, no Steam. Tested in tests/nav.test.ts.
 
-export type Button = "up" | "down" | "left" | "right" | "a" | "b" | "x" | "y" | "menu" | "l1" | "r1" | "l2" | "r2";
+export type Button = "up" | "down" | "left" | "right" | "a" | "b" | "x" | "y" | "menu" | "l1" | "r1" | "l2" | "r2" | "backLeft" | "backRight";
 export type Tab = "games" | "media";
 export type Zone = "top" | "row" | "actions" | "cards";
 

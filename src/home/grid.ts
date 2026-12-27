@@ -16,7 +16,15 @@ export type Direction = "up" | "down" | "left" | "right";
 export const PAGE_COLUMNS = 7;
 export const PAGE_ROWS = 3;
 
-type Style = Settings["mosaicStyle"] | "edge";
+/** The Grid style has a page for each size of its tiles. */
+export type PageStyle = Exclude<Settings["mosaicStyle"], "grid"> | Settings["mosaicZoom"];
+type Style = PageStyle | "edge";
+export const pageStyle = ({ mosaicStyle, mosaicZoom }: Pick<Settings, "mosaicStyle" | "mosaicZoom">): PageStyle => (mosaicStyle === "grid" ? mosaicZoom : mosaicStyle);
+
+const ZOOMS: Settings["mosaicZoom"][] = ["large", "medium", "small"];
+/** One size larger or smaller, or undefined at either end. */
+export const zoomBy = (zoom: Settings["mosaicZoom"], by: 1 | -1): Settings["mosaicZoom"] | undefined => ZOOMS[ZOOMS.indexOf(zoom) - by];
+
 /** [x, y, w, h] */
 type Cells = number[][];
 
@@ -30,6 +38,9 @@ export const PAGES: Record<Style, { columns: number; rows: number; first: Cells;
     first: [[0, 0, 3, 2], [3, 0, 2, 1], [5, 0, 1, 1], [6, 0, 1, 1], [3, 1, 1, 2], [4, 1, 1, 1], [5, 1, 2, 2], [0, 2, 1, 1], [1, 2, 2, 1], [4, 2, 1, 1]],
     rest: [[0, 0, 1, 1], [1, 0, 1, 1], [2, 0, 2, 2], [4, 0, 1, 1], [5, 0, 2, 1], [0, 1, 2, 1], [4, 1, 1, 2], [5, 1, 1, 1], [6, 1, 1, 1], [0, 2, 1, 1], [1, 2, 1, 1], [2, 2, 2, 1], [5, 2, 2, 1]],
   },
+  large: { columns: 5, rows: 2, first: even(5, 2), rest: even(5, 2) },
+  medium: { columns: PAGE_COLUMNS, rows: PAGE_ROWS, first: even(PAGE_COLUMNS, PAGE_ROWS), rest: even(PAGE_COLUMNS, PAGE_ROWS) },
+  small: { columns: 9, rows: 4, first: even(9, 4), rest: even(9, 4) },
   showcase: { columns: 5, rows: 3, first: even(5, 3), rest: even(5, 3) },
   /** Only as wide as they are high, in cells: a cell has nearly the shape of a cover. */
   edge: {
