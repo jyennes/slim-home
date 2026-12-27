@@ -82,8 +82,8 @@ export const Slice = memo(function Slice({ item, x, width, first, selected, near
   );
 });
 
-/** The name and facts, in every style of the Panorama look. A note takes the place of the facts. Not memoised, because Steam can load achievements after the library. */
-export function CurtainInfo({ game, status, title, note }: { game?: Game; status?: string; title: string; note: string }) {
+/** The name and facts, in every style of the Panorama look. On a `plate` they are one line, for covers that fill the screen. A note takes the place of the facts. Not memoised, because Steam can load achievements after the library. */
+export function CurtainInfo({ game, status, title, note, plate }: { game?: Game; status?: string; title: string; note: string; plate: boolean }) {
   const earned = game && achievementsOf(game);
   const facts = note || !game ? note
     : [
@@ -95,8 +95,8 @@ export function CurtainInfo({ game, status, title, note }: { game?: Game; status
       ].filter(Boolean).join("  ·  ");
   return (
     <div className="cu-info">
-      <div key={game?.appid ?? title}>
-        <div className="sh-logo">{game ? <Logo game={game} /> : <div className="sh-title">{title}</div>}</div>
+      <div key={game?.appid ?? title} className={plate ? "cu-plate" : undefined}>
+        {plate ? <b>{title}</b> : <div className="sh-logo">{game ? <Logo game={game} /> : <div className="sh-title">{title}</div>}</div>}
         <div className="sh-meta" data-note={!!note}>{facts}</div>
       </div>
     </div>
@@ -117,6 +117,7 @@ export const CURTAIN_CSS = `
 
 .sh-row[data-away=true] { opacity: 1; }
 .sh-tile { top: 0; height: 100%; border-radius: 0; transition: transform ${slide}; }
+.sh-slide { transition: transform ${slide}, opacity .2s; }
 .sh-tile::before { display: none; }
 /* Cut at a slant, with what is inside set upright again. Nothing inside .cu-clip may animate, not even by a fade: a slanted
  * edge then needs a mask on every frame, which was most of the work of this look. The shades are slanted too, so they need no cutting. */

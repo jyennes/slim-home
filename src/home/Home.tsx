@@ -19,12 +19,12 @@ import { ChapterName, CinemaInfo, CinemaProgress, cinemaPitch, cinemaRange, cine
 import { CurtainInfo, curtainVars, Slice, WIDE_REACH } from "./curtain";
 import { Dock, DockCaption, DockName, DOCK_PITCH, DOCK_SHOWN, dockSpot } from "./dock";
 import { FRAME_PITCH, FrameBorder, frameRange, frameSpot, FrameStats } from "./frame";
-import { neighbourOf, pageRange, turnPage } from "./grid";
+import { neighbourOf, pageOf, pageRange, turnPage } from "./grid";
 import { lookCSS, styleOf } from "./looks";
-import { MOSAIC_PITCH, MosaicFoot, mosaicSpot, MosaicTop, Preview, Wells } from "./mosaic";
+import { MOSAIC_PITCH, MosaicFoot, mosaicShift, mosaicSpot, MosaicTop, Preview, Wells } from "./mosaic";
 import { GalleryInfo, galleryPitch, galleryShown, gallerySpot, GalleryTop, SHELF_REACH } from "./gallery";
-import { Card, cardSpot, pagesLeap, pagesStyle, panoramaPitch, wallStyle } from "./panorama";
-import { jump, openAt, openWidth, reelMove, sliceAt, sliceRange, stackPlaces, wallLeap, wallMove, wallRange } from "./slices";
+import { Card, cardSpot, pagesStyle, panoramaPitch, reelStyle, wallStyle } from "./panorama";
+import { jump, openAt, openWidth, reelMove, sliceAt, sliceRange, sliceShift, stackPlaces, wallLeap, wallMove, wallRange } from "./slices";
 import { switchesOf } from "./switches";
 import { SHOWN, TileStats, XBOX_PITCH, xboxSpot, XboxTop } from "./xbox";
 
@@ -87,8 +87,12 @@ let remembered: NavState = { zone: "row", tab: "games", focus: { games: "", medi
 let firstShown = 0;
 /** The selected tile's place on a shelf that goes round. */
 let shelfAt = 0;
-/** The selection on the wall, or on pages of covers, when it was last drawn. */
-let wallFrom = 0;
+/** What was last drawn: in which look and list, and the selected place. */
+let drawn = { list: "", at: 0 };
+/** A row slides this many tiles at most. Further, there would be nothing to see on the way, as only tiles near the selection are drawn. */
+const SLIDE_MOST = 5;
+/** Without the crumbs of adding fractions, which would make a tile that stays put look moved. */
+const tidy = (n: number) => Math.round(n * 100) / 100;
 
 export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
   const settings = useSettings();
@@ -176,8 +180,12 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
   const open = { at: openAt(selected, tiles.length), width: openWidth(tiles.length) };
   const loop = (shelf && tiles.length >= LOOP_LEAST) || ((premiere || chapter) && tiles.length >= LOOP_LEAST) || (stack && tiles.length > 1);
   if (loop) shelfAt = turnTo(shelfAt, selected, tiles.length);
-  const leap = tilt ? wallLeap(wallFrom, selected) : edge && pagesLeap(wallFrom, selected);
-  wallFrom = selected;
+  /** The selected place, which in a row that goes round is counted without wrapping. */
+  const at = loop ? shelfAt : selected;
+  const list = [settings.look, style, gallery && layout, nav.tab].join();
+  /** Too far to slide, or not the same row at all. */
+  const leap = drawn.list !== list || (tilt ? wallLeap(drawn.at, at) : pages ? Math.abs(pageOf(drawn.at, pages) - pageOf(at, pages)) > 1 : Math.abs(drawn.at - at) > SLIDE_MOST);
+  drawn = { list, at };
   const game = item.game;
   const bottom = xbox ? settings.xboxBottom : !cinema || (settings.cinemaBottom === "progress" && tiles.length < 2) ? "none" : settings.cinemaBottom;
   const cards = useMemo(() => (game && showCards ? cardsFor(game, xbox) : []), [game, showCards, xbox]);
@@ -306,7 +314,17 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
   const empty = library && !library.games.length && nav.tab === "games" ? "No games to show. Change which games appear in Quick Access → Slim Home." : "";
   // Only tiles near the selection exist, however large the library is.
   const [from, to] = cinema && !shown ? cinemaRange(settings.cinemaStyle, selected) : frame ? frameRange(selected) : pages ? pageRange(pages, selected) : style === "curtain" ? sliceRange(selected, tiles.length) : tilt ? wallRange(selected, tiles.length) : reel ? [selected - 2, selected + 2] : shelf ? [selected - SHELF_REACH, selected + SHELF_REACH] : shown ? [firstShown - 2, firstShown + shown + 1] : [selected - 2, selected + 13];
-  const places = stack ? stackPlaces(loop ? shelfAt : selected, tiles.length) : loop ? placesAround(shelfAt, tiles.length, SHELF_REACH) : tiles.map((_, i) => i).filter((i) => i >= from && i <= to);
+  const start = Math.max(0, from);
+  const places = stack ? stackPlaces(at, tiles.length) : loop ? placesAround(shelfAt, tiles.length, SHELF_REACH) : Array.from({ length: Math.max(0, Math.min(tiles.length - 1, to) - start + 1) }, (_, i) => start + i);
+  /** Where a tile is on the screen. */
+  const spotOf = (place: number) => cinema ? cinemaSpot(settings.cinemaStyle, place, at, firstShown) : frame ? frameSpot(place, selected) : xbox ? xboxSpot(place, selected, firstShown) : dock ? dockSpot(place, selected, firstShown) : mosaic ? mosaicSpot(settings.mosaicStyle, place, selected, place === selected && nav.zone === "row") : gallery ? gallerySpot(layout, place, at, firstShown, settings.galleryAngled) : ps5Spot(place, selected);
+  // The row moves, and tiles have fixed places on it but for those that the selection comes to or leaves. The tile after the selected one shows how far it is.
+  const shift = tidy(style === "curtain" ? sliceShift(selected, tiles.length) : mosaic ? mosaicShift(settings.mosaicStyle, selected) : curtain ? 0 : ((next) => (frame ? next.y ?? 0 : next.x) - (at + 1) * pitch)(spotOf(at + 1)));
+  /** Stack, Tilt, Edge and Chapter move in ways of their own. */
+  const slides = !stack && !tilt && !edge && !chapter;
+  const rowStyle = tilt ? wallStyle(selected, tiles.length, leap) : edge ? pagesStyle(selected, leap) : !slides ? undefined
+    : { transform: reel ? reelStyle(selected, tiles.length) : frame ? `translateY(calc(var(--u) * ${shift}))` : `translateX(calc(var(--u) * ${shift}))`, ...(leap && { transition: "none" }) };
+  const away = nav.zone === "actions" || nav.zone === "cards";
   useStatusChanges(places.flatMap((place) => tiles[wrap(place, tiles.length)].game ?? []), visible);
   return (
     <div className="sh-root" data-slim-home="" ref={root} style={paletteVars(paletteOf(settings[paletteKey(settings.look)]))}>
@@ -358,22 +376,23 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
           {status}
         </div>}
 
-        <div className="sh-row" data-away={nav.zone === "actions" || nav.zone === "cards"} style={tilt ? wallStyle(selected, tiles.length, leap) : edge ? pagesStyle(selected, leap) : undefined}>
+        <div className={slides ? "sh-row sh-slide" : "sh-row"} data-away={away} style={rowStyle}>
         {library && places.map((place) => {
           const i = wrap(place, tiles.length);
           const tile = tiles[i];
           if (stack || tilt || reel || edge) {
-            const at = loop ? shelfAt : selected;
-            return <Card key={`${nav.tab}:${tile.key}:${Math.floor(place / tiles.length)}`} item={tile} {...cardSpot(settings.curtainStyle, place, at, tiles.length)} wide={!tilt && !edge} after={place > at} selected={place === at} focused={place === at && nav.zone === "row"} onPress={tapTile} />;
+            return <Card key={`${nav.tab}:${tile.key}:${Math.floor(place / tiles.length)}`} item={tile} {...cardSpot(settings.curtainStyle, place, at)} wide={!tilt && !edge} after={place > at} selected={place === at} focused={place === at && nav.zone === "row"} onPress={tapTile} />;
           }
-          if (chapter) return <ChapterName key={`${nav.tab}:${tile.key}:${Math.floor(place / tiles.length)}`} item={tile} far={place - (loop ? shelfAt : selected)} badge={tile.game && statusOf(tile.game)} onPress={tapTile} />;
-          if (curtain) return <Slice key={`${nav.tab}:${tile.key}`} item={tile} x={sliceAt(i, selected, tiles.length)} width={open.width} first={!i} selected={i === selected} near={Math.abs(i - selected) <= WIDE_REACH} focused={i === selected && nav.zone === "row"} onPress={tapTile} />;
+          if (chapter) return <ChapterName key={`${nav.tab}:${tile.key}:${Math.floor(place / tiles.length)}`} item={tile} far={place - at} badge={tile.game && statusOf(tile.game)} onPress={tapTile} />;
+          if (curtain) return <Slice key={`${nav.tab}:${tile.key}`} item={tile} x={sliceAt(i, selected, tiles.length) - shift} width={open.width} first={!i} selected={i === selected} near={Math.abs(i - selected) <= WIDE_REACH} focused={i === selected && nav.zone === "row"} onPress={tapTile} />;
+          const spot = spotOf(place);
           return (
             <Tile
               // Going round, a tile that changes sides is a new one, or it would fly across the screen.
               key={`${nav.tab}:${tile.key}:${Math.floor(place / tiles.length)}`}
               item={tile}
-              {...(cinema ? cinemaSpot(settings.cinemaStyle, place, loop ? shelfAt : selected, firstShown) : frame ? frameSpot(i, selected) : xbox ? xboxSpot(i, selected, firstShown) : dock ? dockSpot(i, selected, firstShown) : mosaic ? mosaicSpot(settings.mosaicStyle, i, selected, i === selected && nav.zone === "row") : gallery ? gallerySpot(layout, place, loop ? shelfAt : selected, firstShown, settings.galleryAngled) : ps5Spot(i, selected))}
+              {...spot}
+              {...(frame ? { y: tidy((spot.y ?? 0) - shift) } : { x: tidy(spot.x - shift) })}
               selected={i === selected}
               caption={i !== selected ? undefined : xbox && bottom !== "details" ? <b>{name}</b> : dock && tile.game ? <DockCaption game={tile.game} verb={verb} /> : undefined}
               badge={tile.game && !(logos && i === selected) ? statusOf(tile.game) : undefined}
@@ -382,10 +401,14 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
             />
           );
         })}
-        {library && bottom === "stats" && tiles.map((tile, i) =>
-          i < from || i > to || !tile.game ? null : <TileStats key={tile.key} game={tile.game} x={xboxSpot(i, selected, firstShown).x} selected={i === selected} />,
-        )}
-        {library && mosaic && <Wells style={settings.mosaicStyle} selected={selected} count={tiles.length} />}
+        {library && bottom === "stats" && places.map((i) => {
+          const { key, game } = tiles[i];
+          return game && <TileStats key={key} game={game} x={tidy(spotOf(i).x - shift)} selected={i === selected} />;
+        })}
+        {library && mosaic && <Wells style={settings.mosaicStyle} selected={selected} count={tiles.length} shift={shift} />}
+        </div>
+        {/* What stands still while the row moves. */}
+        <div className="sh-row" data-away={away}>
         {library && style === "showcase" && <Preview item={item} onPress={tapTile} />}
         {library && ps5 && <div className="sh-label">{item.label}</div>}
         {library && dock && <DockName key={item.key} name={item.label} x={dockSpot(selected, selected, firstShown).x} />}
@@ -396,7 +419,7 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
         {dock && empty && <div className="dk-note">{empty}</div>}
         {library && gallery && <GalleryInfo game={game} title={item.label} note={empty} />}
         {tilt && <div className="pn-floor" />}
-        {library && curtain && <CurtainInfo game={game} status={game && statusOf(game)} title={item.label} note={empty} />}
+        {library && curtain && <CurtainInfo game={game} status={game && statusOf(game)} title={item.label} note={empty} plate={edge} />}
         {xbox && cards.length > 0 && <div className="sh-cards">{cardList}</div>}
         {xbox && library && bottom === "details" && <div className="xb-details"><div key={item.key}>
           <b>{name}</b>

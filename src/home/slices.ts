@@ -18,6 +18,9 @@ export const openAt = (selected: number, count: number) =>
 export const sliceAt = (index: number, selected: number, count: number) =>
   openAt(selected, count) + (index <= selected ? (index - selected) * SLICE : openWidth(count) + (index - selected - 1) * SLICE);
 
+/** How far the row has moved. From there, only the slice that opens or closes has to move itself. */
+export const sliceShift = (selected: number, count: number) => openAt(selected, count) - selected * SLICE;
+
 /** The slices to draw: those on screen, and one ready to slide in at each side. */
 export function sliceRange(selected: number, count: number): [number, number] {
   const before = Math.ceil(openAt(selected, count) / SLICE);

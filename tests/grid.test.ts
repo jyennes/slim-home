@@ -57,6 +57,6 @@ test("the other styles move to the tile alongside too", () => {
   assert.equal(neighbourOf(4, "right", 30, "five"), 8);
 });
 test("only this page and the ones beside it are drawn", () => {
-  assert.deepEqual(pageRange("edge", 0), [0, 21]);
-  assert.deepEqual(pageRange("edge", 25), [11, 43]);
+  assert.deepEqual(pageRange("edge", 0), [0, 24]);
+  assert.deepEqual(pageRange("edge", 25), [10, 54]);
 });

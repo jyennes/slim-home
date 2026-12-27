@@ -51,6 +51,9 @@ export const CSS = `
 
 .sh-row { transition: opacity .2s; }
 .sh-row[data-away=true] { opacity: .5; }
+/* A row that moves as one: each thing that animates costs time on every frame, so tiles that only move along with the row do not animate themselves. In step with the tiles, which take the same time. Neither will-change nor translate3d on the row: at rest it would then keep a layer of its own, which puts what is drawn over it between pixels, and softens it. */
+.sh-slide { position: absolute; inset: 0; pointer-events: none; transition: transform .2s cubic-bezier(.2,.7,.3,1), opacity .2s; }
+.sh-slide > * { pointer-events: auto; }
 .sh-tile { position: absolute; top: ${u(92)}; left: 0; width: ${u(TILE.big)}; height: ${u(TILE.big)}; border-radius: ${u(22)};
   transform-origin: 0 0; transition: transform .2s cubic-bezier(.2,.7,.3,1); will-change: transform; }
 .sh-tile::before { content: ""; position: absolute; inset: ${u(-6)}; border: ${u(3)} solid var(--sh-focus); border-radius: ${u(28)}; opacity: 0; transition: opacity .15s; }

@@ -19,12 +19,12 @@ const STACK_WIDTH = 847;
 /** A page of the reel and the gap after it. It follows the screen's height, so that the next game always shows under it. */
 const REEL = `(100cqh - ${u(182)})`;
 
-/** A column of Edge. Its rows follow the screen's height, and leave room for the name under them. */
+/** A column of Edge. Its rows follow the screen's height. */
 const EDGE = 1280 / PAGES.edge.columns;
 const EDGE_ROW = "var(--ed-row)";
 
 /** Where a card goes. `place` and `at` are counted without wrapping in the stack, and are indexes in the others. Only Edge has cards of more than one size. */
-export function cardSpot(style: Style, place: number, at: number, count: number): { transform: string; layer: number; out: boolean; width?: string; height?: string } {
+export function cardSpot(style: Style, place: number, at: number): { transform: string; layer: number; out: boolean; width?: string; height?: string } {
   const far = place - at;
   if (style === "stack") {
     const { edge, scale } = stackSpot(far);
@@ -38,10 +38,11 @@ export function cardSpot(style: Style, place: number, at: number, count: number)
     const { x, y, w, h } = slotOf(place, "edge");
     return { transform: `translate3d(calc(var(--u) * ${x * EDGE}), calc(${EDGE_ROW} * ${y}), 0)`, layer: far ? 0 : 1, out: false, width: u(w * EDGE), height: `calc(${EDGE_ROW} * ${h})` };
   }
-  // The last page is lower, where the next game would have been.
-  const low = count > 1 && at === count - 1 ? 108 : 0;
-  return { transform: `translate3d(0, calc(${REEL} * ${far} + var(--u) * ${low}), 0)`, layer: 0, out: false };
+  return { transform: `translate3d(0, calc(${REEL} * ${place}), 0)`, layer: 0, out: false };
 }
+
+/** Reel moves its pages together. The last one is lower, where the next game would have been. */
+export const reelStyle = (selected: number, count: number) => `translateY(calc(${REEL} * ${-selected} + var(--u) * ${count > 1 && selected === count - 1 ? 108 : 0}))`;
 
 /** Tilt moves the wall, and not each cover: one thing to animate instead of all of them. */
 export function wallStyle(selected: number, count: number, leap: boolean) {
@@ -51,8 +52,6 @@ export function wallStyle(selected: number, count: number, leap: boolean) {
 
 /** Edge moves its pages together too. */
 export const pagesStyle = (selected: number, leap: boolean) => ({ transform: `translate3d(calc(var(--u) * ${-1280 * pageOf(selected, "edge")}), 0, 0)`, ...(leap && { transition: "none" }) });
-/** Too far to slide: only the pages beside this one are drawn. */
-export const pagesLeap = (from: number, to: number) => Math.abs(pageOf(from, "edge") - pageOf(to, "edge")) > 1;
 
 interface CardProps {
   item: TileItem;
@@ -137,6 +136,7 @@ ${tilt} .cu-low { display: none; }
 ${tilt} .cu-dim { background: rgba(var(--sh-shade), .52); }
 ${launching} .pn-floor { opacity: 0; }
 
+${reel} .sh-slide { transition: ${slide}, opacity .2s; }
 /* Reel. The name is on the page itself, and the next game's is at the top of what shows of it. */
 ${reel} .sh-tile { top: ${u(24)}; left: ${u(24)}; width: ${u(1232)}; height: calc(${REEL} - ${u(14)}); border-radius: ${u(24)}; }
 ${reel} .sh-tile::before { inset: 0; border-radius: ${u(24)}; }
@@ -145,17 +145,19 @@ ${reel} .sh-tile[data-after=true] .pn-name { opacity: 1; }
 ${reel} :is(.cu-info, .xb-launch) { bottom: ${u(200)}; }
 ${reel}[data-end=true] :is(.cu-info, .xb-launch) { bottom: ${u(92)}; }
 
-/* Edge. The name is under the covers, as in Stack. */
-${edge} { --ed-row: calc((100cqh - ${u(212)}) / ${PAGES.edge.rows}); }
-${edge}[data-footer=false] { --ed-row: calc((100cqh - ${u(176)}) / ${PAGES.edge.rows}); }
+/* Edge. Covers fill the screen. Steam's footer covers the bottom, so rows end just under its top, even when it is thin (42 units and not 60). */
+${edge} { --ed-row: calc((100cqh - ${u(42)}) / ${PAGES.edge.rows}); }
+${edge}[data-footer=false] { --ed-row: calc(100cqh / ${PAGES.edge.rows}); }
 ${edge} .sh-row { transition: ${slide}, opacity .2s; will-change: transform; }
 ${edge} .sh-tile { top: 0; left: 0; }
 ${edge} .sh-tile::before { inset: 0; border-width: ${u(5)}; border-radius: 0; }
 ${edge} .pn-card img { object-position: 50% 50%; }
 ${edge} .cu-low { display: none; }
-${edge} .cu-dim { background: rgba(var(--sh-shade), .4); }
-${edge} :is(.cu-info, .xb-launch) { bottom: ${u(76)}; width: ${u(847)}; }
-${edge}[data-footer=false] :is(.cu-info, .xb-launch) { bottom: ${u(40)}; }
-${edge} :is(.cu-info, .xb-launch) .sh-logo { height: ${u(84)}; }
-${edge} :is(.cu-info, .xb-launch) .sh-title { -webkit-line-clamp: 1; }
+${edge} .cu-dim { background: rgba(var(--sh-shade), .34); }
+/* The name and facts are one line on a plate, to hide as little of the covers as possible. */
+${edge} .cu-info { left: ${u(28)}; bottom: ${u(76)}; width: auto; max-width: ${u(1224)}; }
+${edge}[data-footer=false] .cu-info { bottom: ${u(28)}; }
+.cu-plate { display: flex; align-items: center; gap: ${u(14)}; height: ${u(46)}; padding: 0 ${u(20)}; border-radius: ${u(23)}; background: rgba(var(--sh-shade), .86); white-space: nowrap; }
+.cu-plate b { font-size: ${u(22)}; font-weight: 700; overflow: hidden; text-overflow: ellipsis; }
+.cu-plate .sh-meta { flex: none; height: auto; margin: 0; }
 `;

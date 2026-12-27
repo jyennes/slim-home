@@ -31,11 +31,11 @@ export const PAGES: Record<Style, { columns: number; rows: number; first: Cells;
     rest: [[0, 0, 1, 1], [1, 0, 1, 1], [2, 0, 2, 2], [4, 0, 1, 1], [5, 0, 2, 1], [0, 1, 2, 1], [4, 1, 1, 2], [5, 1, 1, 1], [6, 1, 1, 1], [0, 2, 1, 1], [1, 2, 1, 1], [2, 2, 2, 1], [5, 2, 2, 1]],
   },
   showcase: { columns: 5, rows: 3, first: even(5, 3), rest: even(5, 3) },
-  /** Cells have the shape of a cover, and so do the large tiles. */
+  /** Only as wide as they are high, in cells: a cell has nearly the shape of a cover. */
   edge: {
-    columns: 7, rows: 2,
-    first: [[0, 0, 2, 2], [2, 0, 1, 1], [3, 0, 1, 1], [4, 0, 1, 1], [5, 0, 1, 1], [6, 0, 1, 1], [2, 1, 1, 1], [3, 1, 1, 1], [4, 1, 1, 1], [5, 1, 1, 1], [6, 1, 1, 1]],
-    rest: [[0, 0, 1, 1], [1, 0, 1, 1], [2, 0, 1, 1], [3, 0, 2, 2], [5, 0, 1, 1], [6, 0, 1, 1], [0, 1, 1, 1], [1, 1, 1, 1], [2, 1, 1, 1], [5, 1, 1, 1], [6, 1, 1, 1]],
+    columns: 7, rows: 3,
+    first: [[0, 0, 3, 3], [3, 0, 2, 2], [5, 0, 1, 1], [6, 0, 1, 1], [5, 1, 1, 1], [6, 1, 1, 1], [3, 2, 1, 1], [4, 2, 1, 1], [5, 2, 1, 1], [6, 2, 1, 1]],
+    rest: [[0, 0, 1, 1], [1, 0, 1, 1], [2, 0, 2, 2], [4, 0, 1, 1], [5, 0, 1, 1], [6, 0, 1, 1], [0, 1, 1, 1], [1, 1, 1, 1], [4, 1, 1, 1], [5, 1, 2, 2], [0, 2, 1, 1], [1, 2, 1, 1], [2, 2, 1, 1], [3, 2, 1, 1], [4, 2, 1, 1]],
   },
   /** Narrow, tall cells. The large tile changes sides after the first page. */
   five: {

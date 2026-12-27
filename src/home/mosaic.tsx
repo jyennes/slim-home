@@ -49,13 +49,16 @@ export function mosaicSpot(style: Style, index: number, selected: number, focuse
   };
 }
 
+/** How far the pages have moved, for the selected one to be in the middle. */
+export const mosaicShift = (style: Style, selected: number) => -pageOf(selected, style) * PAGES[style].columns * SIZES[style].x;
+
 /** The empty places on a last page that is not full. */
-export function Wells({ style, selected, count }: { style: Style; selected: number; count: number }) {
+export function Wells({ style, selected, count, shift }: { style: Style; selected: number; count: number; shift: number }) {
   const pages = pageCount(count, style);
   if (pages - 1 > pageOf(selected, style) + 1) return null;
   return Array.from({ length: pageStart(pages, style) - count }, (_, i) => {
     const { x, y = 0, w = 0, h = 0 } = mosaicSpot(style, count + i, selected);
-    return <div key={count + i} className="ms-well" style={{ width: u(w), height: u(h), transform: `translate3d(${u(x)}, ${u(y)}, 0)` }} />;
+    return <div key={count + i} className="ms-well" style={{ width: u(w), height: u(h), transform: `translate3d(${u(x - shift)}, ${u(y)}, 0)` }} />;
   });
 }
 
@@ -164,7 +167,8 @@ ${oled} .dk-plain { background: #000; }
 /* In the middle of the space between the top bar and the dock. */
 .sh-row { position: absolute; left: 0; top: calc(50cqh - var(--ms-base) / 2 + ${u((84 - DOCK - HEIGHT) / 2)}); }
 .sh-row[data-away=true] { opacity: 1; }
-.sh-tile { top: 0; border-radius: ${u(20)}; transform-origin: 50% 50%; transition-duration: .28s; }
+.sh-tile { top: 0; border-radius: ${u(20)}; transform-origin: 50% 50%; }
+.sh-tile, .sh-slide { transition-duration: .28s; }
 .sh-tile[data-focus=true] { z-index: 1; }
 /* The ring is behind the art, so only its edge shows. */
 .sh-tile::before { inset: ${u(-5)}; z-index: -1; border: 0; border-radius: ${u(25)}; background: var(--ms-ring); }
