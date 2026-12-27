@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { PALETTES } from "../src/home/palettes.ts";
-import { type MenuClasses, optionsCSS, settingsCSS, sidesCSS, thinBarsCSS, tint } from "../src/menus/css.ts";
+import { type MenuClasses, MOVING, optionsCSS, settingsCSS, sidesCSS, thinBarsCSS, tint } from "../src/menus/css.ts";
 
 const any = (skip?: string) => new Proxy({}, { get: (_, name) => (name === skip ? undefined : `c-${String(name)}`) }) as Record<string, string>;
 const classes = (skip?: string): MenuClasses => ({ context: any(skip), steam: any(skip), running: any(skip), quick: any(skip), dialog: any(skip), slider: any(skip), paged: any(skip) });
@@ -44,4 +44,15 @@ test("only a window with nothing else in it loses its background", () => {
 test("thin bars are Steam's own, and not the ones in Quick Access, which a floating one hides", () => {
   for (const rule of thinBarsCSS(classes()).split("\n").filter((line) => /id="(header|Footer)"/.test(line))) assert.match(rule, /:not\(\[id="QuickAccess-Menu"\] \*\)/);
   assert.match(sidesCSS(classes(), PALETTES[0], true), /\[id="header"\], \[id="Footer"\]\) \{ display: none/);
+});
+
+test("a gradient colour is on switches and sliders, and moves only when asked to, while a menu is open", () => {
+  const rainbow = PALETTES.find((p) => p.id === "rainbow")!;
+  const still = sidesCSS(classes(), rainbow, true), moving = sidesCSS(classes(), rainbow, true, true);
+  assert.match(still, /SliderTrack::before \{ background: linear-gradient/);
+  assert.match(still, /ToggleRail::before \{ background: linear-gradient/);
+  assert.doesNotMatch(still, /infinite/);
+  for (const rule of moving.split("\n").filter((line) => line.includes("infinite"))) assert.ok(rule.startsWith(`html[${MOVING}] `));
+  assert.match(moving, /infinite/);
+  assert.equal(sidesCSS(classes(), PALETTES[0], true), sidesCSS(classes(), PALETTES[0], true, true));
 });

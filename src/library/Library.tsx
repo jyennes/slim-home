@@ -16,6 +16,7 @@ import { openGameMenu, openMenu } from "../steam/gameMenu";
 import { useBattery, useClock, useShelves, useStatusChanges } from "../steam/hooks";
 import { achievementsOf, type Game, type Group, type Shelves } from "../steam/library";
 import { onLibraryPage, useHiddenFooter, useHiddenTopBar, useSideMenuOpen, useVisible } from "../steam/shell";
+import { GRADIENT_CSS } from "../home/gradient";
 import { LIBRARY_CSS } from "./css";
 import { List, LIST_CSS, ListArt, ListInfo } from "./list";
 import { Tiles, TILES_CSS, TilesBack, tilesBackground, TilesFoot } from "./tiles";
@@ -117,6 +118,7 @@ const WallGroup = memo(function WallGroup({ group, x, y, gone, selected, onPress
 export function Library({ onShowSteamLibrary }: { onShowSteamLibrary: () => void }) {
   const settings = useSettings();
   const { look } = settings;
+  const palette = paletteOf(settings[paletteKey(look)]);
   const libraryStyle = libraryStyleOf(settings), listed = libraryStyle === "list", tiled = libraryStyle === "tiles";
   /** The looks that have themes keep them here. The Dock look's dark theme over art is like the looks without any. */
   const theme = look === "mosaic" ? settings.mosaicTheme : look === "dock" && (settings.dockBackground === "plain" || settings.dockTheme !== "dark") ? settings.dockTheme : undefined;
@@ -284,8 +286,8 @@ export function Library({ onShowSteamLibrary }: { onShowSteamLibrary: () => void
     <span>{format.clock(now, settings.clock24)}</span>
   </div>;
   return (
-    <div className="sh-root" data-slim-home="" ref={root} style={paletteVars(paletteOf(settings[paletteKey(look)]))}>
-      <style>{CSS + LIBRARY_CSS + (listed ? LIST_CSS : tiled ? MOSAIC_CSS + TILES_CSS : "")}</style>
+    <div className="sh-root" data-slim-home="" data-gradient={palette.stops && "library"} ref={root} style={paletteVars(palette)}>
+      <style>{CSS + LIBRARY_CSS + (listed ? LIST_CSS : tiled ? MOSAIC_CSS + TILES_CSS : "") + GRADIENT_CSS}</style>
       <Focusable
         {...handlers}
         autoFocus

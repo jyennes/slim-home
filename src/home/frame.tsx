@@ -81,7 +81,7 @@ ${launching} > :is(.sh-back, .sh-shade) { transform: translate(${u(640 - WINDOW.
 .sh-actions { margin-top: ${u(18)}; gap: ${u(12)}; }
 /* Play is always filled. A ring shows when it is selected. */
 .sh-button { min-width: ${u(140)}; display: flex; align-items: center; justify-content: center; gap: ${u(8)}; background: rgba(255,255,255,.22); }
-.sh-button:not([data-round=true]) { background: var(--sh-focus); color: var(--sh-on-focus); font-weight: 700; }
+.sh-button:not([data-round=true]) { background: var(--sh-fill, var(--sh-focus)); color: var(--sh-on-fill, var(--sh-on-focus)); font-weight: 700; }
 .sh-button:not([data-round=true]):has(svg) { padding: 0 ${u(32)} 0 ${u(22)}; }
 .sh-button[data-focus=true] { box-shadow: 0 0 0 ${u(3)} rgb(var(--sh-shade)), 0 0 0 ${u(6)} var(--sh-focus); }
 

@@ -14,12 +14,13 @@
 
 ## ✨ Features
 
-- 🎮 **Eight looks:** PS5, Xbox, Cinema, Switch Dock, Tiile U, Spotlight, Panorama and Frame, each with its own layout and eight colors. Switch Dock and Tiile U also have light, dark and OLED themes.
+- 🎮 **Eight looks:** PS5, Xbox, Cinema, Switch Dock, Tiile U, Spotlight, Panorama and Frame, each with its own layout and twelve colors, four of them gradients such as Rainbow. Switch Dock and Tiile U also have light, dark and OLED themes.
 - 🎨 **More styles inside them:** Panorama comes as Curtain, Stack, Tilt, Reel or Edge, Cinema as Classic, Noir, Premiere, Chapter or Logos, Tiile U as iiSU, Showcase or Five, and Spotlight as Shelf or Banner.
 - 🚀 **Full-screen launch art:** the game's art and logo stay up while it starts, in place of Steam's loading screen. It works for **non-Steam games** too, and wherever you press Play.
 - 📚 **Slim Home library (optional):** all your games in place of Steam's Library, Steam and non-Steam together. Choose a Wall of covers, pages of Tiles that match Tiile U, or a List with big art. Left on Match look, it is Tiles with Tiile U and the Wall with every other look. It has tabs for Great on Deck, Favorites, Collections, Non-Steam and All games.
 - 🖼️ **Full-screen art** on Home and on Steam's game page, with a play bar or a list like a game's own menu. Press L1 / R1 there to switch games.
 - 🌊 **Moving background (optional):** the game's art drifts slowly behind Home, or its colors flow where the art is blurred. It rests when you do.
+- 🌈 **Moving color (optional):** a gradient color shifts slowly around the selected game, and on switches and sliders in floating sidebars.
 - 🫧 **Floating menus:** rounds off Steam's sidebars and options menu, in your color.
 - 📏 **Thin bars:** slimmer top and bottom bars all over Steam.
 - 📊 **Game info at a glance:** time played, achievements, reviews and last played.

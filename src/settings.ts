@@ -59,6 +59,8 @@ export interface Settings {
   lookButtons: boolean;
   /** The art behind Home moves slowly while someone is using it. Not in Panorama, where the covers do. */
   movingBackground: boolean;
+  /** A colour set that is a gradient moves slowly: the ring on Home, and what is filled with it in floating sidebars. */
+  movingColor: boolean;
   /** Steam's menus as floating cards, in any look. Read the parts with `floating`, as this turns all of them off. */
   floatMenus: boolean;
   /** Steam's sidebars, and the options of a game. */
@@ -124,6 +126,7 @@ export const DEFAULTS: Settings = {
   frameBorder: "art",
   lookButtons: true,
   movingBackground: false,
+  movingColor: false,
   floatMenus: false,
   floatSides: true,
   floatOptions: true,

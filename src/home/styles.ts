@@ -41,7 +41,7 @@ export const CSS = `
 .sh-space { flex: 1; }
 .sh-icon { width: ${u(42)}; height: ${u(42)}; border-radius: 50%; display: grid; place-items: center; }
 .sh-icon svg { width: ${u(24)}; height: ${u(24)}; }
-.sh-icon[data-focus=true] { background: var(--sh-focus); color: var(--sh-on-focus); }
+.sh-icon[data-focus=true] { background: var(--sh-fill, var(--sh-focus)); color: var(--sh-on-fill, var(--sh-on-focus)); }
 /* Only the buttons that change the look have one, to say what it is now. */
 .sh-icon { position: relative; }
 .sh-icon span { position: absolute; top: ${u(48)}; left: 50%; transform: translateX(-50%); font-size: ${u(17)}; line-height: ${u(22)}; white-space: nowrap; color: var(--sh-text); text-shadow: 0 ${u(1)} ${u(4)} #000; opacity: 0; }
@@ -80,7 +80,7 @@ export const CSS = `
   background: rgba(255,255,255,.2); transition: transform .15s; }
 .sh-button svg { width: ${u(26)}; height: ${u(26)}; }
 .sh-button[data-round=true] { min-width: 0; width: ${u(52)}; padding: 0; }
-.sh-button[data-focus=true] { background: var(--sh-focus); color: var(--sh-on-focus); transform: scale(1.05); box-shadow: 0 0 0 ${u(4)} rgba(var(--sh-accent), .38); }
+.sh-button[data-focus=true] { background: var(--sh-fill, var(--sh-focus)); color: var(--sh-on-fill, var(--sh-on-focus)); transform: scale(1.05); box-shadow: 0 0 0 ${u(4)} rgba(var(--sh-accent), .38); }
 .sh-cards { display: flex; gap: ${u(16)}; height: ${u(132)}; margin-top: ${u(22)}; }
 .sh-card { width: ${u(290)}; padding: ${u(16)} ${u(18)}; border-radius: ${u(14)}; background: rgba(var(--sh-panel), .88); color: rgb(var(--sh-panel-text)); transition: transform .15s; }
 .sh-card[data-focus=true] { box-shadow: 0 0 0 ${u(3)} rgb(var(--sh-shade)), 0 0 0 ${u(6)} var(--sh-focus); transform: scale(1.03); }

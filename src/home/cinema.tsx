@@ -137,12 +137,12 @@ export const CINEMA_CSS = `
 .cn-info { position: absolute; left: ${u(69)}; bottom: var(--cn-base); width: ${u(TITLE_WIDTH)}; }
 .cn-info > div:first-child { animation: sh-in .15s ease-out both; }
 .cn-kicker { font-size: ${u(20)}; line-height: ${u(26)}; ${shadow} }
-.cn-kicker::before { content: ""; display: block; width: ${u(34)}; height: ${u(3)}; margin-bottom: ${u(12)}; border-radius: ${u(2)}; background: var(--sh-focus); }
+.cn-kicker::before { content: ""; display: block; width: ${u(34)}; height: ${u(3)}; margin-bottom: ${u(12)}; border-radius: ${u(2)}; background: var(--sh-fill, var(--sh-focus)); }
 .cn-title { margin-top: ${u(8)}; line-height: 1.02; font-weight: 800; letter-spacing: -.01em; text-transform: uppercase; overflow-wrap: anywhere; text-shadow: 0 ${u(2)} ${u(14)} rgba(0,0,0,.6);
   display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
 .cn-details { min-height: ${u(25)}; margin-top: ${u(14)}; font-size: ${u(18)}; line-height: ${u(25)}; color: var(--sh-dim); ${shadow} }
 .cn-play { display: inline-flex; align-items: center; gap: ${u(12)}; margin-top: ${u(24)}; }
-.cn-play i { width: ${u(52)}; height: ${u(52)}; border-radius: 50%; display: grid; place-items: center; background: var(--sh-focus); color: var(--sh-on-focus); }
+.cn-play i { width: ${u(52)}; height: ${u(52)}; border-radius: 50%; display: grid; place-items: center; background: var(--sh-fill, var(--sh-focus)); color: var(--sh-on-fill, var(--sh-on-focus)); }
 .cn-play svg { width: ${u(26)}; height: ${u(26)}; }
 .cn-play span { min-width: ${u(150)}; height: ${u(52)}; padding: 0 ${u(28)}; display: grid; place-items: center; border-radius: ${u(26)}; border: ${u(2)} solid rgba(255,255,255,.55);
   background: rgba(var(--sh-shade), .45); font-size: ${u(19)}; font-weight: 600; }
@@ -154,13 +154,13 @@ export const CINEMA_CSS = `
 .cn-arrow[data-off=true] { opacity: .35; }
 .cn-arrow svg { width: ${u(22)}; height: ${u(22)}; }
 .cn-line { flex: 1; height: ${u(3)}; margin: 0 ${u(12)}; border-radius: ${u(2)}; background: rgba(255,255,255,.28); overflow: hidden; }
-.cn-line i { display: block; height: 100%; background: var(--sh-focus); transform-origin: 0 0; transition: ${slide}; }
+.cn-line i { display: block; height: 100%; background: var(--sh-fill, var(--sh-focus)); transform-origin: 0 0; transition: ${slide}; }
 .cn-progress b { min-width: ${u(52)}; text-align: right; font-size: ${u(38)}; font-weight: 700; font-variant-numeric: tabular-nums; ${shadow} }
 
 /* What the newer styles share: the game's logo, and a filled Play button. */
 .cn-info .sh-logo { height: ${u(130)}; }
 :is(${noir}, ${premiere}, ${chapter}, ${logos}) .cn-details { min-height: ${u(27)}; font-size: ${u(19)}; line-height: ${u(27)}; color: var(--sh-text); }
-:is(${noir}, ${premiere}, ${chapter}, ${logos}) .cn-play { gap: ${u(4)}; height: ${u(52)}; padding: 0 ${u(32)} 0 ${u(18)}; border-radius: ${u(26)}; background: var(--sh-focus); color: var(--sh-on-focus); }
+:is(${noir}, ${premiere}, ${chapter}, ${logos}) .cn-play { gap: ${u(4)}; height: ${u(52)}; padding: 0 ${u(32)} 0 ${u(18)}; border-radius: ${u(26)}; background: var(--sh-fill, var(--sh-focus)); color: var(--sh-on-fill, var(--sh-on-focus)); }
 :is(${noir}, ${premiere}, ${chapter}, ${logos}) .cn-play i { width: ${u(30)}; background: none; color: inherit; }
 :is(${noir}, ${premiere}, ${chapter}, ${logos}) .cn-play span { min-width: 0; padding: 0; border: 0; background: none; font-size: ${u(20)}; font-weight: 700; }
 
@@ -179,7 +179,7 @@ ${noir} .sh-art { box-shadow: none; }
 ${noir} .sh-art span { font-size: ${u(16)}; }
 ${noir} .cn-info, ${noir} .sh-hub { bottom: calc(var(--cn-low) + ${u(NOIR.height + 30)}); width: ${u(560)}; }
 .cn-earned { width: ${u(260)}; height: ${u(3)}; margin-top: ${u(14)}; border-radius: ${u(2)}; background: rgba(255,255,255,.2); overflow: hidden; transition: opacity .2s; }
-.cn-earned i { display: block; height: 100%; background: var(--sh-focus); transform-origin: 0 0; }
+.cn-earned i { display: block; height: 100%; background: var(--sh-fill, var(--sh-focus)); transform-origin: 0 0; }
 .sh-stage[data-launching=true] .cn-earned { opacity: 0; }
 ${noir} .cn-progress { left: ${u(NOIR.left)}; }
 
@@ -219,7 +219,7 @@ ${chapter} .cn-arrow svg { transform: rotate(90deg); }
 ${logos} .sh-shade { background: linear-gradient(180deg, rgba(var(--sh-shade), .5), transparent 20%, transparent 40%, rgba(var(--sh-shade), .66) 68%, rgba(var(--sh-shade), .92)); }
 ${logos} .sh-tile { width: ${u(MARK.width)}; height: ${u(MARK.height)}; transform-origin: 0 50%; }
 ${logos} .sh-row .sh-tile { opacity: 1; pointer-events: auto; }
-${logos} .sh-tile::before { inset: auto auto ${u(-6)} 50%; width: ${u(44)}; height: ${u(4)}; margin-left: ${u(-22)}; border: 0; border-radius: ${u(2)}; background: var(--sh-focus); }
+${logos} .sh-tile::before { inset: auto auto ${u(-6)} 50%; width: ${u(44)}; height: ${u(4)}; margin-left: ${u(-22)}; border: 0; border-radius: ${u(2)}; background: var(--sh-fill, var(--sh-focus)); }
 /* Above the logo, or it would cover a small one. */
 ${logos} .sh-tile .sh-badge { top: auto; bottom: 100%; transform-origin: 0 100%; }
 ${logos} .sh-art { background: none; box-shadow: none; opacity: .7; transition: opacity .2s; }

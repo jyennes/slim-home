@@ -130,7 +130,7 @@ ${light} .dk-dock { background: #fff; box-shadow: 0 ${u(4)} ${u(18)} rgba(28,34,
 .dk-icon svg { width: ${u(36)}; height: ${u(36)}; }
 .dk-icon span { position: absolute; bottom: ${u(78)}; left: 50%; transform: translateX(-50%); font-size: ${u(22)}; line-height: ${u(28)}; white-space: nowrap; text-shadow: 0 ${u(1)} ${u(4)} #000; opacity: 0; }
 ${DOCK_ICONS.map(([onLight, onDark], i) => `${solid} .dk-icon:nth-child(${i + 1}) { color: ${onDark}; } ${light} .dk-icon:nth-child(${i + 1}) { color: ${onLight}; }`).join("\n")}
-.sh-stage .dk-dock .dk-icon[data-focus=true] { background: var(--sh-focus); color: var(--sh-on-focus); }
+.sh-stage .dk-dock .dk-icon[data-focus=true] { background: var(--sh-fill, var(--sh-focus)); color: var(--sh-on-fill, var(--sh-on-focus)); }
 .dk-icon[data-focus=true] span { color: var(--sh-text); opacity: 1; }
 
 .dk-note { position: absolute; left: ${u(80)}; top: ${u(112)}; font-size: ${u(20)}; text-shadow: 0 ${u(1)} ${u(4)} #000; }

@@ -66,13 +66,13 @@ const MOVE = ".18s cubic-bezier(.25,.8,.3,1)";
 export const LIST_CSS = `
 ${list} .lb-back::after { display: none; }
 .ll-list { position: absolute; left: ${u(LIST.left)}; top: ${u(LIST.top)}; width: ${u(LIST.w)}; transition: transform ${MOVE}; will-change: transform; }
-.ll-bar { position: absolute; left: 0; right: 0; top: 0; height: ${u(LIST.pitch)}; border-radius: ${u(12)}; background: var(--sh-focus); transition: transform ${MOVE}; }
+.ll-bar { position: absolute; left: 0; right: 0; top: 0; height: ${u(LIST.pitch)}; border-radius: ${u(12)}; background: var(--sh-fill, var(--sh-focus)); transition: transform ${MOVE}; }
 .ll-row { position: absolute; left: 0; right: 0; height: ${u(LIST.pitch)}; box-sizing: border-box; padding: 0 ${u(18)}; display: flex; align-items: center; gap: ${u(14)}; line-height: ${u(30)}; font-size: ${u(21)}; color: rgb(var(--lb-ink)); white-space: nowrap; transition: opacity .15s; }
 .ll-row b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-weight: 500; }
 .ll-row span { flex: none; font-size: ${u(17)}; color: var(--sh-dim); }
 .ll-row[data-faint=true] b { color: var(--sh-dim); font-weight: 400; }
 .ll-row[data-selected=true] b { font-weight: 700; }
-.ll-row[data-selected=true], .ll-row[data-selected=true] span { color: var(--sh-on-focus); }
+.ll-row[data-selected=true], .ll-row[data-selected=true] span { color: var(--sh-on-fill, var(--sh-on-focus)); }
 /* Rows that have gone up, behind the top bar. */
 .ll-row[data-gone=true] { opacity: 0; pointer-events: none; }
 

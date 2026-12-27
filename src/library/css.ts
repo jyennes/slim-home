@@ -30,7 +30,7 @@ ${light} :is(.lb-bar, .lb-wall, .lb-foot, .lb-note) { --sh-dim: rgb(${PLAIN_COLO
 .lb-bar { position: absolute; top: ${u(22)}; left: ${u(48)}; right: ${u(48)}; height: ${u(44)}; display: flex; align-items: center; gap: ${u(4)}; color: rgb(var(--lb-ink)); font-size: ${u(19)}; transition: opacity .2s; }
 .lb-key { padding: 0 ${u(9)}; border-radius: ${u(8)}; font-size: ${u(16)}; line-height: ${u(28)}; font-weight: 600; color: var(--sh-dim); background: rgba(var(--lb-ink), .1); }
 .lb-tab { padding: 0 ${u(15)}; border-radius: ${u(20)}; line-height: ${u(40)}; white-space: nowrap; font-weight: 600; color: var(--sh-dim); }
-.lb-tab[data-current=true] { background: var(--sh-focus); color: var(--sh-on-focus); }
+.lb-tab[data-current=true] { background: var(--sh-fill, var(--sh-focus)); color: var(--sh-on-fill, var(--sh-on-focus)); }
 
 .lb-cover { position: absolute; left: 0; top: 0; width: ${u(COVER.w)}; height: ${u(COVER.h)}; border-radius: ${u(12)}; transition: transform ${EASE}, opacity .15s; will-change: transform; }
 /* Rows that have gone up, behind the top bar. */

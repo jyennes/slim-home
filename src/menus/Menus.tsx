@@ -3,9 +3,9 @@ import { useEffect, useMemo, useState } from "react";
 import { paletteKey, paletteOf } from "../home/palettes";
 import { floating, useSettings } from "../settings";
 import { attempt } from "../steam/globals";
-import { watchSideMenus } from "../steam/shell";
+import { sideMenuOpen, watchSideMenus } from "../steam/shell";
 import { sideMenuWindows } from "../steam/windows";
-import { type MenuClasses, optionsCSS, settingsCSS, sidesCSS, thinBarsCSS, thinSidesCSS } from "./css";
+import { type MenuClasses, MOVING, optionsCSS, settingsCSS, sidesCSS, thinBarsCSS, thinSidesCSS } from "./css";
 
 const classes = {
   context: gamepadContextMenuClasses,
@@ -21,7 +21,7 @@ const classes = {
 /** Styles over Steam's own menus. Decky keeps this in Steam's main window. */
 export function MenuStyles() {
   const settings = useSettings();
-  const { enabled, look, thinBars } = settings;
+  const { enabled, look, thinBars, movingColor } = settings;
   const { floatSides, floatOptions } = floating(settings);
   const palette = paletteOf(settings[paletteKey(look)]);
   const [style, setStyle] = useState<HTMLStyleElement | null>(null);
@@ -33,10 +33,11 @@ export function MenuStyles() {
     const added = new Map<Document, HTMLStyleElement>();
     const run = () => attempt(() => {
       for (const doc of sideMenuWindows()) {
+        doc.documentElement.toggleAttribute(MOVING, movingColor && sideMenuOpen());
         if (added.get(doc)?.isConnected) continue;
         const el = doc.createElement("style");
         el.dataset.slimHomeMenus = "";
-        el.textContent = floatSides ? sidesCSS(classes, palette, doc !== main) : thinSidesCSS();
+        el.textContent = floatSides ? sidesCSS(classes, palette, doc !== main, movingColor) : thinSidesCSS();
         doc.head.append(el);
         added.set(doc, el);
       }
@@ -52,9 +53,9 @@ export function MenuStyles() {
     return () => {
       stop();
       timers.forEach(clearTimeout);
-      added.forEach((el) => el.remove());
+      added.forEach((el, doc) => (el.remove(), doc.documentElement.removeAttribute(MOVING)));
     };
-  }, [main, enabled, floatSides, thinBars, palette]);
+  }, [main, enabled, floatSides, thinBars, palette, movingColor]);
 
   return <style data-slim-home-menus="" ref={setStyle}>{css}</style>;
 }

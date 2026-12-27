@@ -1,5 +1,6 @@
 // Restyles Steam's own game page: art fills the first screen with the play bar over it, and the
 // details start one screen down. Steam still builds the page, so everything on it keeps working.
+import { fill } from "../home/gradient.ts";
 import { type Palette } from "../home/palettes.ts";
 import type { Settings } from "../settings.ts";
 
@@ -42,7 +43,7 @@ export function gamePageCSS(classes: SteamClasses, palette: Palette, look: Setti
 ${page} ${c("action", "Green")} { background: none !important; }
 :is(${play}, ${round}):not(.gpfocus) { background: rgba(255, 255, 255, .2) !important; }
 ${play}:not(.gpfocus), ${play}:not(.gpfocus) *, ${round}:not(.gpfocus) { color: #fff !important; }
-:is(${play}, ${round}).gpfocus { background: rgb(${palette.accent}) !important; }
+:is(${play}, ${round}).gpfocus { background: ${fill(palette)} !important; }
 ${play}.gpfocus, ${play}.gpfocus *, ${round}.gpfocus { color: rgb(${palette.onAccent}) !important; }
 :is(${child}, ${round}).gpfocus { box-shadow: ${ring} !important; }
 `;
@@ -124,7 +125,7 @@ ${buttons} > :last-child ${c("play", "MenuButton")}::before, ${buttons} > ${c("p
 :is(${main}, ${small}) > svg { display: none !important; }
 ${main}.gpfocus ${c("action", "ButtonText")}, ${small}.gpfocus::before { color: rgb(${palette.accent}) !important; opacity: 1; font-weight: 700 !important; }
 ${other} { display: grid !important; place-items: center; flex: none !important; box-sizing: border-box; width: 6vh !important; min-width: 0 !important; height: 6vh !important; margin: 0 !important; padding: 1.4vh !important; border: 0 !important; border-radius: 50% !important; outline: none !important; background: rgba(255, 255, 255, .2) !important; color: #fff !important; }
-${other}.gpfocus { background: rgb(${palette.accent}) !important; color: rgb(${palette.onAccent}) !important; }
+${other}.gpfocus { background: ${fill(palette)} !important; color: rgb(${palette.onAccent}) !important; }
 ${other}::after { display: none !important; }
 /* The arrow takes the place of the square that Steam pulses behind the selected button. */
 :is(${main}, ${small})::after { content: "" !important; position: absolute !important; inset: calc(50% - 1vh) calc(100% + 12px) auto auto !important; width: 1.7vh !important; height: 2vh !important; border: 0 !important; border-radius: 0 !important; background: rgb(${palette.accent}) !important; box-shadow: none !important; clip-path: polygon(0 0, 100% 50%, 0 100%); transform: none !important; animation: none !important; opacity: 0 !important; }

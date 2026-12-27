@@ -207,7 +207,11 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
   // Panorama's covers move enough, and Curtain's art has to stay in line with its open slice.
   const moves = settings.movingBackground && art && !curtain;
   const moving = moves && visible && !launching && !gameRunning();
-  const wake = useRest(root, moving);
+  const palette = paletteOf(settings[paletteKey(settings.look)]);
+  /** The ring changes colour. Panorama stands still, as with the background. */
+  const tints = settings.movingColor && !!palette.stops && !curtain;
+  const tinting = tints && visible && !launching && !gameRunning();
+  const wake = useRest(root, moving || tinting);
 
   const beside = grid ? (["right", "left", "down", "up"] as const).map((way) => grid.move(selected, way)) : [1, -1].map((by) => (loop ? wrap(selected + by, tiles.length) : selected + by));
   useNeighbourArt(beside.flatMap((at) => (at === undefined ? [] : tiles[at]?.game ?? [])), art || style === "showcase", visible && !launching && !gameRunning());
@@ -330,8 +334,8 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
   const away = nav.zone === "actions" || nav.zone === "cards";
   useStatusChanges(places.flatMap((place) => tiles[wrap(place, tiles.length)].game ?? []), visible);
   return (
-    <div className="sh-root" data-slim-home="" ref={root} style={paletteVars(paletteOf(settings[paletteKey(settings.look)]))}>
-      <style>{lookCSS(settings.look, xboxBar)}</style>
+    <div className="sh-root" data-slim-home="" data-gradient={palette.stops && settings.look} ref={root} style={paletteVars(palette)}>
+      <style>{lookCSS(settings.look, xboxBar, tints)}</style>
       <Focusable
         {...handlers}
         autoFocus
@@ -347,6 +351,7 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
         data-end={reel && tiles.length > 1 && selected === tiles.length - 1}
         data-covered={covered}
         data-launching={launching}
+        data-color={tints ? (tinting ? "moving" : "paused") : undefined}
         data-moving={moves ? (moving ? "on" : "paused") : undefined}
         style={{ outline: "none", ...(style === "curtain" && curtainVars(open.at, open.width)) }}
         onOKActionDescription={nav.zone === "row" ? verb : "Select"}

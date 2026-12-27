@@ -95,7 +95,7 @@ export const GALLERY_CSS = `
 .gl-button { position: relative; flex: none; width: ${u(44)}; height: ${u(44)}; border-radius: 50%; display: grid; place-items: center; }
 .gl-button svg { width: ${u(29)}; height: ${u(29)}; stroke-width: 2.2; filter: drop-shadow(0 ${u(1)} ${u(3)} rgba(0,0,0,.6)); }
 .gl-button span { position: absolute; top: ${u(50)}; left: 50%; transform: translateX(-50%); font-size: ${u(17)}; line-height: ${u(22)}; white-space: nowrap; opacity: 0; }
-.gl-button[data-focus=true] { background: var(--sh-focus); color: var(--sh-on-focus); }
+.gl-button[data-focus=true] { background: var(--sh-fill, var(--sh-focus)); color: var(--sh-on-fill, var(--sh-on-focus)); }
 .gl-button[data-focus=true] svg { filter: none; }
 .gl-button[data-focus=true] span { color: var(--sh-text); opacity: 1; }
 /* Without a battery the last button is at the edge of the screen. */

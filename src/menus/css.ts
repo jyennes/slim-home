@@ -1,6 +1,7 @@
 // Steam's own menus as floating cards and pills, inspired by the Float theme (which has no licence: copy nothing from it).
 // Parts are found by Steam's ids and roles, as newer versions of Steam no longer list most of their class names. Names are only
 // for older versions and small details, so a missing one never stops a menu, except where a menu has nothing else to go by.
+import { fill } from "../home/gradient.ts";
 import type { Palette } from "../home/palettes.ts";
 
 type Names = Record<string, string> | undefined;
@@ -30,19 +31,20 @@ const look = (palette: Palette) => `background: rgb(${surface(palette)}) padding
 const gap = (size: number, radius: number) => `box-sizing: border-box !important; border: ${size}px solid transparent !important; border-radius: ${size + radius}px !important;`;
 
 /** For switches and sliders: deep enough for Steam's white knobs. White itself is not, so that set keeps Steam's blue. */
-export function tint({ accent }: Palette): string | undefined {
+export function tint({ accent }: Pick<Palette, "accent">): string | undefined {
   const rgb = accent.split(",").map(Number);
   return Math.min(...rgb) > 225 ? undefined : rgb.map((n) => Math.round(n * 0.8)).join(", ");
 }
 
 /** Rows in a list, which look the same in every menu: quiet, then a soft fill for the current one, then the colour set's accent. */
-function rows(row: string, focus: string, current: string, { accent, onAccent }: Palette) {
+function rows(row: string, focus: string, current: string, palette: Palette) {
+  const { accent, onAccent } = palette;
   return `
 ${row} { box-sizing: border-box !important; background: none !important; color: rgba(255, 255, 255, .78) !important; border: 0 !important; border-radius: 11px !important; transform: none !important; animation: none !important; transition: none !important; }
 ${row} > * { color: inherit !important; transform: none !important; }
 ${row}:is(${current}) { background: ${SOFT} !important; color: #fff !important; }
 ${row}:is(${current}) svg { color: rgb(${accent}) !important; }
-${row}${focus} { background: rgb(${accent}) !important; color: rgb(${onAccent}) !important; }
+${row}${focus} { background: ${fill(palette)} !important; color: rgb(${onAccent}) !important; }
 ${row}${focus} :is(div, span, svg) { color: inherit !important; }
 `;
 }
@@ -153,15 +155,36 @@ ${inset}
 ${quick} ${c("Field")}${c("HighlightOnFocus")} { border-radius: 11px !important; }
 ${quick} ${c("Field")}${c("HighlightOnFocus")}:is(.gpfocus, .gpfocuswithin) { background: ${SOFT} !important; animation: none !important; transform: none !important; }
 ${quick} button.DialogButton { border-radius: 11px !important; }
-${quick} button.DialogButton.gpfocus:not(.Primary, .Destructive, .Disabled, [disabled]) { background: rgb(${palette.accent}) !important; color: rgb(${palette.onAccent}) !important; animation: none !important; }
+${quick} button.DialogButton.gpfocus:not(.Primary, .Destructive, .Disabled, [disabled]) { background: ${fill(palette)} !important; color: rgb(${palette.onAccent}) !important; animation: none !important; }
 ${colour ? `${quick} ${c("Toggle")}:not(${c("Disabled")}) ${c("ToggleRail")}::before { background: rgb(${colour}) !important; }
 ${quick} ${from(classes.slider)("SliderTrack")} { --left-track-color: rgb(${colour}) !important; }` : ""}
 `;
 }
 
+/** On a side menu's window while it is open. Steam keeps both when they are closed, where nothing should move. */
+export const MOVING = "data-slim-home-moving";
+/** A gradient on Steam's switches and sliders, a little deeper for their white knobs. On a slider it belongs to the whole track, so more of
+ * it shows as the slider goes up. When it moves, it goes there and back, so it has no seam. These parts are small, and are only drawn while a menu is open. */
+function gradientRows(classes: MenuClasses, { stops, accent }: Palette, moving: boolean): string {
+  if (!stops) return "";
+  const quick = `[id="QuickAccess-Menu"]`, c = from(classes.dialog), track = `${quick} ${from(classes.slider)("SliderTrack")}`, rail = `${quick} ${c("Toggle")}:not(${c("Disabled")}) ${c("ToggleRail")}`;
+  const paint = (colours: string[]) => `linear-gradient(90deg, ${colours.map((colour) => `rgb(${tint({ accent: colour }) ?? accent})`).join(", ")})`;
+  const move = (what: string, to: string) => `html[${MOVING}] ${what} { animation: ${to} 8s ease-in-out infinite alternate !important; }`;
+  return `
+${track} { container-type: inline-size; }
+${track}::before { background: ${paint(stops)} 0 0 / ${moving ? 200 : 100}cqw 100% !important; }
+${rail}::before { background: ${paint(stops)} 0 0 / ${moving ? "200%" : "100%"} 100% !important; }
+${moving ? `${move(`${track}::before`, "slim-home-track")}
+${move(`${rail}::before`, "slim-home-rail")}
+@keyframes slim-home-track { to { background-position: -100cqw 0; } }
+@keyframes slim-home-rail { to { background-position: 100% 0; } }
+@media (prefers-reduced-motion: reduce) { :is(${track}, ${rail})::before { animation: none !important; } }` : ""}
+`;
+}
+
 /** Both side menus. `own` is for a window that holds nothing else. */
-export const sidesCSS = (classes: MenuClasses, palette: Palette, own: boolean): string =>
-  `${own ? CLEAR : ""}${steamMenu(classes, palette)}${quickAccess(classes, palette)}${quickRows(classes, palette)}`;
+export const sidesCSS = (classes: MenuClasses, palette: Palette, own: boolean, moving = false): string =>
+  `${own ? CLEAR : ""}${steamMenu(classes, palette)}${quickAccess(classes, palette)}${quickRows(classes, palette)}${gradientRows(classes, palette, moving)}`;
 
 /** The list of pages in Steam's settings and in a game's properties. */
 export function settingsCSS(classes: MenuClasses, palette: Palette): string {
