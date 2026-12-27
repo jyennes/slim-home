@@ -8,7 +8,7 @@ const names = (patch: Partial<Settings>) => switchesOf({ ...DEFAULTS, ...patch }
 
 test("each look has buttons only for what it can change", () => {
   const counts = Object.fromEntries(looks.map((look) => [look, names({ look }).length]));
-  assert.deepEqual(counts, { ps5: 0, xbox: 0, cinema: 1, dock: 2, mosaic: 2, gallery: 2, curtain: 1, frame: 1 });
+  assert.deepEqual(counts, { ps5: 0, xbox: 0, cinema: 1, dock: 2, mosaic: 3, gallery: 2, curtain: 1, frame: 1 });
 });
 
 test("one setting hides them in every look", () => {
@@ -18,6 +18,7 @@ test("one setting hides them in every look", () => {
 test("a button says what it is on", () => assert.deepEqual(names({ look: "dock", dockTheme: "oled", dockBackground: "plain" }), ["Theme: OLED black", "Background: Plain"]));
 
 test("the background button is only there where it does something", () => assert.equal(names({ look: "gallery", galleryLayout: "banner" }).length, 1));
+test("Tiile U's Edge style has no background button", () => assert.deepEqual(names({ look: "mosaic", mosaicStyle: "edge" }), ["Theme: Light", "Style: Edge"]));
 
 test("presses go through every choice and round again, even before Home is drawn", () => {
   updateSettings({ ...DEFAULTS, look: "dock", dockTheme: "light" });

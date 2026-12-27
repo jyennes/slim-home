@@ -21,7 +21,7 @@ import { Dock, DockCaption, DockName, DOCK_PITCH, DOCK_SHOWN, dockSpot } from ".
 import { FRAME_PITCH, FrameBorder, frameRange, frameSpot, FrameStats } from "./frame";
 import { neighbourOf, turnPage } from "./grid";
 import { lookCSS, styleOf } from "./looks";
-import { MOSAIC_PITCH, MosaicFoot, mosaicRange, mosaicSpot, MosaicTop, Wells } from "./mosaic";
+import { MOSAIC_PITCH, MosaicFoot, mosaicRange, mosaicSpot, MosaicTop, Preview, Wells } from "./mosaic";
 import { GalleryInfo, galleryPitch, galleryShown, gallerySpot, GalleryTop, SHELF_REACH } from "./gallery";
 import { Card, cardSpot, panoramaPitch, wallStyle } from "./panorama";
 import { jump, openAt, openWidth, reelMove, sliceAt, sliceRange, stackPlaces, wallLeap, wallMove, wallRange } from "./slices";
@@ -182,7 +182,7 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
   const cards = useMemo(() => (game && showCards ? cardsFor(game, xbox) : []), [game, showCards, xbox]);
 
   /** Moving in the looks that are not one row. */
-  const grid: NavContext["grid"] = mosaic ? { move: (index, way) => neighbourOf(index, way, tiles.length), page: (index, by) => turnPage(index, by, tiles.length) }
+  const grid: NavContext["grid"] = mosaic ? { move: (index, way) => neighbourOf(index, way, tiles.length, settings.mosaicStyle), page: (index, by) => turnPage(index, by, tiles.length, settings.mosaicStyle) }
     : tilt ? { move: (index, way) => wallMove(index, way, tiles.length), page: (index, by) => jump(index, by * 8, tiles.length) }
     : chapter && loop ? { move: (index, way) => (way === "down" ? wrap(index + 1, tiles.length) : way === "up" ? wrap(index - 1, tiles.length) : undefined), page: (index, by) => jump(index, by * 5, tiles.length) }
     : reel || frame || chapter ? { move: (index, way) => reelMove(index, way, tiles.length), page: (index, by) => jump(index, by * 5, tiles.length) }
@@ -191,7 +191,7 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
   // ───── what buttons do ─────
   const { starting, launching, launch, cancel } = useLaunch(root, game, visible, onHomePage);
 
-  const background = dock ? settings.dockBackground : mosaic ? settings.mosaicBackground : "sharp";
+  const background = dock ? settings.dockBackground : mosaic ? (style === "edge" ? "plain" : settings.mosaicBackground) : "sharp";
   const art = background !== "plain";
   /** Blurred art is over the sharp art. */
   const covered = (docked && background === "blurred") || (shelf && settings.galleryBackground === "blurred") || (curtain && style !== "curtain");
@@ -259,7 +259,7 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
     if (!library || launching || !onHomePage()) return false;
     const list = keys[remembered.tab];
     const at = focusedIndex(remembered, keys);
-    const next = list[mosaic ? turnPage(at, by, list.length) ?? -1 : tilt ? wallMove(at, by > 0 ? "right" : "left", list.length) ?? -1 : loop ? wrap(at + by, list.length) : at + by];
+    const next = list[mosaic ? turnPage(at, by, list.length, settings.mosaicStyle) ?? -1 : tilt ? wallMove(at, by > 0 ? "right" : "left", list.length) ?? -1 : loop ? wrap(at + by, list.length) : at + by];
     if (next === undefined) return false;
     // This row normally stands still. Under a finger it moves, and the selection keeps its place on screen.
     if (shown) firstShown += by;
@@ -304,7 +304,7 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
   ));
   const empty = library && !library.games.length && nav.tab === "games" ? "No games to show. Change which games appear in Quick Access → Slim Home." : "";
   // Only tiles near the selection exist, however large the library is.
-  const [from, to] = cinema ? cinemaRange(settings.cinemaStyle, selected) : frame ? frameRange(selected) : mosaic ? mosaicRange(selected) : style === "curtain" ? sliceRange(selected, tiles.length) : tilt ? wallRange(selected, tiles.length) : reel ? [selected - 2, selected + 2] : shelf ? [selected - SHELF_REACH, selected + SHELF_REACH] : shown ? [firstShown - 2, firstShown + shown + 1] : [selected - 2, selected + 13];
+  const [from, to] = cinema ? cinemaRange(settings.cinemaStyle, selected) : frame ? frameRange(selected) : mosaic ? mosaicRange(settings.mosaicStyle, selected) : style === "curtain" ? sliceRange(selected, tiles.length) : tilt ? wallRange(selected, tiles.length) : reel ? [selected - 2, selected + 2] : shelf ? [selected - SHELF_REACH, selected + SHELF_REACH] : shown ? [firstShown - 2, firstShown + shown + 1] : [selected - 2, selected + 13];
   const places = stack ? stackPlaces(loop ? shelfAt : selected, tiles.length) : loop ? placesAround(shelfAt, tiles.length, SHELF_REACH) : tiles.map((_, i) => i).filter((i) => i >= from && i <= to);
   useStatusChanges(places.flatMap((place) => tiles[wrap(place, tiles.length)].game ?? []), visible);
   return (
@@ -317,7 +317,7 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
         className="sh-stage"
         data-footer={settings.footer}
         data-bottom={bottom}
-        data-switches={switches.length > 0}
+        data-switches={switches.length || undefined}
         data-background={background}
         data-theme={dock ? settings.dockTheme : mosaic ? settings.mosaicTheme : undefined}
         data-layout={gallery ? layout : undefined}
@@ -372,7 +372,7 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
               // Going round, a tile that changes sides is a new one, or it would fly across the screen.
               key={`${nav.tab}:${tile.key}:${Math.floor(place / tiles.length)}`}
               item={tile}
-              {...(cinema ? cinemaSpot(settings.cinemaStyle, place, loop ? shelfAt : selected) : frame ? frameSpot(i, selected) : xbox ? xboxSpot(i, selected, firstShown) : dock ? dockSpot(i, selected, firstShown) : mosaic ? mosaicSpot(i, selected, i === selected && nav.zone === "row") : gallery ? gallerySpot(layout, place, loop ? shelfAt : selected, firstShown, settings.galleryAngled) : ps5Spot(i, selected))}
+              {...(cinema ? cinemaSpot(settings.cinemaStyle, place, loop ? shelfAt : selected) : frame ? frameSpot(i, selected) : xbox ? xboxSpot(i, selected, firstShown) : dock ? dockSpot(i, selected, firstShown) : mosaic ? mosaicSpot(settings.mosaicStyle, i, selected, i === selected && nav.zone === "row") : gallery ? gallerySpot(layout, place, loop ? shelfAt : selected, firstShown, settings.galleryAngled) : ps5Spot(i, selected))}
               selected={i === selected}
               caption={i !== selected ? undefined : xbox && bottom !== "details" ? <b>{name}</b> : dock && tile.game ? <DockCaption game={tile.game} verb={verb} /> : undefined}
               badge={tile.game && !(logos && i === selected) ? statusOf(tile.game) : undefined}
@@ -384,12 +384,13 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
         {library && bottom === "stats" && tiles.map((tile, i) =>
           i < from || i > to || !tile.game ? null : <TileStats key={tile.key} game={tile.game} x={xboxSpot(i, selected, firstShown).x} selected={i === selected} />,
         )}
-        {library && mosaic && <Wells selected={selected} count={tiles.length} />}
+        {library && mosaic && <Wells style={settings.mosaicStyle} selected={selected} count={tiles.length} />}
+        {library && style === "showcase" && <Preview item={item} onPress={tapTile} />}
         {library && ps5 && <div className="sh-label">{item.label}</div>}
         {library && dock && <DockName key={item.key} name={item.label} x={dockSpot(selected, selected, firstShown).x} />}
         </div>
 
-        {library && mosaic && <MosaicFoot game={game} selected={selected} count={tiles.length} onPage={move} />}
+        {library && mosaic && <MosaicFoot style={settings.mosaicStyle} game={game} selected={selected} count={tiles.length} onPage={move} />}
         {docked && <Dock items={topItems} focused={nav.zone === "top" ? nav.top : -1} />}
         {dock && empty && <div className="dk-note">{empty}</div>}
         {library && gallery && <GalleryInfo game={game} title={item.label} note={empty} x={logos ? gallerySpot(layout, selected, selected, firstShown, false).x : undefined} status={logos && game ? statusOf(game) : undefined} />}

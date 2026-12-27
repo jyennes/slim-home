@@ -37,9 +37,11 @@ export interface Settings {
   dockTheme: "light" | "dark" | "oled";
   /** Behind the games in the Dock look, in any theme: a plain colour, or the selected game's art. */
   dockBackground: "plain" | "blurred" | "sharp";
+  /** The Mosaic look's tiles: different sizes, small ones beside a large preview, covers that fill the screen, or five large ones. */
+  mosaicStyle: "mosaic" | "showcase" | "edge" | "five";
   /** Colours of everything but the games in the Mosaic look. OLED is black, so those pixels are off. */
   mosaicTheme: "light" | "dark" | "oled";
-  /** Behind the tiles in the Mosaic look, in any theme: paper (dotted, but plain black in OLED), or the selected game's art. */
+  /** Behind the tiles in the Mosaic look, in any theme: paper (dotted, but plain black in OLED), or the selected game's art. The Edge style covers it. */
   mosaicBackground: "plain" | "blurred" | "sharp";
   /** The Gallery look: the selected game in the middle, or covers or game logos along the bottom under sharp art. */
   galleryLayout: "shelf" | "banner" | "logos";
@@ -111,6 +113,7 @@ export const DEFAULTS: Settings = {
   cinemaBottom: "none",
   dockTheme: "dark",
   dockBackground: "sharp",
+  mosaicStyle: "mosaic",
   mosaicTheme: "light",
   mosaicBackground: "plain",
   galleryLayout: "shelf",
@@ -145,7 +148,7 @@ export const LOOK_SETTINGS: Record<Settings["look"], (keyof Settings)[]> = {
   xbox: ["xboxPalette", "xboxBar", "xboxBottom"],
   cinema: ["cinemaPalette", "cinemaStyle", "cinemaBar", "cinemaBottom"],
   dock: ["dockPalette", "dockTheme", "dockBackground"],
-  mosaic: ["mosaicPalette", "mosaicTheme", "mosaicBackground"],
+  mosaic: ["mosaicPalette", "mosaicStyle", "mosaicTheme", "mosaicBackground"],
   gallery: ["galleryPalette", "galleryLayout", "galleryBackground", "galleryAngled"],
   curtain: ["curtainPalette", "curtainStyle", "curtainBar"],
   frame: ["framePalette", "frameBorder"],

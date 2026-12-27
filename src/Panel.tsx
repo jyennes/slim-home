@@ -2,7 +2,7 @@ import { ButtonItem, ConfirmModal, DropdownItem, PanelSection, PanelSectionRow, 
 import { useState } from "react";
 import { Icon } from "./home/icons";
 import { paletteKey, PALETTES, paletteOf } from "./home/palettes";
-import { BACKGROUNDS, CINEMA_BARS, CINEMA_BOTTOMS, CINEMA_STYLES, CURTAIN_BARS, CURTAIN_STYLES, FRAME_BORDERS, GALLERY_BACKGROUNDS, GALLERY_LAYOUTS, GAME_PAGE_STYLES, LIBRARY_STYLES, THEMES, XBOX_BARS, XBOX_BOTTOMS } from "./choices";
+import { BACKGROUNDS, CINEMA_BARS, CINEMA_BOTTOMS, CINEMA_STYLES, CURTAIN_BARS, CURTAIN_STYLES, FRAME_BORDERS, GALLERY_BACKGROUNDS, GALLERY_LAYOUTS, GAME_PAGE_STYLES, LIBRARY_STYLES, MOSAIC_STYLES, THEMES, XBOX_BARS, XBOX_BOTTOMS } from "./choices";
 import { lastError } from "./HomeSwitch";
 import { libraryStyleOf, allDefaults, lookDefaults, Settings, SORTS, updateSettings, useSettings } from "./settings";
 import { Support } from "./Support";
@@ -84,7 +84,7 @@ export function Panel() {
     </PanelSectionRow>
   );
   // Every dropdown is under its label, as wide as the buttons. Inline, Steam fits each to its text, so no two match.
-  const choice = (key: "libraryStyle" | "xboxBar" | "xboxBottom" | "cinemaStyle" | "cinemaBar" | "cinemaBottom" | "dockTheme" | "dockBackground" | "mosaicTheme" | "mosaicBackground" | "galleryLayout" | "galleryBackground" | "curtainStyle" | "curtainBar" | "frameBorder" | "gamePageStyle", label: string, choices: { data: string; label: string }[]) => (
+  const choice = (key: "libraryStyle" | "xboxBar" | "xboxBottom" | "cinemaStyle" | "cinemaBar" | "cinemaBottom" | "dockTheme" | "dockBackground" | "mosaicStyle" | "mosaicTheme" | "mosaicBackground" | "galleryLayout" | "galleryBackground" | "curtainStyle" | "curtainBar" | "frameBorder" | "gamePageStyle", label: string, choices: { data: string; label: string }[]) => (
     <PanelSectionRow>
       <DropdownItem layout="below" label={label} rgOptions={choices} selectedOption={settings[key]} onChange={(o) => updateSettings({ [key]: o.data })} />
     </PanelSectionRow>
@@ -115,7 +115,9 @@ export function Panel() {
       {cinema && choice("cinemaBar", "Top bar", CINEMA_BARS)}
       {cinema && choice("cinemaBottom", "Bottom", CINEMA_BOTTOMS)}
       {dock && choice("dockBackground", "Background", BACKGROUNDS)}
-      {mosaic && choice("mosaicBackground", "Background", BACKGROUNDS)}
+      {mosaic && choice("mosaicStyle", "Style", MOSAIC_STYLES)}
+      {/* Edge has no room around its tiles to see one. */}
+      {mosaic && settings.mosaicStyle !== "edge" && choice("mosaicBackground", "Background", BACKGROUNDS)}
       {gallery && choice("galleryLayout", "Layout", GALLERY_LAYOUTS)}
       {gallery && settings.galleryLayout === "shelf" && choice("galleryBackground", "Background", GALLERY_BACKGROUNDS)}
       {gallery && settings.galleryLayout !== "logos" && toggle("galleryAngled", "Angled covers")}

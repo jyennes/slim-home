@@ -1,49 +1,82 @@
 // The Mosaic look: pages of framed tiles in different sizes on plain paper or art, the name at the top, and Steam's
-// places in a dock. Inspired by the menus of handheld consoles. Where tiles go is in grid.ts, and Home.tsx does the work;
+// places in a dock. Its styles differ only in the tiles: sizes mixed (Mosaic), small ones beside a large preview (Showcase),
+// covers over the whole screen (Edge), or five large ones (Five). Inspired by the menus of handheld consoles. Where tiles go is in grid.ts, and Home.tsx does the work;
 // this is only layout. Sizes are in u() units.
 import type { ReactNode } from "react";
+import type { Settings } from "../settings";
 import { achievementsOf, type Game } from "../steam/library";
 import type { Profile } from "../steam/profile";
 import * as format from "./format";
-import { PAGE_COLUMNS, PAGE_ROWS, pageCount, pageOf, pageStart, slotOf } from "./grid";
+import { PAGE_COLUMNS, PAGE_ROWS, pageCount, pageOf, PAGES, pageStart, slotOf } from "./grid";
 import { Icon } from "./icons";
 import { DOCK_ICONS, PLAIN_COLOURS } from "./palettes";
-import type { TileSpot } from "./parts";
+import { Backdrop, GameFacts, Logo, type TileItem, type TileSpot } from "./parts";
 import { u } from "./styles";
+
+type Style = Settings["mosaicStyle"];
 
 export const CELL = 144, GAP = 14, PITCH = CELL + GAP;
 const HEIGHT = PAGE_ROWS * PITCH - GAP;
 export const LEFT = (1280 - PAGE_COLUMNS * PITCH + GAP) / 2;
 const DOCK = 60;
+/** The Showcase style's preview is at the left, and its tiles use the rest of the width. */
+const SHOWCASE = { left: 50, preview: 390, info: 156 };
+const EDGE_LEFT = 28;
+/** Units from one column or row to the next, and to the first column. Edge has no gaps, and its rows follow the screen's height. */
+const SIZES: Record<Style, { left: number; x: number; y: number; gap: number }> = {
+  mosaic: { left: LEFT, x: PITCH, y: PITCH, gap: GAP },
+  showcase: { left: SHOWCASE.left + SHOWCASE.preview + GAP, x: PITCH, y: PITCH, gap: GAP },
+  edge: { left: 0, x: 1280 / 7, y: 0, gap: 0 },
+  five: { left: LEFT, x: (PAGE_COLUMNS * PITCH) / 14, y: (HEIGHT + GAP) / 2, gap: GAP },
+};
 /** How far a finger goes to turn a page. */
 export const MOSAIC_PITCH = 460;
 
 /** The selected tile's page is in the middle, and the edges of the pages beside it show. */
-export function mosaicSpot(index: number, selected: number, focused = false): TileSpot {
-  const { x, y, w, h } = slotOf(index);
-  const width = w * PITCH - GAP;
+export function mosaicSpot(style: Style, index: number, selected: number, focused = false): TileSpot {
+  const { x, y, w, h } = slotOf(index, style);
+  const size = SIZES[style];
+  const width = w * size.x - size.gap, height = h * size.y - size.gap;
+  const page = pageOf(selected, style);
+  const left = size.left + (x - page * PAGES[style].columns) * size.x;
+  if (style === "edge") return { x: left, w: width, top: `calc(var(--ms-row) * ${y})`, tall: `calc(var(--ms-row) * ${h})`, scale: 1, art: "cover" };
   return {
-    x: LEFT + (x - pageOf(selected) * PAGE_COLUMNS) * PITCH,
-    y: y * PITCH,
+    // Pages before go under Showcase's preview and out of the screen, or they would show at its left.
+    x: left - (style === "showcase" && pageOf(index, style) < page ? 500 : 0),
+    y: y * size.y,
     w: width,
-    h: h * PITCH - GAP,
+    h: height,
     // Every size grows by the same amount.
     scale: focused ? 1 + 10 / width : 1,
-    art: w > 2 ? "hero" : w > h ? "wide" : "cover",
+    art: width > 2 * PITCH ? "hero" : width > height * 1.5 ? "wide" : "cover",
   };
 }
 
 /** This page and the ones beside it. */
-export const mosaicRange = (selected: number): [number, number] => [pageStart(pageOf(selected) - 1), pageStart(pageOf(selected) + 2) - 1];
+export const mosaicRange = (style: Style, selected: number): [number, number] => [pageStart(pageOf(selected, style) - 1, style), pageStart(pageOf(selected, style) + 2, style) - 1];
 
 /** The empty places on a last page that is not full. */
-export function Wells({ selected, count }: { selected: number; count: number }) {
-  const pages = pageCount(count);
-  if (pages - 1 > pageOf(selected) + 1) return null;
-  return Array.from({ length: pageStart(pages) - count }, (_, i) => {
-    const { x, y, w, h } = mosaicSpot(count + i, selected);
-    return <div key={count + i} className="ms-well" style={{ width: u(w!), height: u(h!), transform: `translate3d(${u(x)}, ${u(y!)}, 0)` }} />;
+export function Wells({ style, selected, count }: { style: Style; selected: number; count: number }) {
+  const pages = pageCount(count, style);
+  if (pages - 1 > pageOf(selected, style) + 1) return null;
+  return Array.from({ length: pageStart(pages, style) - count }, (_, i) => {
+    const { x, y = 0, w = 0, h = 0, top, tall } = mosaicSpot(style, count + i, selected);
+    return <div key={count + i} className="ms-well" style={{ width: u(w), height: tall ?? u(h), top, transform: `translate3d(${u(x)}, ${u(y)}, 0)` }} />;
   });
+}
+
+/** The Showcase style's large preview of the selected game. It stands still, and only what is in it changes. */
+export function Preview({ item, onPress }: { item: TileItem; onPress: (key: string) => void }) {
+  const { game } = item;
+  return (
+    <div className="ms-preview" role="button" aria-label={item.label} onClick={() => onPress(item.key)}>
+      <div className="ms-art">
+        <Backdrop game={game} />
+        {game ? <div key={game.appid} className="ms-logo"><Logo game={game} /></div> : <Icon name={item.icon ?? "library"} />}
+      </div>
+      <div className="ms-info">{game ? <GameFacts game={game} /> : <span>{item.label}</span>}</div>
+    </div>
+  );
 }
 
 export function MosaicTop({ profile, title, note, children }: { profile?: Profile; title: string; note: string; children: ReactNode }) {
@@ -59,13 +92,14 @@ export function MosaicTop({ profile, title, note, children }: { profile?: Profil
 }
 
 /** Beside the dock: the selected game's facts, and which page this is. */
-export function MosaicFoot({ game, selected, count, onPage }: { game?: Game; selected: number; count: number; onPage: (by: 1 | -1) => void }) {
+export function MosaicFoot({ style, game, selected, count, onPage }: { style: Style; game?: Game; selected: number; count: number; onPage: (by: 1 | -1) => void }) {
   const earned = game && achievementsOf(game);
-  const page = pageOf(selected), pages = pageCount(count);
+  const page = pageOf(selected, style), pages = pageCount(count, style);
   return (
     <div className="ms-foot">
       <div className="ms-side">
-        {game && (game.playtime > 0 || earned) && <div className="ms-chip ms-facts">
+        {/* The preview says them already. */}
+        {game && style !== "showcase" && (game.playtime > 0 || earned) && <div className="ms-chip ms-facts">
           {game.playtime > 0 && <span>{format.playtime(game.playtime)}</span>}
           {earned && <span><Icon name="trophy" />{Math.floor((earned.unlocked / earned.total) * 100)}%</span>}
         </div>}
@@ -83,11 +117,13 @@ export function MosaicFoot({ game, selected, count, onPage }: { game?: Game; sel
 
 const light = ".sh-stage[data-theme=light]";
 const oled = ".sh-stage[data-theme=oled]";
+const showcase = ".sh-stage[data-style=showcase]";
+const edge = ".sh-stage[data-style=edge]";
 /** Everything but the launch screen, which is always white on art. */
 const parts = ":is(.sh-top, .sh-row, .dk-dock, .ms-foot)";
 
 export const MOSAIC_CSS = `
-.sh-stage { --ms-base: ${u(74)}; --ms-plate: rgb(58, 60, 68); --ms-frame: rgb(74, 76, 86); --ms-ring: rgb(var(--sh-accent)); --ms-ink: 255, 255, 255; --ms-line: transparent; }
+.sh-stage { --ms-left: ${u(LEFT)}; --ms-base: ${u(74)}; --ms-plate: rgb(58, 60, 68); --ms-frame: rgb(74, 76, 86); --ms-ring: rgb(var(--sh-accent)); --ms-ink: 255, 255, 255; --ms-line: transparent; }
 ${oled} { --ms-plate: rgb(15, 15, 18); --ms-frame: rgb(40, 40, 46); --ms-line: rgba(255, 255, 255, .13); }
 .sh-stage[data-footer=false] { --ms-base: ${u(28)}; }
 ${light} { --ms-plate: #fff; --ms-frame: #fff; --ms-ink: ${PLAIN_COLOURS.light.text}; --ms-ring: linear-gradient(135deg, rgba(var(--sh-glow), .62), rgb(var(--sh-glow))) rgb(var(--sh-accent)); }
@@ -119,7 +155,7 @@ ${light} .dk-plain { background:
 ${oled} .dk-plain { background: #000; }
 .sh-stage[data-launching=true] .dk-plain { opacity: 0; }
 
-.sh-top { top: ${u(24)}; left: ${u(LEFT)}; right: ${u(LEFT)}; height: ${u(52)}; gap: ${u(16)}; }
+.sh-top { top: ${u(24)}; left: var(--ms-left); right: var(--ms-left); height: ${u(52)}; gap: ${u(16)}; }
 .ms-side { flex: 1 1 0; min-width: 0; display: flex; }
 .ms-side[data-end=true] { justify-content: flex-end; }
 .ms-chip { min-width: 0; height: ${u(46)}; display: flex; align-items: center; gap: ${u(12)}; padding: 0 ${u(18)}; border-radius: ${u(23)}; background: var(--ms-plate); box-shadow: 0 ${u(2)} ${u(8)} rgba(0,0,0,.12), inset 0 0 0 ${u(1)} var(--ms-line); font-size: ${u(20)}; font-weight: 600; white-space: nowrap; }
@@ -158,18 +194,47 @@ ${light} .sh-art svg { color: ${DOCK_ICONS[0][0]}; }
 ${DOCK_ICONS.map(([onLight, onDark], i) => `.dk-icon:nth-child(${i + 1}) { color: ${onDark}; } ${light} .dk-icon:nth-child(${i + 1}) { color: ${onLight}; }`).join("\n")}
 .sh-stage .dk-dock .dk-icon[data-focus=true] { background: var(--sh-focus); color: var(--sh-on-focus); transform: scale(1.12); }
 
-.ms-foot { position: absolute; left: ${u(LEFT)}; right: ${u(LEFT)}; bottom: calc(var(--ms-base) + ${u(7)}); display: flex; gap: ${u(540)}; transition: opacity .2s; }
+.ms-foot { position: absolute; left: var(--ms-left); right: var(--ms-left); bottom: calc(var(--ms-base) + ${u(7)}); display: flex; gap: ${u(540)}; transition: opacity .2s; }
 .sh-stage[data-launching=true] .ms-foot { opacity: 0; pointer-events: none; }
-/* Two more buttons in the dock. */
-.sh-stage[data-switches=true] .dk-dock { gap: ${u(10)}; }
-.sh-stage[data-switches=true] .dk-icon { width: ${u(50)}; height: ${u(50)}; }
-.sh-stage[data-switches=true] .ms-foot { gap: ${u(614)}; }
+/* More buttons in the dock: two, or three where the background can be changed. */
+.sh-stage[data-switches] .dk-dock { gap: ${u(10)}; }
+.sh-stage[data-switches] .dk-icon { width: ${u(50)}; height: ${u(50)}; }
+.sh-stage[data-switches] .ms-foot { gap: ${u(614)}; }
+.sh-stage[data-switches="3"] .dk-dock { gap: ${u(8)}; }
+.sh-stage[data-switches="3"] .dk-icon { width: ${u(48)}; height: ${u(48)}; }
+.sh-stage[data-switches="3"] .ms-foot { gap: ${u(628)}; }
 .ms-facts span { display: flex; align-items: center; gap: ${u(5)}; }
 .ms-facts svg { width: ${u(22)}; height: ${u(22)}; color: var(--sh-focus); }
 .ms-pages { padding: 0 ${u(8)}; gap: ${u(9)}; font-variant-numeric: tabular-nums; }
 .ms-pages b { padding: 0 ${u(9)}; border-radius: ${u(8)}; font-size: ${u(16)}; line-height: ${u(28)}; color: var(--sh-dim); background: rgba(var(--ms-ink), .09); }
 .ms-pages i { width: ${u(9)}; height: ${u(9)}; border-radius: 50%; background: rgba(var(--ms-ink), .25); }
 .ms-pages i[data-on=true] { background: var(--sh-focus); }
+
+/* Showcase. Over the tiles, because pages turn under it. */
+${showcase} { --ms-left: ${u(SHOWCASE.left)}; }
+.ms-preview { position: absolute; z-index: 2; left: var(--ms-left); top: 0; width: ${u(SHOWCASE.preview)}; height: ${u(HEIGHT)}; border: ${u(4)} solid var(--ms-frame); border-radius: ${u(24)}; overflow: hidden; background: var(--ms-plate); box-shadow: 0 ${u(3)} ${u(9)} rgba(0,0,0,.2); }
+.ms-art { position: absolute; inset: 0 0 ${u(SHOWCASE.info)}; overflow: hidden; display: grid; place-items: center; }
+.ms-art > svg { position: relative; width: ${u(110)}; height: ${u(110)}; color: #fff; }
+.ms-art .ms-logo { right: ${u(90)}; height: ${u(104)}; }
+.ms-art .ms-logo img { max-width: 100%; max-height: 100%; object-fit: contain; object-position: 0 100%; filter: drop-shadow(0 ${u(2)} ${u(6)} rgba(0,0,0,.7)); }
+.ms-info { position: absolute; left: 0; right: 0; bottom: 0; height: ${u(SHOWCASE.info)}; padding: 0 ${u(20)}; display: grid; align-items: center; font-size: ${u(22)}; font-weight: 600; }
+.ms-info .sh-facts { display: grid; grid-template-columns: 1fr 1fr; gap: ${u(12)} ${u(14)}; font-size: ${u(20)}; text-shadow: none; }
+.ms-info .sh-facts small { font-size: ${u(16)}; font-weight: 400; }
+
+/* Edge. Steam's footer covers the bottom of the screen, so rows end just under its top, even when it is thin (42 units and not 60). Everything over the art is on a plate. */
+${edge} { --ms-left: ${u(EDGE_LEFT)}; --ms-row: calc((100cqh - ${u(42)}) / 3); }
+${edge}[data-footer=false] { --ms-row: calc(100cqh / 3); }
+${edge} .sh-row { top: 0; z-index: 0; }
+${edge} .sh-top { z-index: 1; }
+${edge} .sh-tile { top: var(--top); border-radius: 0; background: #000; }
+${edge} .sh-tile::before { inset: 0; z-index: 1; border: ${u(5)} solid var(--sh-focus); border-radius: 0; background: none; box-shadow: inset 0 0 0 ${u(2)} var(--ms-plate); }
+${edge} .sh-art { border: 0; box-shadow: none; opacity: .72; transition: opacity .2s; }
+${edge} .sh-tile[data-selected=true] .sh-art { opacity: 1; }
+${edge} .sh-art img { border-radius: 0; }
+/* Under the top bar in the first row. */
+${edge} .sh-badge { margin-top: max(0px, calc(${u(76)} - var(--top))); }
+${edge} .ms-well { border-radius: 0; }
+${edge} .ms-title { padding: ${u(2)} ${u(22)}; border-radius: ${u(23)}; background: var(--ms-plate); box-shadow: 0 ${u(2)} ${u(8)} rgba(0,0,0,.12), inset 0 0 0 ${u(1)} var(--ms-line); font-size: ${u(26)}; }
 
 .xb-launch { position: absolute; left: ${u(80)}; bottom: ${u(96)}; animation: sh-in .3s .1s ease-out both; }
 .sh-stage[data-footer=false] .xb-launch { bottom: ${u(48)}; }

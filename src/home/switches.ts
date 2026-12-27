@@ -1,6 +1,6 @@
 // The buttons on Home that change the look's own style and background. Each press goes to the next choice, and round again.
 // They change the same options as the settings panel, so the choices come from the same lists.
-import { BACKGROUNDS, CINEMA_STYLES, CURTAIN_STYLES, FRAME_BORDERS, GALLERY_BACKGROUNDS, GALLERY_LAYOUTS, THEMES } from "../choices.ts";
+import { BACKGROUNDS, CINEMA_STYLES, CURTAIN_STYLES, FRAME_BORDERS, GALLERY_BACKGROUNDS, GALLERY_LAYOUTS, MOSAIC_STYLES, THEMES } from "../choices.ts";
 import { getSettings, type Settings, updateSettings } from "../settings.ts";
 import type { TopItem } from "./parts";
 
@@ -22,7 +22,9 @@ const SWITCHES: Partial<Record<Settings["look"], Switch[]>> = {
   ],
   mosaic: [
     { key: "mosaicTheme", icon: "theme", name: "Theme", choices: THEMES },
-    { key: "mosaicBackground", icon: "background", name: "Background", choices: BACKGROUNDS },
+    { key: "mosaicStyle", icon: "style", name: "Style", choices: MOSAIC_STYLES },
+    // Edge has no room around its tiles to see one. Last, so that the style button stays put when this one goes.
+    { key: "mosaicBackground", icon: "background", name: "Background", choices: BACKGROUNDS, when: (settings) => settings.mosaicStyle !== "edge" },
   ],
   gallery: [
     { key: "galleryLayout", icon: "style", name: "Layout", choices: GALLERY_LAYOUTS },

@@ -11,6 +11,12 @@ export const CINEMA_STYLES: { data: Settings["cinemaStyle"]; label: string }[] =
   { data: "premiere", label: "Premiere" },
   { data: "chapter", label: "Chapter" },
 ];
+export const MOSAIC_STYLES: { data: Settings["mosaicStyle"]; label: string }[] = [
+  { data: "mosaic", label: "Mosaic" },
+  { data: "showcase", label: "Showcase" },
+  { data: "edge", label: "Edge" },
+  { data: "five", label: "Five" },
+];
 export const CINEMA_BARS: { data: Settings["cinemaBar"]; label: string }[] = [
   ...XBOX_BARS,
   { data: "ps5", label: "PS5" },
