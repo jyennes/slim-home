@@ -1,8 +1,8 @@
-import { ButtonItem, ConfirmModal, DropdownItem, PanelSection, PanelSectionRow, showModal, ToggleField } from "@decky/ui";
+import { ButtonItem, ConfirmModal, DropdownItem, type DropdownOption, PanelSection, PanelSectionRow, showModal, ToggleField } from "@decky/ui";
 import { useState } from "react";
 import { Icon } from "./home/icons";
-import { paletteKey, paletteOf } from "./home/palettes";
-import { Colors } from "./Colors";
+import { fill } from "./home/gradient";
+import { type Palette, paletteKey, PALETTES, paletteOf } from "./home/palettes";
 import { BACKGROUNDS, CINEMA_BARS, CINEMA_BOTTOMS, CINEMA_STYLES, CURTAIN_BARS, CURTAIN_STYLES, FRAME_BORDERS, GALLERY_BACKGROUNDS, GALLERY_LAYOUTS, GAME_PAGE_STYLES, LIBRARY_STYLES, MOSAIC_FINISHES, MOSAIC_STYLES, MOSAIC_ZOOMS, THEMES, XBOX_BARS, XBOX_BOTTOMS } from "./choices";
 import { lastError } from "./HomeSwitch";
 import { libraryStyleOf, allDefaults, lookDefaults, Settings, SORTS, updateSettings, useSettings } from "./settings";
@@ -25,6 +25,18 @@ const LOOKS: { data: Settings["look"]; label: string }[] = [
   { data: "curtain", label: "Panorama" },
   { data: "frame", label: "Frame" },
 ];
+
+const colour = (p: Palette): DropdownOption => ({
+  data: p.id,
+  label: (
+    <span style={{ display: "inline-flex", alignItems: "center", gap: 10 }}>
+      <span style={{ flex: "none", boxSizing: "border-box", width: 28, height: 16, borderRadius: 8, border: "1px solid rgba(128, 128, 128, .6)", background: p.swatch ? `rgb(${p.swatch})` : fill(p) }} />
+      {p.name}
+    </span>
+  ),
+});
+/** Solid ones, Steam's own divider (which Decky's types leave out), and gradients. */
+const COLOURS = [...PALETTES.filter((p) => !p.stops).map(colour), { bIsSeparator: true } as unknown as DropdownOption, ...PALETTES.filter((p) => p.stops).map(colour)];
 
 /** Asks first, because the old choices are gone afterwards. */
 const restore = (title: string, description: string, defaults: () => Partial<Settings>) =>
@@ -65,7 +77,6 @@ function InstallUpdate() {
 
 export function Panel() {
   const settings = useSettings();
-  const colour = paletteKey(settings.look);
   const ps5 = settings.look === "ps5";
   const xbox = settings.look === "xbox";
   const cinema = settings.look === "cinema";
@@ -104,7 +115,9 @@ export function Panel() {
       </PanelSectionRow>
       {dock && choice("dockTheme", "Theme", THEMES)}
       {mosaic && choice("mosaicTheme", "Theme", THEMES)}
-      <Colors selected={paletteOf(settings[colour])} onChange={(id) => updateSettings({ [colour]: id })} />
+      <PanelSectionRow>
+        <DropdownItem layout="below" label="Color" rgOptions={COLOURS} selectedOption={paletteOf(settings[paletteKey(settings.look)]).id} onChange={(o) => updateSettings({ [paletteKey(settings.look)]: o.data })} />
+      </PanelSectionRow>
       {/* Options for this look only. Each look has just a few, so they are always shown. */}
       {xbox && choice("xboxBar", "Top bar", XBOX_BARS)}
       {xbox && choice("xboxBottom", "Bottom", XBOX_BOTTOMS)}

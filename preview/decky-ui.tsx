@@ -65,7 +65,7 @@ const SteamMenu = (props: any) => <FullMenu {...{ navigator: 0, instance: 0, ...
 export const findVar = (test: any) => mode.has("steammenu") || mode.has("menucrash") ? [LibraryContextMenu, SteamMenu].find(test) : undefined;
 export const Router = { get MainRunningApp() { return (globalThis as any).runningGame; } };
 export const ButtonItem = ({ description, disabled, onClick, children }: any) => <div><button className="wide" disabled={disabled} onClick={onClick}>{children}</button><p>{description}</p></div>;
-export const DialogButton = ({ onOKActionDescription, ...rest }: any) => <button {...rest} />;
+export const DialogButton = ({ onOKActionDescription, className = "", ...rest }: any) => <button {...rest} className={`DialogButton ${className}`} />;
 export const Field = ({ children }: any) => <div>{children}</div>;
 export const ModalRoot = ({ children }: any) => <div className="menu">{children}</div>;
 export const ConfirmModal = ({ strTitle, strDescription, strOKButtonText, onOK }: any) => <div className="menu"><b>{strTitle}</b><p>{strDescription}</p><button onClick={onOK}>{strOKButtonText}</button><button>Cancel</button></div>;
@@ -73,8 +73,9 @@ export const showModal = (modal: any) => showContextMenu(modal);
 export const PanelSection = ({ title, children }: any) => <section><h4>{title}</h4>{children}</section>;
 export const PanelSectionRow = ({ children }: any) => <div className="row">{children}</div>;
 export const ToggleField = ({ label, checked, onChange }: any) => <label>{label}<input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} /></label>;
+// Like Steam's: the button shows the chosen label, which can hold more than text, and the list opens over the page.
 export const DropdownItem = ({ layout, label, rgOptions, selectedOption, onChange }: any) => (
-  <label className={layout}>{label}<select value={selectedOption} onChange={(e) => onChange(rgOptions.find((o: any) => o.data === e.target.value))}>{rgOptions.map((o: any) => <option key={o.data} value={o.data}>{o.label}</option>)}</select></label>
+  <label className={layout}>{label}<button className="select" aria-label={label} onClick={() => showContextMenu(<Menu label={label}>{rgOptions.map((o: any, i: number) => o.bIsSeparator ? <hr key={i} /> : <MenuItem key={o.data} onClick={() => onChange(o)}>{o.label}</MenuItem>)}</Menu>)}>{rgOptions.find((o: any) => o.data === selectedOption)?.label}<i>▾</i></button></label>
 );
 
 // Steam's generated class names, as Decky lists them. ?renamed drops one, as a Steam update might.

@@ -28,9 +28,6 @@ test("the moving ring has the shape of the still one, in each style", () => {
   assert.equal(movingRing(css), `.sh-tile > .sh-ring { inset: 1px; }\n[data-style=noir] .sh-tile > .sh-ring { inset: 2px; }`);
 });
 
-test("each group of colours fills its rows of four in the settings", () => {
-  const gradients = PALETTES.filter((p) => p.stops).length;
-  assert.equal(gradients % 4, 0);
-  assert.equal((PALETTES.length - gradients) % 4, 0);
-  assert.equal(new Set(PALETTES.map((p) => p.id)).size, PALETTES.length);
+test("no two colours share an id or a name", () => {
+  for (const key of ["id", "name"] as const) assert.equal(new Set(PALETTES.map((p) => p[key])).size, PALETTES.length);
 });
