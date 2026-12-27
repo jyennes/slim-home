@@ -213,8 +213,8 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
   const moves = settings.movingBackground && art && !curtain;
   const moving = moves && visible && !launching && !gameRunning();
   const palette = paletteOf(settings[paletteKey(settings.look)]);
-  /** The ring changes colour. Panorama stands still, as with the background. */
-  const tints = settings.movingColor && !!palette.stops && !curtain;
+  /** Colours travel round the ring of a gradient set. Not where covers are slanted: turning inside one costs too much. */
+  const tints = !!palette.stops && style !== "curtain" && !tilt;
   const tinting = tints && visible && !launching && !gameRunning();
   const wake = useRest(root, moving || tinting);
 

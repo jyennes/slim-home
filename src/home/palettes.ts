@@ -32,8 +32,6 @@ export const PALETTES: Palette[] = [
   { id: "violet", name: "Violet", shade: "12, 6, 25", glow: "78, 48, 146", panel: "48, 29, 88", accent: "200, 174, 255", onAccent: "20, 7, 46", ...dark },
   { id: "green", name: "Green", shade: "4, 11, 6", glow: "22, 84, 34", panel: "14, 50, 22", accent: "84, 198, 84", onAccent: "3, 18, 5", ...dark },
   { id: "amber", name: "Amber", shade: "12, 9, 4", glow: "104, 72, 20", panel: "58, 41, 14", accent: "240, 178, 50", onAccent: "28, 18, 2", ...dark },
-  { id: "rainbow", name: "Rainbow", shade: "9, 8, 16", glow: "64, 48, 112", panel: "36, 30, 58", accent: "196, 176, 255", onAccent: "14, 10, 26", ...dark,
-    stops: ["255, 122, 122", "255, 176, 84", "242, 224, 92", "104, 220, 132", "96, 196, 255", "178, 156, 255", "255, 140, 208"] },
   { id: "sunset", name: "Sunset", shade: "20, 7, 12", glow: "128, 44, 56", panel: "76, 26, 38", accent: "255, 158, 122", onAccent: "36, 8, 8", ...dark,
     stops: ["255, 206, 96", "255, 146, 96", "255, 128, 160", "214, 146, 255"] },
   { id: "ocean", name: "Ocean", shade: "4, 11, 20", glow: "20, 80, 122", panel: "13, 46, 70", accent: "104, 206, 244", onAccent: "3, 18, 30", ...dark,

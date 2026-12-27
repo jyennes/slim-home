@@ -6,7 +6,7 @@ import type { Settings } from "../settings";
 import { CURTAIN_PITCH } from "./curtain";
 import { PAGES, pageOf, slotOf } from "./grid";
 import { Icon } from "./icons";
-import { Cover, type TileItem } from "./parts";
+import { Cover, Ring, type TileItem } from "./parts";
 import { stackSpot, WALL, wallPlace, wallShift } from "./slices";
 import { u } from "./styles";
 
@@ -74,6 +74,7 @@ interface CardProps {
 export const Card = memo(function Card({ item, transform, layer, width, height, out, wide, after, selected, focused, onPress }: CardProps) {
   return (
     <div className="sh-tile" data-key={item.key} data-selected={selected} data-focus={focused} data-after={after} data-out={out} style={{ transform, zIndex: layer, width, height }} onClick={() => onPress(item.key)}>
+      {focused && <Ring />}
       <div className="pn-card">
         {item.game ? <Cover game={item.game} art={wide ? "banner" : "cover"} /> : <Icon name={item.icon ?? "library"} />}
       </div>

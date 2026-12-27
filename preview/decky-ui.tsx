@@ -93,6 +93,5 @@ export const gamepadContextMenuClasses = menuNames("m", "contextMenuItem", "cont
 export const mainMenuAppRunningClasses = names("r", "NavigationColumn", "AppColumn", "NavigationMenuItem", "Active");
 export const quickAccessMenuClasses = menuNames("q", "Tab", "QuickAccessMenu", "PanelSection", "PanelSectionRow", "PanelSectionTitle");
 export const pagedClasses = names("paged", "PagedSettingsDialog", "PagedSettingsDialog_PageListColumn", "PagedSettingsDialog_PageList", "PagedSettingsDialog_PageListItem", "Active");
-const sliderClasses = names("slider", "SliderTrack", "SliderNotchTick");
-export const findClassModule = (test: any) => [pagedClasses, sliderClasses].find(test);
+export const findClassModule = (test: any) => [pagedClasses].find(test);
 export const getGamepadNavigationTrees = () => (globalThis as any).navTrees;

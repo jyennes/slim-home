@@ -35,7 +35,7 @@ export function useRest(root: RefObject<HTMLElement | null>, moving: boolean): (
     if (!el || !moving) return;
     wake();
     const turn = ({ target, animationName }: AnimationEvent) => {
-      if (!/^sh-(drift|flow|tint)/.test(animationName) || Date.now() - last.current < IDLE_MS) return;
+      if (!/^sh-(drift|flow|turn)/.test(animationName) || Date.now() - last.current < IDLE_MS) return;
       const art = target as HTMLElement;
       art.style.animationPlayState = "paused";
       resting.current.add(art);

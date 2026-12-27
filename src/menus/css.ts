@@ -145,9 +145,9 @@ ${menu} ${c("PanelSectionTitle")} { color: rgba(255, 255, 255, .55) !important; 
 `;
 }
 
-/** Settings in Quick Access. Steam draws its switches and sliders; only their colour is ours. */
+/** Settings in Quick Access. Their switches and sliders are in `controlsCSS`. */
 function quickRows(classes: MenuClasses, palette: Palette): string {
-  const c = from(classes.dialog), quick = `[id="QuickAccess-Menu"]`, colour = tint(palette);
+  const c = from(classes.dialog), quick = `[id="QuickAccess-Menu"]`;
   // Rows end before the card's edge. Steam's own spacing does that where its sections can be found (see above).
   const inset = known(classes.quick, "PanelSectionRow") ? "" : `${quick} ${c("Field")} { --field-negative-horizontal-margin: 10px !important; }`;
   return `
@@ -156,35 +156,47 @@ ${quick} ${c("Field")}${c("HighlightOnFocus")} { border-radius: 11px !important;
 ${quick} ${c("Field")}${c("HighlightOnFocus")}:is(.gpfocus, .gpfocuswithin) { background: ${SOFT} !important; animation: none !important; transform: none !important; }
 ${quick} button.DialogButton { border-radius: 11px !important; }
 ${quick} button.DialogButton.gpfocus:not(.Primary, .Destructive, .Disabled, [disabled]) { background: ${fill(palette)} !important; color: rgb(${palette.onAccent}) !important; animation: none !important; }
-${colour ? `${quick} ${c("Toggle")}:not(${c("Disabled")}) ${c("ToggleRail")}::before { background: rgb(${colour}) !important; }
-${quick} ${from(classes.slider)("SliderTrack")} { --left-track-color: rgb(${colour}) !important; }` : ""}
 `;
 }
 
 /** On a side menu's window while it is open. Steam keeps both when they are closed, where nothing should move. */
 export const MOVING = "data-slim-home-moving";
-/** A gradient on Steam's switches and sliders, a little deeper for their white knobs. On a slider it belongs to the whole track, so more of
- * it shows as the slider goes up. When it moves, it goes there and back, so it has no seam. These parts are small, and are only drawn while a menu is open. */
-function gradientRows(classes: MenuClasses, { stops, accent }: Palette, moving: boolean): string {
-  if (!stops) return "";
-  const quick = `[id="QuickAccess-Menu"]`, c = from(classes.dialog), track = `${quick} ${from(classes.slider)("SliderTrack")}`, rail = `${quick} ${c("Toggle")}:not(${c("Disabled")}) ${c("ToggleRail")}`;
-  const paint = (colours: string[]) => `linear-gradient(90deg, ${colours.map((colour) => `rgb(${tint({ accent: colour }) ?? accent})`).join(", ")})`;
-  const move = (what: string, to: string) => `html[${MOVING}] ${what} { animation: ${to} 8s ease-in-out infinite alternate !important; }`;
+/**
+ * Steam's switches and sliders in the colour set, on every page and with or without floating menus. Newer Steam lists none of their class
+ * names, but a slider's track also has a plain one, and a switch is a checkbox that starts with two empty parts: its rail and its knob.
+ * A gradient belongs to a slider's whole track, so more of it shows as the slider goes up. It flows past in small steps, about 15 a second,
+ * as each one is drawn again. `side`: in a side menu's window, so only while that is open.
+ */
+export function controlsCSS(classes: MenuClasses, palette: Palette, side: boolean): string {
+  const { stops, accent } = palette, colour = tint(palette), c = from(classes.dialog);
+  if (!colour) return "";
+  // Steam's colour pickers draw tracks of their own.
+  const track = `:is(.SliderTrack, ${from(classes.slider)("SliderTrack")}):not([style*="--left-track-color"])`;
+  const rail = `:is([role="checkbox"]:has(> :first-child:empty + :empty) > :first-child, ${c("Toggle")} > ${c("ToggleRail")})`;
+  if (!stops) return `
+${track} { --left-track-color: rgb(${colour}) !important; }
+${rail}::before { background: rgb(${colour}) !important; }
+`;
+  // Back to the first colour at the end, so that it has no seam as it goes round.
+  const paint = `linear-gradient(90deg, ${[...stops, stops[0]].map((stop) => `rgb(${tint({ accent: stop }) ?? accent})`).join(", ")})`;
+  const open = side ? `html[${MOVING}] ` : "";
+  // Nothing here sets `background` or its position as important, which would win over the animation.
   return `
 ${track} { container-type: inline-size; }
-${track}::before { background: ${paint(stops)} 0 0 / ${moving ? 200 : 100}cqw 100% !important; }
-${rail}::before { background: ${paint(stops)} 0 0 / ${moving ? "200%" : "100%"} 100% !important; }
-${moving ? `${move(`${track}::before`, "slim-home-track")}
-${move(`${rail}::before`, "slim-home-rail")}
-@keyframes slim-home-track { to { background-position: -100cqw 0; } }
-@keyframes slim-home-rail { to { background-position: 100% 0; } }
-@media (prefers-reduced-motion: reduce) { :is(${track}, ${rail})::before { animation: none !important; } }` : ""}
+${track}::before { background-image: ${paint} !important; background-size: 100cqw 100% !important; }
+${rail}::before { background-image: ${paint} !important; background-size: 38px 100% !important; }
+@media (prefers-reduced-motion: no-preference) {
+  ${open}${track}::before { animation: slim-home-track 8s steps(120) infinite !important; }
+  ${open}${rail}::before { animation: slim-home-rail 8s steps(120) infinite !important; }
+}
+@keyframes slim-home-track { to { background-position: 100cqw 0; } }
+@keyframes slim-home-rail { to { background-position: 38px 0; } }
 `;
 }
 
 /** Both side menus. `own` is for a window that holds nothing else. */
-export const sidesCSS = (classes: MenuClasses, palette: Palette, own: boolean, moving = false): string =>
-  `${own ? CLEAR : ""}${steamMenu(classes, palette)}${quickAccess(classes, palette)}${quickRows(classes, palette)}${gradientRows(classes, palette, moving)}`;
+export const sidesCSS = (classes: MenuClasses, palette: Palette, own: boolean): string =>
+  `${own ? CLEAR : ""}${steamMenu(classes, palette)}${quickAccess(classes, palette)}${quickRows(classes, palette)}`;
 
 /** The list of pages in Steam's settings and in a game's properties. */
 export function settingsCSS(classes: MenuClasses, palette: Palette): string {

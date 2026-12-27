@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { deep, fill, gradientVars, secondRing } from "../src/home/gradient.ts";
+import { deep, fill, gradientVars, movingRing } from "../src/home/gradient.ts";
 import { PALETTES, PLAIN_COLOURS } from "../src/home/palettes.ts";
 
 const light = (rgb: string) => rgb.split(",").map((v) => +v / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
@@ -23,7 +23,7 @@ test("a plain colour stays as it was", () => {
   assert.deepEqual(gradientVars(plain), {});
 });
 
-test("the second ring has the shape of the first, in each style", () => {
+test("the moving ring has the shape of the still one, in each style", () => {
   const css = `.sh-tile::before { inset: 1px; }\n.sh-tile[data-focus=true]::before { opacity: 1; }\n.sh-art { inset: 0; }\n[data-style=noir] .sh-tile::before { inset: 2px; }`;
-  assert.equal(secondRing(css), `.sh-tile[data-focus=true]::after { inset: 1px; }\n[data-style=noir] .sh-tile[data-focus=true]::after { inset: 2px; }`);
+  assert.equal(movingRing(css), `.sh-tile > .sh-ring { inset: 1px; }\n[data-style=noir] .sh-tile > .sh-ring { inset: 2px; }`);
 });

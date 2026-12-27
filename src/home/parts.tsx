@@ -115,6 +115,9 @@ interface TileProps extends TileSpot {
   onPress: (key: string) => void;
 }
 
+/** The ring around the selected game while the colours of a gradient set travel round it (gradient.ts). Not drawn otherwise. */
+export const Ring = () => <i className="sh-ring"><b /></i>;
+
 export const Tile = memo(function Tile({ item, x, y = 0, w, h, turn, art, scale, selected, caption, badge, focused, onPress }: TileProps) {
   // Around the tile's middle, wherever its transform-origin is. Flat tiles list the same steps, or the turn could not be animated.
   const turned = turn === undefined ? "" : ` translateX(50%) perspective(calc(var(--u) * 900)) rotateY(${turn}deg) translateX(-50%)`;
@@ -128,6 +131,7 @@ export const Tile = memo(function Tile({ item, x, y = 0, w, h, turn, art, scale,
       style={{ transform: `translate3d(calc(var(--u) * ${x}), calc(var(--u) * ${y}), 0) scale(${scale})${turned}`, ...(w && { width: u(w), height: u(h ?? w) }) }}
       onClick={() => onPress(item.key)}
     >
+      {focused && <Ring />}
       <div className="sh-art">
         {item.game ? <Cover key={`${item.game.appid}${art}`} game={item.game} art={art} /> : art === "logo" ? <span>{item.label}</span> : <Icon name={item.icon ?? "library"} />}
         {caption && <div className="sh-caption">{caption}</div>}

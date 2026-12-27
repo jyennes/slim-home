@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { PALETTES } from "../src/home/palettes.ts";
-import { type MenuClasses, MOVING, optionsCSS, settingsCSS, sidesCSS, thinBarsCSS, tint } from "../src/menus/css.ts";
+import { controlsCSS, type MenuClasses, MOVING, optionsCSS, settingsCSS, sidesCSS, thinBarsCSS, tint } from "../src/menus/css.ts";
 
 const any = (skip?: string) => new Proxy({}, { get: (_, name) => (name === skip ? undefined : `c-${String(name)}`) }) as Record<string, string>;
 const classes = (skip?: string): MenuClasses => ({ context: any(skip), steam: any(skip), running: any(skip), quick: any(skip), dialog: any(skip), slider: any(skip), paged: any(skip) });
@@ -46,13 +46,19 @@ test("thin bars are Steam's own, and not the ones in Quick Access, which a float
   assert.match(sidesCSS(classes(), PALETTES[0], true), /\[id="header"\], \[id="Footer"\]\) \{ display: none/);
 });
 
-test("a gradient colour is on switches and sliders, and moves only when asked to, while a menu is open", () => {
-  const rainbow = PALETTES.find((p) => p.id === "rainbow")!;
-  const still = sidesCSS(classes(), rainbow, true), moving = sidesCSS(classes(), rainbow, true, true);
-  assert.match(still, /SliderTrack::before \{ background: linear-gradient/);
-  assert.match(still, /ToggleRail::before \{ background: linear-gradient/);
-  assert.doesNotMatch(still, /infinite/);
-  for (const rule of moving.split("\n").filter((line) => line.includes("infinite"))) assert.ok(rule.startsWith(`html[${MOVING}] `));
-  assert.match(moving, /infinite/);
-  assert.equal(sidesCSS(classes(), PALETTES[0], true), sidesCSS(classes(), PALETTES[0], true, true));
+test("switches and sliders take the colour without any of Steam's class names", () => {
+  const css = (id: string, side = true) => controlsCSS({} as MenuClasses, PALETTES.find((p) => p.id === id)!, side);
+  assert.match(css("green"), /\.SliderTrack.*--left-track-color: rgb/);
+  assert.match(css("green"), /\[role="checkbox"\].*::before \{ background: rgb/);
+  assert.equal(css("midnight"), "");
+  assert.match(css("sunset"), /SliderTrack.*::before \{ background-image: linear-gradient/);
+  assert.doesNotMatch(css("sunset"), /background(-position)?: [^;]*!important/, "wins over the animation");
+  assert.doesNotMatch(css("green") + css("sunset"), /undefined|NaN/);
+});
+
+test("a gradient moves in a side menu only while that is open", () => {
+  const css = (side: boolean) => controlsCSS(classes(), PALETTES.find((p) => p.stops)!, side).split("\n").filter((line) => line.includes("infinite"));
+  assert.equal(css(true).length, 2);
+  for (const rule of css(true)) assert.ok(rule.trim().startsWith(`html[${MOVING}] `));
+  for (const rule of css(false)) assert.ok(!rule.includes(MOVING));
 });

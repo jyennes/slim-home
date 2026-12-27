@@ -78,7 +78,7 @@ export function Panel() {
   // Decided when the panel opens, so nothing above moves while the controller is on it.
   const { update } = useUpdate();
   const [updateFirst] = useState(!!update);
-  const toggle = (key: "enabled" | "library" | "libraryWide" | "instantLaunch" | "clock24" | "cards" | "media" | "shortcuts" | "buttons" | "footer" | "thinBars" | "floatMenus" | "floatSides" | "floatOptions" | "gamePage" | "galleryAngled" | "lookButtons" | "movingBackground" | "movingColor" | "autoUpdate", label: string) => (
+  const toggle = (key: "enabled" | "library" | "libraryWide" | "instantLaunch" | "clock24" | "cards" | "media" | "shortcuts" | "buttons" | "footer" | "thinBars" | "floatMenus" | "floatSides" | "floatOptions" | "gamePage" | "galleryAngled" | "lookButtons" | "movingBackground" | "autoUpdate", label: string) => (
     <PanelSectionRow>
       <ToggleField label={label} checked={settings[key]} onChange={(on: boolean) => updateSettings({ [key]: on })} />
     </PanelSectionRow>
@@ -160,7 +160,6 @@ export function Panel() {
     <PanelSection title="Bars and menus">
       {toggle("lookButtons", "Style buttons on Home")}
       {toggle("movingBackground", "Moving background")}
-      {paletteOf(settings[colour]).stops && toggle("movingColor", "Moving color")}
       {toggle("footer", "Steam footer")}
       {toggle("thinBars", "Thin top and bottom bars")}
       {toggle("clock24", "24-hour clock")}
