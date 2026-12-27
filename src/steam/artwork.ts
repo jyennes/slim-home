@@ -52,19 +52,43 @@ export function artworkOf(game: Game): Artwork {
   return art;
 }
 
+/** Links that gave no image, so that they are not tried again each time a game is selected. */
+const broken = new Set<string>();
+/** The last images that were loaded, latest last. Holding on to them keeps them decoded, so they can be shown at once. */
+const loaded = new Map<string, HTMLImageElement>();
+/** The selected game and its neighbours, art and logo each, and some more. */
+const KEPT = 16;
+
 /** Forget looked-up art, so artwork the user just changed is picked up. */
-export const clearArtwork = () => cache.clear();
+export const clearArtwork = () => (cache.clear(), broken.clear(), loaded.clear());
+
+export const markBroken = (url: string) => void broken.add(url);
+/** The place of the first link that may work. Past the end when none does. */
+export const firstUsable = (urls: string[]) => {
+  const at = urls.findIndex((url) => !broken.has(url));
+  return at < 0 ? urls.length : at;
+};
+
+/** What `firstLoadable` would find, when that is known already: null for nothing, and undefined when it has yet to load. */
+export function readyImage(urls: string[]): string | null | undefined {
+  const url = urls[firstUsable(urls)];
+  return url === undefined ? null : loaded.has(url) ? url : undefined;
+}
 
 /** Load and decode the first working image, so showing it never flashes half-drawn. */
 export async function firstLoadable(urls: string[]): Promise<string | undefined> {
   for (const url of urls) {
-    const image = new Image();
-    image.src = url;
+    if (broken.has(url)) continue;
+    const image = loaded.get(url) ?? new Image();
+    if (!image.src) image.src = url;
     try {
       await image.decode();
+      loaded.delete(url);
+      loaded.set(url, image);
+      if (loaded.size > KEPT) loaded.delete(loaded.keys().next().value!);
       return url;
     } catch {
-      /* try the next one */
+      markBroken(url);
     }
   }
   return undefined;

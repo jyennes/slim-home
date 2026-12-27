@@ -13,7 +13,7 @@ export const CINEMA_STYLES: { data: Settings["cinemaStyle"]; label: string }[] =
   { data: "logos", label: "Logos" },
 ];
 export const MOSAIC_STYLES: { data: Settings["mosaicStyle"]; label: string }[] = [
-  { data: "mosaic", label: "Mosaic" },
+  { data: "mosaic", label: "iiSU" },
   { data: "showcase", label: "Showcase" },
   { data: "five", label: "Five" },
 ];

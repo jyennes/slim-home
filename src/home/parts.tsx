@@ -1,5 +1,5 @@
 import { memo, type ReactNode, useEffect, useRef, useState } from "react";
-import { artworkOf, firstLoadable } from "../steam/artwork";
+import { artworkOf, firstLoadable, firstUsable, markBroken, readyImage } from "../steam/artwork";
 import { achievementsOf, type Game } from "../steam/library";
 import * as format from "./format";
 import { Icon, IconName } from "./icons";
@@ -39,10 +39,10 @@ export interface TileSpot {
 /** "banner" is hero art without the logo. */
 export function Cover({ game, art = "cover" }: { game: Game; art?: TileSpot["art"] | "banner" }) {
   const cover = artworkOf(game)[art === "banner" ? "hero" : art];
-  const [attempt, setAttempt] = useState(0);
+  const [attempt, setAttempt] = useState(() => firstUsable(cover));
   if (art === "logo") return <Mark game={game} />;
   if (attempt >= cover.length) return <span>{game.name}</span>;
-  const image = <img src={cover[attempt]} alt="" decoding="async" onError={() => setAttempt(attempt + 1)} />;
+  const image = <img src={cover[attempt]} alt="" decoding="async" onError={() => (markBroken(cover[attempt]), setAttempt(attempt + 1))} />;
   return art === "hero" ? <>{image}<div className="ms-logo"><Logo game={game} /></div></> : image;
 }
 
@@ -133,8 +133,10 @@ function SoftArt({ url, tone, flow }: { url: string; tone: boolean; flow: boolea
   return flow ? <div className="sh-flow"><canvas ref={canvas} /><canvas ref={second} /></div> : <canvas ref={canvas} />;
 }
 
-/** Waits for the selection to settle, then fades the new art over the old once it is decoded. */
-export const Backdrop = memo(function Backdrop({ game, soft, flow = false }: { game?: Game; soft?: boolean | "tone"; flow?: boolean }) {
+const READY_MS = 50;
+
+/** Waits for the selection to settle, less so for art that is ready, then fades the new art over the old once it is decoded. */
+export const Backdrop = memo(function Backdrop({ game, soft, flow = false, wait = 150 }: { game?: Game; soft?: boolean | "tone"; flow?: boolean; wait?: number }) {
   const [layers, setLayers] = useState<{ key: number; id?: number; url?: string }[]>([]);
   const id = game?.appid;
   useEffect(() => {
@@ -149,7 +151,7 @@ export const Backdrop = memo(function Backdrop({ game, soft, flow = false }: { g
         return top && top.id === id ? old : [...old.slice(-2), { key: (top?.key ?? 0) + 1, id, url }];
       });
       cleanup = setTimeout(() => setLayers((old) => old.slice(-1)), 400);
-    }, 150);
+    }, game && readyImage(artworkOf(game).hero) ? Math.min(wait, READY_MS) : wait);
     return () => {
       cancelled = true;
       clearTimeout(settle);
@@ -180,12 +182,14 @@ export function GameFacts({ game }: { game: Game }) {
 export const Starting = () => <>Starting<span className="sh-dots"><i /><i /><i /></span></>;
 
 export function Logo({ game }: { game: Game }) {
-  const [url, setUrl] = useState<string | null>();
+  const [found, setFound] = useState<{ id: number; url: string | null }>();
   useEffect(() => {
     let cancelled = false;
-    void firstLoadable(artworkOf(game).logo).then((found) => !cancelled && setUrl(found ?? null));
+    void firstLoadable(artworkOf(game).logo).then((found) => !cancelled && setFound({ id: game.appid, url: found ?? null }));
     return () => void (cancelled = true);
   }, [game.appid]);
+  // A neighbour's is usually ready, and is then there in the same frame as the selection.
+  const url = found?.id === game.appid ? found.url : readyImage(artworkOf(game).logo);
   if (url) return <img src={url} alt={game.name} />;
   return url === null ? <div className="sh-title">{game.name}</div> : null;
 }
