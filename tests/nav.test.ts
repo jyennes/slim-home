@@ -155,5 +155,17 @@ test("a column of games has its buttons at the right", () => {
   assert.equal(run(["up"], play, c).zone, "top");
   assert.equal(run(["up", "down"], play, c).focus.games, "2");
   assert.equal(run(["up"], start, c).zone, "top");
-  assert.equal(run(["right"], start, { ...c, actionCount: 0 }).zone, "row");
+});
+test("a column with no buttons goes right to the top bar, and round", () => {
+  const move = (i: number, way: string) => (way === "down" ? wrap(i + 1, 4) : way === "up" ? wrap(i - 1, 4) : undefined);
+  const c: NavContext = { ...ctx, tabs: [], actionCount: 0, cardCount: 0, side: true, loop: true, grid: { move, page: () => undefined } };
+  const last = run(["up"], start, c);
+  assert.deepEqual([last.zone, last.focus.games], ["row", ctx.keys.games[3]]);
+  assert.equal(run(["down"], last, c).focus.games, ctx.keys.games[0]);
+  const top = run(["right"], last, c);
+  assert.deepEqual([top.zone, top.top, top.focus.games], ["top", 0, last.focus.games]);
+  assert.equal(run(["right"], top, c).top, 1);
+  for (const back of ["left", "down", "b"] as const) assert.equal(run([back], top, c).zone, "row");
+  assert.equal(run(["left"], last, c).zone, "row");
+  assert.equal(run(["right"], last, { ...c, topCount: 0 }).zone, "row");
 });

@@ -83,9 +83,10 @@ export function Panel() {
       <ToggleField label={label} checked={settings[key]} onChange={(on: boolean) => updateSettings({ [key]: on })} />
     </PanelSectionRow>
   );
+  // Every dropdown is under its label, as wide as the buttons. Inline, Steam fits each to its text, so no two match.
   const choice = (key: "libraryStyle" | "xboxBar" | "xboxBottom" | "cinemaStyle" | "cinemaBar" | "cinemaBottom" | "dockTheme" | "dockBackground" | "mosaicTheme" | "mosaicBackground" | "galleryLayout" | "galleryBackground" | "curtainStyle" | "curtainBar" | "frameBorder" | "gamePageStyle", label: string, choices: { data: string; label: string }[]) => (
     <PanelSectionRow>
-      <DropdownItem label={label} rgOptions={choices} selectedOption={settings[key]} onChange={(o) => updateSettings({ [key]: o.data })} />
+      <DropdownItem layout="below" label={label} rgOptions={choices} selectedOption={settings[key]} onChange={(o) => updateSettings({ [key]: o.data })} />
     </PanelSectionRow>
   );
   return (
@@ -100,12 +101,12 @@ export function Panel() {
     {settings.enabled && <>
     <PanelSection title="Look">
       <PanelSectionRow>
-        <DropdownItem label="Look" rgOptions={LOOKS} selectedOption={settings.look} onChange={(o) => updateSettings({ look: o.data })} />
+        <DropdownItem layout="below" label="Look" rgOptions={LOOKS} selectedOption={settings.look} onChange={(o) => updateSettings({ look: o.data })} />
       </PanelSectionRow>
       {dock && choice("dockTheme", "Theme", THEMES)}
       {mosaic && choice("mosaicTheme", "Theme", THEMES)}
       <PanelSectionRow>
-        <DropdownItem label="Color" rgOptions={COLOURS} selectedOption={paletteOf(settings[colour]).id} onChange={(o) => updateSettings({ [colour]: o.data })} />
+        <DropdownItem layout="below" label="Color" rgOptions={COLOURS} selectedOption={paletteOf(settings[colour]).id} onChange={(o) => updateSettings({ [colour]: o.data })} />
       </PanelSectionRow>
       {/* Options for this look only. Each look has just a few, so they are always shown. */}
       {xbox && choice("xboxBar", "Top bar", XBOX_BARS)}
@@ -131,10 +132,10 @@ export function Panel() {
     </PanelSection>
     <PanelSection title="Home">
       <PanelSectionRow>
-        <DropdownItem label="Games shown" rgOptions={SOURCES} selectedOption={settings.source} onChange={(o) => updateSettings({ source: o.data })} />
+        <DropdownItem layout="below" label="Games shown" rgOptions={SOURCES} selectedOption={settings.source} onChange={(o) => updateSettings({ source: o.data })} />
       </PanelSectionRow>
       <PanelSectionRow>
-        <DropdownItem label="Sort by" rgOptions={SORTS} selectedOption={settings.sort} onChange={(o) => updateSettings({ sort: o.data })} />
+        <DropdownItem layout="below" label="Sort by" rgOptions={SORTS} selectedOption={settings.sort} onChange={(o) => updateSettings({ sort: o.data })} />
       </PanelSectionRow>
     </PanelSection>
     <PanelSection title="Library">
@@ -143,7 +144,7 @@ export function Panel() {
       {settings.library && <>
         {choice("libraryStyle", "Style", LIBRARY_STYLES)}
         <PanelSectionRow>
-          <DropdownItem label="Sort by" rgOptions={SORTS} selectedOption={settings.librarySort ?? settings.sort} onChange={(o) => updateSettings({ librarySort: o.data })} />
+          <DropdownItem layout="below" label="Sort by" rgOptions={SORTS} selectedOption={settings.librarySort ?? settings.sort} onChange={(o) => updateSettings({ librarySort: o.data })} />
         </PanelSectionRow>
         {libraryStyleOf(settings) === "wall" && toggle("libraryWide", "Widen selected game")}
       </>}

@@ -64,7 +64,7 @@ function FullMenu({ overview, additionalActions }: any) {
 const SteamMenu = (props: any) => <FullMenu {...{ navigator: 0, instance: 0, ...props }} />;
 export const findVar = (test: any) => mode.has("steammenu") || mode.has("menucrash") ? [LibraryContextMenu, SteamMenu].find(test) : undefined;
 export const Router = { get MainRunningApp() { return (globalThis as any).runningGame; } };
-export const ButtonItem = ({ description, disabled, onClick, children }: any) => <div><button disabled={disabled} onClick={onClick}>{children}</button><p>{description}</p></div>;
+export const ButtonItem = ({ description, disabled, onClick, children }: any) => <div><button className="wide" disabled={disabled} onClick={onClick}>{children}</button><p>{description}</p></div>;
 export const DialogButton = ({ onOKActionDescription, ...rest }: any) => <button {...rest} />;
 export const Field = ({ children }: any) => <div>{children}</div>;
 export const ModalRoot = ({ children }: any) => <div className="menu">{children}</div>;
@@ -73,8 +73,8 @@ export const showModal = (modal: any) => showContextMenu(modal);
 export const PanelSection = ({ title, children }: any) => <section><h4>{title}</h4>{children}</section>;
 export const PanelSectionRow = ({ children }: any) => <div className="row">{children}</div>;
 export const ToggleField = ({ label, checked, onChange }: any) => <label>{label}<input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} /></label>;
-export const DropdownItem = ({ label, rgOptions, selectedOption, onChange }: any) => (
-  <label>{label}<select value={selectedOption} onChange={(e) => onChange(rgOptions.find((o: any) => o.data === e.target.value))}>{rgOptions.map((o: any) => <option key={o.data} value={o.data}>{o.label}</option>)}</select></label>
+export const DropdownItem = ({ layout, label, rgOptions, selectedOption, onChange }: any) => (
+  <label className={layout}>{label}<select value={selectedOption} onChange={(e) => onChange(rgOptions.find((o: any) => o.data === e.target.value))}>{rgOptions.map((o: any) => <option key={o.data} value={o.data}>{o.label}</option>)}</select></label>
 );
 
 // Steam's generated class names, as Decky lists them. ?renamed drops one, as a Steam update might.

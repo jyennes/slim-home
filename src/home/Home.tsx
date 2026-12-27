@@ -15,7 +15,7 @@ import { type Button, focusedIndex, LOOP_LEAST, NavContext, NavState, placesArou
 import { useRest } from "./moving";
 import { Backdrop, GameFacts, Logo, PS5_PITCH, ps5Spot, Starting, Tile, TileItem, TopItem } from "./parts";
 import { paletteKey, paletteOf, paletteVars } from "./palettes";
-import { CinemaInfo, CinemaProgress, cinemaPitch, cinemaRange, cinemaSpot } from "./cinema";
+import { ChapterName, CinemaInfo, CinemaProgress, cinemaPitch, cinemaRange, cinemaSpot } from "./cinema";
 import { CurtainInfo, curtainVars, Slice, WIDE_REACH } from "./curtain";
 import { Dock, DockCaption, DockName, DOCK_PITCH, DOCK_SHOWN, dockSpot } from "./dock";
 import { FRAME_PITCH, FrameBorder, frameRange, frameSpot, FrameStats } from "./frame";
@@ -101,7 +101,7 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
   const curtain = settings.look === "curtain";
   const style = styleOf(settings);
   const stack = style === "stack", tilt = style === "tilt", reel = style === "reel";
-  const premiere = style === "premiere";
+  const premiere = style === "premiere", chapter = style === "chapter";
   const frame = settings.look === "frame";
   const layout = settings.galleryLayout;
   const shelf = gallery && layout === "shelf";
@@ -173,7 +173,7 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
   const item = tiles[selected];
   if (shown) firstShown = scrollRow(firstShown, selected, tiles.length, shown);
   const open = { at: openAt(selected, tiles.length), width: openWidth(tiles.length) };
-  const loop = (shelf && tiles.length >= LOOP_LEAST) || (premiere && tiles.length >= LOOP_LEAST) || (stack && tiles.length > 1);
+  const loop = (shelf && tiles.length >= LOOP_LEAST) || ((premiere || chapter) && tiles.length >= LOOP_LEAST) || (stack && tiles.length > 1);
   if (loop) shelfAt = turnTo(shelfAt, selected, tiles.length);
   const leap = tilt && wallLeap(wallFrom, selected);
   wallFrom = selected;
@@ -184,7 +184,8 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
   /** Moving in the looks that are not one row. */
   const grid: NavContext["grid"] = mosaic ? { move: (index, way) => neighbourOf(index, way, tiles.length), page: (index, by) => turnPage(index, by, tiles.length) }
     : tilt ? { move: (index, way) => wallMove(index, way, tiles.length), page: (index, by) => jump(index, by * 8, tiles.length) }
-    : reel || frame ? { move: (index, way) => reelMove(index, way, tiles.length), page: (index, by) => jump(index, by * 5, tiles.length) }
+    : chapter && loop ? { move: (index, way) => (way === "down" ? wrap(index + 1, tiles.length) : way === "up" ? wrap(index - 1, tiles.length) : undefined), page: (index, by) => jump(index, by * 5, tiles.length) }
+    : reel || frame || chapter ? { move: (index, way) => reelMove(index, way, tiles.length), page: (index, by) => jump(index, by * 5, tiles.length) }
     : undefined;
 
   // ───── what buttons do ─────
@@ -222,7 +223,7 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
     dock: docked,
     loop,
     grid,
-    side: frame,
+    side: frame || chapter,
     actionCount: !(frame || (ps5 && settings.buttons)) ? 0 : game ? 2 : 1,
     cardCount: cards.length,
   };
@@ -266,7 +267,7 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
     tap({ zone: "row", focus: { ...remembered.focus, [remembered.tab]: next }, action: 0, card: 0 });
     return true;
   };
-  const swipe = useSwipe(root, { pitch, paged: mosaic, vertical: reel || frame, move });
+  const swipe = useSwipe(root, { pitch, paged: mosaic, vertical: reel || frame || chapter, move });
   const tap = (patch: Partial<NavState>) => {
     remembered = { ...remembered, ...patch };
     setNav(remembered);
@@ -364,6 +365,7 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
             const at = loop ? shelfAt : selected;
             return <Card key={`${nav.tab}:${tile.key}:${Math.floor(place / tiles.length)}`} item={tile} {...cardSpot(settings.curtainStyle, place, at, tiles.length)} wide={!tilt} after={place > at} selected={place === at} focused={place === at && nav.zone === "row"} onPress={tapTile} />;
           }
+          if (chapter) return <ChapterName key={`${nav.tab}:${tile.key}:${Math.floor(place / tiles.length)}`} item={tile} far={place - (loop ? shelfAt : selected)} badge={tile.game && statusOf(tile.game)} onPress={tapTile} />;
           if (curtain) return <Slice key={`${nav.tab}:${tile.key}`} item={tile} x={sliceAt(i, selected, tiles.length)} width={open.width} first={!i} selected={i === selected} near={Math.abs(i - selected) <= WIDE_REACH} focused={i === selected && nav.zone === "row"} onPress={tapTile} />;
           return (
             <Tile
@@ -401,7 +403,7 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
         {xbox && empty && <div className="xb-note">{empty}</div>}
         {library && cinema && <>
           {empty && <div className="cn-note">{empty}</div>}
-          <CinemaInfo style={settings.cinemaStyle} game={game} title={item.label} icon={item.icon} verb={verb} launching={launching} onPlay={() => activate(item)} />
+          <CinemaInfo style={settings.cinemaStyle} game={game} title={item.label} icon={item.icon} verb={verb} status={chapter && game ? statusOf(game) : undefined} focused={nav.zone === "row"} launching={launching} onPlay={() => activate(item)} />
           {bottom === "progress" && <CinemaProgress index={selected} count={tiles.length} loop={loop} onMove={(by) => { const next = tiles[loop ? wrap(selected + by, tiles.length) : selected + by]; if (next) tapTile(next.key); }} />}
         </>}
         {(xbox || docked || gallery || curtain) && launching && game && <div className="xb-launch">

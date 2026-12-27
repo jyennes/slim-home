@@ -9,6 +9,7 @@ export const CINEMA_STYLES: { data: Settings["cinemaStyle"]; label: string }[] =
   { data: "classic", label: "Classic" },
   { data: "noir", label: "Noir" },
   { data: "premiere", label: "Premiere" },
+  { data: "chapter", label: "Chapter" },
 ];
 export const CINEMA_BARS: { data: Settings["cinemaBar"]; label: string }[] = [
   ...XBOX_BARS,

@@ -35,8 +35,8 @@ export const Support = () => (
       <Field padding="none" childrenContainerWidth="max" inlineWrap="keep-inline" bottomSeparator="none">
         <Focusable flow-children="row" style={{ display: "flex", alignItems: "center", gap: 8 }}>
           <KofiIcon />
-          <DialogButton onClick={go.support} style={{ flex: 1, minWidth: 0, padding: 10, fontSize: 14 }}>Tip on Ko-fi</DialogButton>
-          <DialogButton onClick={showQr} aria-label="Show QR code" onOKActionDescription="Show QR code" style={{ display: "flex", flex: "none", justifyContent: "center", alignItems: "center", width: 40, minWidth: 0, padding: 10 }}><QrIcon /></DialogButton>
+          <DialogButton onClick={go.support} style={{ flex: 1, minWidth: 0, height: 40, padding: "0 10px" }}>Tip on Ko-fi</DialogButton>
+          <DialogButton onClick={showQr} aria-label="Show QR code" onOKActionDescription="Show QR code" style={{ display: "flex", flex: "none", justifyContent: "center", alignItems: "center", width: 40, height: 40, minWidth: 0, padding: 0 }}><QrIcon /></DialogButton>
         </Focusable>
       </Field>
     </PanelSectionRow>
