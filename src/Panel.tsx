@@ -75,6 +75,11 @@ function InstallUpdate() {
   );
 }
 
+/** Says why Steam's own is showing, if a part of ours failed. */
+const failure = (of: keyof typeof lastError, text: string) => lastError[of] && (
+  <PanelSectionRow><div style={{ fontSize: 12, color: "#ffb4a8" }}>{text} {lastError[of]}</div></PanelSectionRow>
+);
+
 export function Panel() {
   const settings = useSettings();
   const ps5 = settings.look === "ps5";
@@ -103,7 +108,7 @@ export function Panel() {
     <>
     <PanelSection>
       {toggle("enabled", "Use Slim Home")}
-      {lastError.home && <PanelSectionRow><div style={{ fontSize: 12, color: "#ffb4a8" }}>Showing Steam's home because Slim Home failed: {lastError.home}</div></PanelSectionRow>}
+      {failure("home", "Showing Steam's home because Slim Home failed:")}
       {/* A waiting update is worth seeing first. It is under Updates too, where a check finds it. */}
       {updateFirst && <InstallUpdate />}
     </PanelSection>
@@ -154,7 +159,7 @@ export function Panel() {
     </PanelSection>
     <PanelSection title="Library">
       {toggle("library", "Slim Home library")}
-      {settings.library && lastError.library && <PanelSectionRow><div style={{ fontSize: 12, color: "#ffb4a8" }}>Showing Steam's Library because ours failed: {lastError.library}</div></PanelSectionRow>}
+      {settings.library && failure("library", "Showing Steam's Library because ours failed:")}
       {settings.library && <>
         {choice("libraryStyle", "Style", LIBRARY_STYLES)}
         <PanelSectionRow>
@@ -167,6 +172,8 @@ export function Panel() {
       {toggle("instantLaunch", "Launch games instantly")}
       {toggle("gamePage", "Full-art game page")}
       {settings.gamePage && choice("gamePageStyle", "Game page style", GAME_PAGE_STYLES)}
+      {failure("gamePage", "Showing Steam's game page because ours failed:")}
+      {failure("launch", "The launch art over Steam's pages is off because it failed:")}
     </PanelSection>
     <PanelSection title="Bars and menus">
       {toggle("lookButtons", "Style buttons on Home")}
@@ -179,6 +186,7 @@ export function Panel() {
         {toggle("floatSides", "Sidebars")}
         {toggle("floatOptions", "Options menu")}
       </>}
+      {failure("menus", "Showing Steam's menus because ours failed:")}
     </PanelSection>
     <PanelSection title="Defaults">
       <PanelSectionRow>

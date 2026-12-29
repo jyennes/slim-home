@@ -4,7 +4,7 @@ import { PanelSlot, takeLibrary, takeOver } from "./handover";
 import { closeCover } from "./home/cover";
 import { Icon } from "./home/icons";
 import { SteamLaunch } from "./home/SteamLaunch";
-import { HomeSwitch } from "./HomeSwitch";
+import { guarded, HomeSwitch } from "./HomeSwitch";
 import { LibrarySwitch } from "./LibrarySwitch";
 import { Panel } from "./Panel";
 import { MenuStyles } from "./menus/Menus";
@@ -27,9 +27,9 @@ export default definePlugin(() => {
   };
   syncLibrary();
   const stopSettings = watchSettings(syncLibrary);
-  routerHook.addGlobalComponent(GAME_PAGE, GamePageStyle);
-  routerHook.addGlobalComponent(STEAM_LAUNCH, SteamLaunch);
-  routerHook.addGlobalComponent(MENUS, MenuStyles);
+  routerHook.addGlobalComponent(GAME_PAGE, guarded("gamePage", GamePageStyle));
+  routerHook.addGlobalComponent(STEAM_LAUNCH, guarded("launch", SteamLaunch));
+  routerHook.addGlobalComponent(MENUS, guarded("menus", MenuStyles));
   const stopUpdates = startUpdates();
   return {
     name: "Slim Home",

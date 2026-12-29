@@ -1,12 +1,13 @@
-import { Component, ReactNode, useEffect, useState } from "react";
+import { Component, type ComponentType, ReactNode, useEffect, useState } from "react";
 import { Home } from "./home/Home";
 import { useSettings } from "./settings";
 import { onHomePage, watchPage } from "./steam/shell";
 
-/** The last failure of each screen, shown in Quick Access so falling back to Steam's own is never a mystery. */
-export const lastError = { home: "", library: "" };
+/** The last failure of each screen or part, shown in Quick Access so falling back to Steam's own is never a mystery. */
+export const lastError = { home: "", library: "", gamePage: "", launch: "", menus: "" };
 
-export class Boundary extends Component<{ of: keyof typeof lastError; fallback: ReactNode; children: ReactNode }, { failed: boolean }> {
+/** Shows the fallback if what is inside fails. A new value for `retry` tries again. */
+export class Boundary extends Component<{ of: keyof typeof lastError; fallback: ReactNode; retry?: unknown; children: ReactNode }, { failed: boolean }> {
   state = { failed: false };
   static getDerivedStateFromError() {
     return { failed: true };
@@ -15,9 +16,20 @@ export class Boundary extends Component<{ of: keyof typeof lastError; fallback: 
     lastError[this.props.of] = error instanceof Error ? error.message : String(error);
     console.error("[Slim Home]", error);
   }
+  componentDidUpdate(before: { retry?: unknown }) {
+    if (!this.state.failed || before.retry === this.props.retry) return;
+    this.setState({ failed: false }, () => {
+      if (!this.state.failed) lastError[this.props.of] = "";
+    });
+  }
   render() {
     return this.state.failed ? this.props.fallback : this.props.children;
   }
+}
+
+/** A part that Decky always draws over Steam. If it fails, only that part goes, until a setting changes or Steam restarts. */
+export function guarded(of: keyof typeof lastError, Part: ComponentType): ComponentType {
+  return () => <Boundary of={of} fallback={null} retry={useSettings()}><Part /></Boundary>;
 }
 
 /** Shows our home in place of Steam's, or Steam's when ours is off, dismissed or broken. */
