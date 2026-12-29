@@ -125,6 +125,10 @@ To go back to Steam's Home, turn off **Use Slim Home**.
 >
 > Want to see a game's page before it starts? Turn off **Launch games instantly**.
 
+## 🧩 My other plugins
+
+- [DeckPalette](https://github.com/jyennes/deckpalette): color looks and screen effects for every game on your Steam Deck.
+
 ## ☕ Support
 
 Slim Home is free. If you enjoy it, a tip helps keep it going. Found a problem? [Open an issue](https://github.com/jyennes/slim-home/issues).
