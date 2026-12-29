@@ -8,6 +8,8 @@
 [![Steam Deck](https://img.shields.io/badge/Steam_Deck-Decky_plugin-1a9fff?style=for-the-badge&logo=steamdeck&logoColor=white)](https://decky.xyz)
 [![Tip on Ko-fi](https://img.shields.io/badge/Tip_on-Ko--fi-ff6433?style=for-the-badge&logo=kofi&logoColor=white)](https://ko-fi.com/jyennes)
 
+https://github.com/user-attachments/assets/261e8f13-4aaf-4183-8030-f4e25bffaa5d
+
 <img src="docs/home-ps5.jpg" alt="Slim Home in the PS5 look, with a row of games over full-screen art" width="820">
 
 </div>
