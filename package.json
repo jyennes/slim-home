@@ -3,6 +3,11 @@
   "version": "1.0.3",
   "description": "A fast, minimal console-style home screen for Steam Deck.",
   "license": "GPL-3.0-only",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jyennes/slim-home.git"
+  },
+  "homepage": "https://github.com/jyennes/slim-home",
   "type": "module",
   "private": true,
   "scripts": {
