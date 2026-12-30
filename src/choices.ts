@@ -11,6 +11,7 @@ export const CINEMA_STYLES: { data: Settings["cinemaStyle"]; label: string }[] =
   { data: "premiere", label: "Premiere" },
   { data: "chapter", label: "Chapter" },
   { data: "logos", label: "Logos" },
+  { data: "slant", label: "Slant" },
 ];
 export const MOSAIC_STYLES: { data: Settings["mosaicStyle"]; label: string }[] = [
   { data: "mosaic", label: "iiSU" },

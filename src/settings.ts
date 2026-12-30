@@ -27,8 +27,8 @@ export interface Settings {
   xboxBar: "xbox" | "text";
   /** Under the row in the Xbox look: cards, the selected game's name and facts, or hours and achievements under each game. */
   xboxBottom: "cards" | "details" | "stats" | "none";
-  /** The Cinema look: a big title beside covers ("classic"), black with the art coming out of it ("noir"), centred ("premiere"), or names ("chapter") or logos ("logos") in place of covers. */
-  cinemaStyle: "classic" | "noir" | "premiere" | "chapter" | "logos";
+  /** The Cinema look: a big title beside covers ("classic"), black with the art coming out of it ("noir"), centred ("premiere"), or names ("chapter") or logos ("logos") in place of covers, or slanted wide tiles ("slant"). */
+  cinemaStyle: "classic" | "noir" | "premiere" | "chapter" | "logos" | "slant";
   /** The Cinema look can use any of the other looks' top bars, or none. */
   cinemaBar: "xbox" | "text" | "ps5" | "none";
   /** Under the cards in the Cinema look: arrows, a bar and the game's number, or nothing. */

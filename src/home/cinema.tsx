@@ -1,7 +1,7 @@
 // The Cinema look: the selected game fills the screen, with a big title at the left. At the right is its card, then the games
 // after it. It has four more styles: Noir, black with the art coming out of it and small covers along the bottom, and Premiere, with
 // everything centred over wide cards. In Chapter the games are names above and below the selected one's logo,
-// and in Logos they are a row of logos. Home.tsx does the work; this is only layout.
+// and in Logos they are a row of logos. Slant has a row of slanted wide tiles, with the art clear above it. Home.tsx does the work; this is only layout.
 import { memo } from "react";
 import type { Settings } from "../settings";
 import { achievementsOf, type Game } from "../steam/library";
@@ -21,8 +21,10 @@ const PREMIERE = { width: 256, height: 120, scale: 0.8, pitch: 226, apart: 20 };
 const CHAPTER = { top: -93, logo: 116, height: 225, name: 44, pitch: 48, gap: 20, reach: 2 };
 /** Logos. The row stands still while the selection moves along it, so `shown` is how many whole ones fit. */
 const LOGOS = { left: 48, small: 160, pitch: 176, shown: 6 };
+/** Slant. `degrees` is how far tiles lean, and `lean` how much further right their top is than their bottom. With that much more width, the whole store banner fits. */
+const SLANT = { width: 312, height: 158, scale: 0.8, pitch: 260, apart: 40, degrees: 12, lean: 34 };
 /** Units from one card to the next. */
-export const cinemaPitch = (style: Style) => ({ classic: PITCH, noir: NOIR.pitch, premiere: PREMIERE.pitch, chapter: 80, logos: LOGOS.pitch })[style];
+export const cinemaPitch = (style: Style) => ({ classic: PITCH, noir: NOIR.pitch, premiere: PREMIERE.pitch, chapter: 80, logos: LOGOS.pitch, slant: SLANT.pitch })[style];
 /** Whole logos that fit in the row that stands still. In the other styles the row moves, so they have no such number. */
 export const cinemaShown = (style: Style) => (style === "logos" ? LOGOS.shown : 0);
 const TITLE_WIDTH = 490;
@@ -32,19 +34,20 @@ const SLOTS = 4;
 /** The selected game is in the first place. Those before it leave to the left. */
 const slotX = (slot: number) => CARD.left + slot * PITCH + (slot > 0 ? CARD.big - CARD.small : 0);
 
-/** In Premiere the row can go round, so places are counted without wrapping. `first` is the first logo that shows. */
+/** In Premiere and Slant the row can go round, so places are counted without wrapping. `first` is the first logo that shows. */
 export function cinemaSpot(style: Style, place: number, at: number, first: number): TileSpot {
   const far = place - at;
   if (style === "logos") return { x: LOGOS.left + (place - first) * LOGOS.pitch + (far > 0 ? MARK.width - LOGOS.small : 0), scale: far ? LOGOS.small / MARK.width : 1, art: "logo" };
   if (style === "noir") return { x: NOIR.left + far * NOIR.pitch + (far > 0 ? 24 : 0), scale: far ? NOIR.scale : 1 };
-  if (style === "premiere") {
-    const { width, height, pitch, apart } = PREMIERE, scale = far ? PREMIERE.scale : 1;
+  if (style === "premiere" || style === "slant") {
+    // Slanted tiles lean around their middles, so with those in line the gaps between them are even.
+    const row = style === "slant" ? SLANT : PREMIERE, { width, height, pitch, apart } = row, scale = far ? row.scale : 1;
     return { x: 640 + far * pitch + Math.sign(far) * apart - (width * scale) / 2, y: (height * (scale - 1)) / 2, scale, art: "wide" };
   }
   return { x: slotX(far), scale: far ? SMALL : 1 };
 }
 /** The games to draw: those on screen, and one ready to slide in at each side. */
-export const cinemaRange = (style: Style, selected: number) => (style === "premiere" ? [selected - 4, selected + 4] : [selected - 1, selected + (style === "noir" ? 12 : SLOTS)]);
+export const cinemaRange = (style: Style, selected: number) => (style === "premiere" || style === "slant" ? [selected - 4, selected + 4] : [selected - 1, selected + (style === "noir" ? 12 : SLOTS)]);
 
 /** Names in Chapter, two at each side of the selected game and one more ready to come in. The selected one gives way to its logo. */
 export const ChapterName = memo(function ChapterName({ item, far, badge, onPress }: { item: TileItem; far: number; badge?: string; onPress: (key: string) => void }) {
@@ -118,6 +121,7 @@ const noir = ".sh-stage[data-style=noir]";
 const premiere = ".sh-stage[data-style=premiere]";
 const chapter = ".sh-stage[data-style=chapter]";
 const logos = ".sh-stage[data-style=logos]";
+const slant = ".sh-stage[data-style=slant]";
 
 export const CINEMA_CSS = `
 /* Steam's footer covers the bottom 60 units. Everything else is measured up from here. */
@@ -159,10 +163,10 @@ export const CINEMA_CSS = `
 
 /* What the newer styles share: the game's logo, and a filled Play button. */
 .cn-info .sh-logo { height: ${u(130)}; }
-:is(${noir}, ${premiere}, ${chapter}, ${logos}) .cn-details { min-height: ${u(27)}; font-size: ${u(19)}; line-height: ${u(27)}; color: var(--sh-text); }
-:is(${noir}, ${premiere}, ${chapter}, ${logos}) .cn-play { gap: ${u(4)}; height: ${u(52)}; padding: 0 ${u(32)} 0 ${u(18)}; border-radius: ${u(26)}; background: var(--sh-fill, var(--sh-focus)); color: var(--sh-on-fill, var(--sh-on-focus)); }
-:is(${noir}, ${premiere}, ${chapter}, ${logos}) .cn-play i { width: ${u(30)}; background: none; color: inherit; }
-:is(${noir}, ${premiere}, ${chapter}, ${logos}) .cn-play span { min-width: 0; padding: 0; border: 0; background: none; font-size: ${u(20)}; font-weight: 700; }
+:is(${noir}, ${premiere}, ${chapter}, ${logos}, ${slant}) .cn-details { min-height: ${u(27)}; font-size: ${u(19)}; line-height: ${u(27)}; color: var(--sh-text); }
+:is(${noir}, ${premiere}, ${chapter}, ${logos}, ${slant}) .cn-play { gap: ${u(4)}; height: ${u(52)}; padding: 0 ${u(32)} 0 ${u(18)}; border-radius: ${u(26)}; background: var(--sh-fill, var(--sh-focus)); color: var(--sh-on-fill, var(--sh-on-focus)); }
+:is(${noir}, ${premiere}, ${chapter}, ${logos}, ${slant}) .cn-play i { width: ${u(30)}; background: none; color: inherit; }
+:is(${noir}, ${premiere}, ${chapter}, ${logos}, ${slant}) .cn-play span { min-width: 0; padding: 0; border: 0; background: none; font-size: ${u(20)}; font-weight: 700; }
 
 /* Noir. The art is at the right, and the shade is black over its edges, so none of the screen under it is lit. */
 ${noir} { --sh-shade: 0, 0, 0; --sh-glow: 34, 36, 42; background: #000; }
@@ -231,4 +235,22 @@ ${logos} .cn-details { margin-top: 0; }
 ${logos} .cn-play { margin-top: ${u(18)}; }
 ${logos} .cn-details .sh-badge { position: static; display: inline-block; margin-right: ${u(12)}; text-shadow: none; }
 ${logos} .cn-progress { left: ${u(69)}; }
+
+/* Slant. The shade is only at the left and the bottom, so the rest of the art stays bright. Tiles are cut at a slant with what is in
+ * them set upright again, so nothing in .sh-art may animate: the edge would need a mask on every frame. The dimming is beside it. */
+${slant} .sh-shade { background: linear-gradient(90deg, rgba(var(--sh-shade), .78), rgba(var(--sh-shade), .5) ${u(330)}, transparent ${u(700)}), linear-gradient(180deg, rgba(var(--sh-shade), .55), transparent 20%, transparent 52%, rgba(var(--sh-shade), .8) 84%, rgba(var(--sh-shade), .95)); }
+${slant} .sh-tile { width: ${u(SLANT.width)}; height: ${u(SLANT.height)}; border-radius: ${u(16)}; }
+${slant} .sh-row .sh-tile { opacity: 1; pointer-events: auto; }
+${slant} .sh-tile::before { border-radius: ${u(21)}; border-width: ${u(4)}; transform: skewX(-${SLANT.degrees}deg); }
+${slant} .sh-tile::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: rgba(var(--sh-shade), .36); transform: skewX(-${SLANT.degrees}deg); transition: opacity .2s; }
+${slant} .sh-tile[data-selected=true]::after { opacity: 0; }
+${slant} .sh-art { position: relative; transform: skewX(-${SLANT.degrees}deg); }
+${slant} .sh-art > * { transform: skewX(${SLANT.degrees}deg); }
+${slant} .sh-art img { position: absolute; top: 0; left: ${u(-SLANT.lean / 2)}; width: calc(100% + ${u(SLANT.lean)}); max-width: none; object-position: 50% 50%; }
+${slant} .sh-art span { padding: 0 ${u(30)}; font-size: ${u(26)}; font-weight: 600; }
+/* In from the corner, which leans away. */
+${slant} .sh-tile .sh-badge { left: ${u(SLANT.lean / 2)}; }
+${slant} :is(.cn-info, .sh-hub) { right: auto; bottom: calc(var(--cn-low) + ${u(SLANT.height + 36)}); width: ${u(560)}; }
+${slant} .sh-logo { width: ${u(440)}; }
+${slant} .cn-progress { left: ${u(69)}; }
 `;

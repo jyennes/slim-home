@@ -110,7 +110,7 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
   /** The size of the tiles can be changed with the controller. */
   const zooms = mosaic && style === "grid";
   const stack = style === "stack", tilt = style === "tilt", reel = style === "reel", edge = style === "edge";
-  const premiere = style === "premiere", chapter = style === "chapter", logos = style === "logos";
+  const premiere = style === "premiere", chapter = style === "chapter", logos = style === "logos", slant = style === "slant";
   const frame = settings.look === "frame";
   const layout = settings.galleryLayout;
   const shelf = gallery && layout === "shelf";
@@ -183,7 +183,7 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
   const item = tiles[selected];
   if (shown) firstShown = scrollRow(firstShown, selected, tiles.length, shown);
   const open = { at: openAt(selected, tiles.length), width: openWidth(tiles.length) };
-  const loop = (shelf && tiles.length >= LOOP_LEAST) || ((premiere || chapter) && tiles.length >= LOOP_LEAST) || (stack && tiles.length > 1);
+  const loop = (shelf && tiles.length >= LOOP_LEAST) || ((premiere || chapter || slant) && tiles.length >= LOOP_LEAST) || (stack && tiles.length > 1);
   if (loop) shelfAt = turnTo(shelfAt, selected, tiles.length);
   /** The selected place, which in a row that goes round is counted without wrapping. */
   const at = loop ? shelfAt : selected;
@@ -214,7 +214,7 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
   const moving = moves && visible && !launching && !gameRunning();
   const palette = paletteOf(settings[paletteKey(settings.look)]);
   /** Colours travel round the ring of a gradient set. Not where covers are slanted: turning inside one costs too much. */
-  const tints = !!palette.stops && style !== "curtain" && !tilt;
+  const tints = !!palette.stops && style !== "curtain" && !tilt && !slant;
   const tinting = tints && visible && !launching && !gameRunning();
   const wake = useRest(root, moving || tinting);
 
