@@ -6,7 +6,7 @@ import { PALETTES } from "../src/home/palettes.ts";
 const any = (skip?: string) => new Proxy({}, { get: (_, name) => (name === skip ? undefined : `c-${String(name)}`) }) as Record<string, string>;
 const classes = (skip?: string): SteamClasses => ({ page: any(skip), header: any(skip), play: any(skip), basic: any(skip), action: any(skip) });
 const WORDS = { controller: "Controller", manage: 'Say "hi" \\' };
-const LOOKS = ["ps5", "xbox", "cinema", "dock", "mosaic", "gallery", "curtain", "frame"] as const;
+const LOOKS = ["ps5", "xbox", "cinema", "dock", "mosaic", "curtain", "list"] as const;
 
 test("every colour set makes complete styles", () => {
   for (const palette of PALETTES) for (const look of LOOKS) for (const menu of [undefined, WORDS]) {

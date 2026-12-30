@@ -51,14 +51,13 @@ test("pages turn one at a time and stop at the ends", () => {
 test("the other styles move to the tile alongside too", () => {
   assert.equal(neighbourOf(4, "right", 30, "showcase"), 15);
   assert.equal(neighbourOf(7, "down", 30, "showcase"), 12);
-  assert.equal(neighbourOf(0, "right", 30, "edge"), 1);
   assert.equal(neighbourOf(0, "right", 30, "five"), 1);
   assert.equal(neighbourOf(1, "down", 30, "five"), 3);
   assert.equal(neighbourOf(4, "right", 30, "five"), 8);
 });
 test("only this page and the ones beside it are drawn", () => {
-  assert.deepEqual(pageRange("edge", 0), [0, 24]);
-  assert.deepEqual(pageRange("edge", 25), [10, 54]);
+  assert.deepEqual(pageRange("mosaic", 0), [0, 22]);
+  assert.deepEqual(pageRange("mosaic", 23), [10, 48]);
 });
 test("zooming goes one size at a time and stops at both ends", () => {
   assert.equal(zoomBy("large", -1), "medium");

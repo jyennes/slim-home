@@ -1,6 +1,6 @@
-// The Frame look: the art is in a large rounded window, with a border that takes its colour. The games are a column of small tiles
+// The Frame style of the List look: the art is in a large rounded window, with a border that takes its colour. The games are a column of small tiles
 // at the left, and what is known of the selected one is in the window. Home.tsx does the work; this is only layout, with the
-// PS5 look's top bar, logo and buttons moved into the window. Sizes are in u() units.
+// top bar and the PS5 look's logo and buttons moved into the window. Sizes are in u() units.
 import { achievementsOf, type Game } from "../steam/library";
 import * as format from "./format";
 import { Backdrop, type TileSpot } from "./parts";

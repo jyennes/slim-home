@@ -14,10 +14,11 @@ export function GamePageStyle() {
   const settings = useSettings();
   const { enabled, gamePage, gamePageStyle, look } = settings;
   const palette = settings[paletteKey(look)];
+  const low = (look === "cinema" && ["shelf", "banner"].includes(settings.cinemaStyle)) || undefined;
   const css = useMemo(() => {
     const words = gamePageStyle === "menu" ? { controller: word("#AppDetails_SectionTitle_Controller", "Controller"), manage: word("#GameAction_Manage", "Manage") } : undefined;
-    return gamePageCSS(classes, paletteOf(palette), look, words);
-  }, [palette, look, gamePageStyle]);
+    return gamePageCSS(classes, paletteOf(palette), look, words, low);
+  }, [palette, look, gamePageStyle, low]);
   // Steam may keep a game page around under others, and its side menus need the footer.
   const onGamePage = useOnGamePage();
   const menuOpen = useSideMenuOpen() && !floating(settings).floatSides;

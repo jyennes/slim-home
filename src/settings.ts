@@ -2,7 +2,7 @@ import { useSyncExternalStore } from "react";
 
 export interface Settings {
   enabled: boolean;
-  look: "ps5" | "xbox" | "cinema" | "dock" | "mosaic" | "gallery" | "curtain" | "frame";
+  look: "ps5" | "xbox" | "cinema" | "dock" | "mosaic" | "curtain" | "list";
   source: "installed" | "all" | "favorites";
   sort: "recent" | "name" | "playtime";
   /** Our Library, in place of Steam's. */
@@ -27,10 +27,14 @@ export interface Settings {
   xboxBar: "xbox" | "text";
   /** Under the row in the Xbox look: cards, the selected game's name and facts, or hours and achievements under each game. */
   xboxBottom: "cards" | "details" | "stats" | "none";
-  /** The Cinema look: a big title beside covers ("classic"), black with the art coming out of it ("noir"), centred ("premiere"), or names ("chapter") or logos ("logos") in place of covers, or slanted wide tiles ("slant"). */
-  cinemaStyle: "classic" | "noir" | "premiere" | "chapter" | "logos" | "slant";
-  /** The Cinema look can use any of the other looks' top bars, or none. */
-  cinemaBar: "xbox" | "text" | "ps5" | "none";
+  /** The Cinema look: a big title beside covers ("classic"), black with the art coming out of it ("noir"), large covers with the selected one in the middle ("shelf"), covers along the bottom ("banner"), centred ("premiere"), slanted wide tiles ("slant"), or logos in place of covers ("logos"). */
+  cinemaStyle: "classic" | "noir" | "shelf" | "banner" | "premiere" | "slant" | "logos";
+  /** The Cinema look can use any of the other looks' top bars, a simple one of its own, or none. */
+  cinemaBar: "xbox" | "text" | "ps5" | "simple" | "none";
+  /** The art behind every style but Noir, which is black. */
+  cinemaBackground: "sharp" | "blurred";
+  /** Covers beside the selected one are turned towards it, in the styles with upright covers. */
+  cinemaAngled: boolean;
   /** Under the cards in the Cinema look: arrows, a bar and the game's number, or nothing. */
   cinemaBottom: "progress" | "none";
   /** Colours of everything but the games in the Dock look. OLED is black, so those pixels are off. */
@@ -47,17 +51,18 @@ export interface Settings {
   mosaicTheme: "light" | "dark" | "oled";
   /** Behind the tiles in the Mosaic look, in any theme: paper (dotted, but plain black in OLED), or the selected game's art. */
   mosaicBackground: "plain" | "blurred" | "sharp";
-  /** The Gallery look: the selected game in the middle, or covers along the bottom under sharp art. */
-  galleryLayout: "shelf" | "banner";
-  /** The art behind the shelf. In the banner it is always sharp. */
-  galleryBackground: "blurred" | "sharp";
-  /** Covers beside the selected one are turned towards it. */
-  galleryAngled: boolean;
-  /** The Panorama look: big art, in one of five ways to go through it. In code it has the name of its first style, Curtain. */
-  curtainStyle: "curtain" | "stack" | "tilt" | "reel" | "edge";
+  /** The Panorama look: big art, in one of four ways to go through it. In code it has the name of its first style, Curtain. */
+  curtainStyle: "curtain" | "stack" | "tilt" | "reel";
   /** The Panorama look's top bar: a few words, round buttons, or none. */
   curtainBar: "text" | "xbox" | "none";
-  /** Around the window in the Frame look: the main colour of the art, or the colour set. */
+  /** The List look goes up and down: small tiles beside a window with the art ("frame"), or names ("chapter"). */
+  listStyle: "frame" | "chapter";
+  listBar: Settings["cinemaBar"];
+  /** The art behind the names in Chapter. In Frame the art is the window. */
+  listBackground: Settings["cinemaBackground"];
+  /** Under the names in Chapter. */
+  listBottom: Settings["cinemaBottom"];
+  /** Around the window in the Frame style: the main colour of the art, or the colour set. */
   frameBorder: "art" | "color";
   /** Buttons in Home's top bar or dock that change the look's style and background, in every look that has them. */
   lookButtons: boolean;
@@ -84,9 +89,8 @@ export interface Settings {
   cinemaPalette: string;
   dockPalette: string;
   mosaicPalette: string;
-  galleryPalette: string;
   curtainPalette: string;
-  framePalette: string;
+  listPalette: string;
   autoUpdate: boolean;
   /** Offer test versions too. Unset until chosen, or until a test version is installed. */
   testVersions?: boolean;
@@ -116,6 +120,8 @@ export const DEFAULTS: Settings = {
   xboxBottom: "cards",
   cinemaStyle: "classic",
   cinemaBar: "xbox",
+  cinemaBackground: "sharp",
+  cinemaAngled: true,
   cinemaBottom: "none",
   dockTheme: "dark",
   dockBackground: "sharp",
@@ -124,11 +130,12 @@ export const DEFAULTS: Settings = {
   mosaicFinish: "paper",
   mosaicTheme: "light",
   mosaicBackground: "plain",
-  galleryLayout: "shelf",
-  galleryBackground: "blurred",
-  galleryAngled: true,
   curtainStyle: "curtain",
   curtainBar: "text",
+  listStyle: "frame",
+  listBar: "ps5",
+  listBackground: "sharp",
+  listBottom: "none",
   frameBorder: "art",
   lookButtons: true,
   movingBackground: false,
@@ -145,9 +152,8 @@ export const DEFAULTS: Settings = {
   cinemaPalette: "amber",
   dockPalette: "midnight",
   mosaicPalette: "violet",
-  galleryPalette: "midnight",
   curtainPalette: "midnight",
-  framePalette: "midnight",
+  listPalette: "midnight",
   autoUpdate: true,
 };
 
@@ -155,12 +161,11 @@ export const DEFAULTS: Settings = {
 export const LOOK_SETTINGS: Record<Settings["look"], (keyof Settings)[]> = {
   ps5: ["palette", "media", "shortcuts", "buttons", "cards"],
   xbox: ["xboxPalette", "xboxBar", "xboxBottom"],
-  cinema: ["cinemaPalette", "cinemaStyle", "cinemaBar", "cinemaBottom"],
+  cinema: ["cinemaPalette", "cinemaStyle", "cinemaBar", "cinemaBackground", "cinemaAngled", "cinemaBottom"],
   dock: ["dockPalette", "dockTheme", "dockBackground"],
   mosaic: ["mosaicPalette", "mosaicStyle", "mosaicZoom", "mosaicFinish", "mosaicTheme", "mosaicBackground"],
-  gallery: ["galleryPalette", "galleryLayout", "galleryBackground", "galleryAngled"],
   curtain: ["curtainPalette", "curtainStyle", "curtainBar"],
-  frame: ["framePalette", "frameBorder"],
+  list: ["listPalette", "listStyle", "listBar", "listBackground", "listBottom", "frameBorder"],
 };
 
 export const lookDefaults = (look: Settings["look"]): Partial<Settings> => Object.fromEntries(LOOK_SETTINGS[look].map((key) => [key, DEFAULTS[key]]));
@@ -180,7 +185,7 @@ const listeners = new Set<() => void>();
 let current: Settings = read();
 
 /** Fills in what is missing, and keeps choices made in older versions. */
-export function upgrade({ hints, xboxCards, tileStats, cinemaProgress, ...saved }: Record<string, any>): Settings {
+export function upgrade({ hints, xboxCards, tileStats, cinemaProgress, galleryLayout, galleryBackground, galleryAngled, galleryPalette, framePalette, ...saved }: Record<string, any>): Settings {
   // The first test versions of 0.8.0 called the Cinema look "showcase".
   if (saved.look === "showcase") saved.look = "cinema";
   if (saved.showcasePalette) saved.cinemaPalette ??= saved.showcasePalette;
@@ -199,14 +204,26 @@ export function upgrade({ hints, xboxCards, tileStats, cinemaProgress, ...saved 
     saved.dockTheme ??= saved.dockBackground === "art" ? "dark" : saved.dockBackground;
     saved.dockBackground = saved.dockBackground === "art" ? "sharp" : "plain";
   }
-  // Two styles changed looks after 1.0.2-beta.5: Logos went from Gallery to Cinema, and Edge from Mosaic to Panorama. Whoever has one on Home keeps it.
-  if (saved.galleryLayout === "logos") {
-    if (saved.look === "gallery") Object.assign(saved, { look: "cinema", cinemaStyle: "logos" });
-    delete saved.galleryLayout;
-  }
+  // Logos went from Gallery to Cinema after 1.0.2-beta.5. Whoever has it on Home keeps it.
+  if (galleryLayout === "logos" && saved.look === "gallery") Object.assign(saved, { look: "cinema", cinemaStyle: "logos" });
+  // Edge, first in Mosaic and then in Panorama, is gone since 1.0.3-beta.5. Panorama's first style takes its place.
   if (saved.mosaicStyle === "edge") {
-    if (saved.look === "mosaic") Object.assign(saved, { look: "curtain", curtainStyle: "edge" });
+    if (saved.look === "mosaic") Object.assign(saved, { look: "curtain", curtainStyle: "curtain" });
     delete saved.mosaicStyle;
+  }
+  if (saved.curtainStyle === "edge") delete saved.curtainStyle;
+  // After 1.0.3-beta.5 the Gallery look (Spotlight) became two styles of Cinema, and Frame became List, with Cinema's Chapter.
+  // Whoever has one on Home keeps all of it, with the colour and bar it had. What was chosen for a look that is not on gives way.
+  if (saved.look === "gallery") {
+    const banner = galleryLayout === "banner";
+    Object.assign(saved, { look: "cinema", cinemaStyle: banner ? "banner" : "shelf", cinemaBar: "simple", cinemaBottom: "none", cinemaBackground: banner ? "sharp" : galleryBackground ?? "blurred", cinemaAngled: galleryAngled ?? true, cinemaPalette: galleryPalette ?? "midnight" });
+  }
+  if (saved.look === "frame") Object.assign(saved, { look: "list", listStyle: "frame" });
+  if (framePalette) saved.listPalette ??= framePalette;
+  if (saved.cinemaStyle === "chapter") {
+    const { cinemaPalette = DEFAULTS.cinemaPalette, cinemaBar = DEFAULTS.cinemaBar, cinemaBottom = DEFAULTS.cinemaBottom } = saved;
+    if (saved.look === "cinema") Object.assign(saved, { look: "list", listStyle: "chapter", listPalette: cinemaPalette, listBar: cinemaBar, listBottom: cinemaBottom });
+    delete saved.cinemaStyle;
   }
   // 0.8.0-beta.15 had a switch for each menu, all off, and none for the whole.
   if (saved.floatMenus === undefined && "floatSides" in saved) {

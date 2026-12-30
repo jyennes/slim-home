@@ -1,19 +1,22 @@
 // The Cinema look: the selected game fills the screen, with a big title at the left. At the right is its card, then the games
 // after it. It has four more styles: Noir, black with the art coming out of it and small covers along the bottom, and Premiere, with
-// everything centred over wide cards. In Chapter the games are names above and below the selected one's logo,
-// and in Logos they are a row of logos. Slant has a row of slanted wide tiles, with the art clear above it. Home.tsx does the work; this is only layout.
+// everything centred over wide cards. Chapter, which is in the List look, is made of the same parts: there the games are names above and below the selected one's logo,
+// and in Logos they are a row of logos. Slant has a row of slanted wide tiles, with the art clear above it. Shelf and Banner are in gallery.tsx. Home.tsx does the work; this is only layout.
 import { memo } from "react";
 import type { Settings } from "../settings";
 import { achievementsOf, type Game } from "../steam/library";
 import * as format from "./format";
 import { Icon, type IconName } from "./icons";
+import { turnOf } from "./gallery";
 import { MARK } from "./marks";
 import { Logo, Starting, type TileItem, type TileSpot } from "./parts";
 import { u } from "./styles";
 
 const CARD = { big: 210, small: 176, height: 315, gap: 20, left: 600 };
 const SMALL = CARD.small / CARD.big;
-type Style = Settings["cinemaStyle"];
+/** Those in this file. */
+export type CinemaStyle = Exclude<Settings["cinemaStyle"], "shelf" | "banner"> | "chapter";
+type Style = CinemaStyle;
 const PITCH = CARD.small + CARD.gap;
 const NOIR = { width: 112, height: 168, scale: 0.8, left: 69, pitch: 106 };
 const PREMIERE = { width: 256, height: 120, scale: 0.8, pitch: 226, apart: 20 };
@@ -35,16 +38,16 @@ const SLOTS = 4;
 const slotX = (slot: number) => CARD.left + slot * PITCH + (slot > 0 ? CARD.big - CARD.small : 0);
 
 /** In Premiere and Slant the row can go round, so places are counted without wrapping. `first` is the first logo that shows. */
-export function cinemaSpot(style: Style, place: number, at: number, first: number): TileSpot {
+export function cinemaSpot(style: Style, place: number, at: number, first: number, angled: boolean): TileSpot {
   const far = place - at;
   if (style === "logos") return { x: LOGOS.left + (place - first) * LOGOS.pitch + (far > 0 ? MARK.width - LOGOS.small : 0), scale: far ? LOGOS.small / MARK.width : 1, art: "logo" };
-  if (style === "noir") return { x: NOIR.left + far * NOIR.pitch + (far > 0 ? 24 : 0), scale: far ? NOIR.scale : 1 };
+  if (style === "noir") return { x: NOIR.left + far * NOIR.pitch + (far > 0 ? 24 : 0), scale: far ? NOIR.scale : 1, turn: turnOf(place, at, angled) };
   if (style === "premiere" || style === "slant") {
     // Slanted tiles lean around their middles, so with those in line the gaps between them are even.
     const row = style === "slant" ? SLANT : PREMIERE, { width, height, pitch, apart } = row, scale = far ? row.scale : 1;
     return { x: 640 + far * pitch + Math.sign(far) * apart - (width * scale) / 2, y: (height * (scale - 1)) / 2, scale, art: "wide" };
   }
-  return { x: slotX(far), scale: far ? SMALL : 1 };
+  return { x: slotX(far), scale: far ? SMALL : 1, turn: turnOf(place, at, angled) };
 }
 /** The games to draw: those on screen, and one ready to slide in at each side. */
 export const cinemaRange = (style: Style, selected: number) => (style === "premiere" || style === "slant" ? [selected - 4, selected + 4] : [selected - 1, selected + (style === "noir" ? 12 : SLOTS)]);
@@ -123,14 +126,31 @@ const chapter = ".sh-stage[data-style=chapter]";
 const logos = ".sh-stage[data-style=logos]";
 const slant = ".sh-stage[data-style=slant]";
 
-export const CINEMA_CSS = `
+/** For every style of the Cinema look, and Chapter: where the bottom is, what can be there, and blurred art. */
+export const CINEMA_BASE_CSS = `
 /* Steam's footer covers the bottom 60 units. Everything else is measured up from here. */
 .sh-stage { --cn-base: ${u(82)}; --cn-low: calc(var(--cn-base) + ${u(68)}); }
 .sh-stage[data-footer=false] { --cn-base: ${u(46)}; }
 .sh-stage[data-bottom=none] { --cn-low: var(--cn-base); }
 
+.cn-progress { position: absolute; left: ${u(CARD.left)}; right: ${u(69)}; bottom: var(--cn-base); height: ${u(46)}; display: flex; align-items: center; gap: ${u(12)}; }
+.cn-arrow { flex: none; width: ${u(46)}; height: ${u(46)}; border-radius: 50%; display: grid; place-items: center; border: ${u(2)} solid rgba(255,255,255,.4); background: rgba(var(--sh-shade), .45); }
+.cn-arrow[data-off=true] { opacity: .35; }
+.cn-arrow svg { width: ${u(22)}; height: ${u(22)}; }
+.cn-line { flex: 1; height: ${u(3)}; margin: 0 ${u(12)}; border-radius: ${u(2)}; background: rgba(255,255,255,.28); overflow: hidden; }
+.cn-line i { display: block; height: 100%; background: var(--sh-fill, var(--sh-focus)); transform-origin: 0 0; transition: ${slide}; }
+.cn-progress b { min-width: ${u(52)}; text-align: right; font-size: ${u(38)}; font-weight: 700; font-variant-numeric: tabular-nums; ${shadow} }
+
+/* The blurred art is over the sharp art and under the shade, and fades to show the sharp art when a game starts. */
+.cn-soft { position: absolute; inset: 0; transition: opacity .3s; }
+.cn-soft canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; animation: sh-in .25s ease-out both; }
+.cn-soft::after { content: ""; position: absolute; inset: 0; background: rgba(var(--sh-shade), .3); }
+.sh-stage[data-launching=true] .cn-soft { opacity: 0; }
+`;
+
+export const CINEMA_CSS = `
 .sh-row[data-away=true] { opacity: 1; }
-.sh-tile { top: auto; bottom: var(--cn-low); width: ${u(CARD.big)}; height: ${u(CARD.height)}; border-radius: ${u(14)}; transform-origin: 0 100%;
+.sh-tile { top: auto; bottom: var(--cn-low); width: ${u(CARD.big)}; height: ${u(CARD.height)}; border-radius: ${u(14)}; transform-origin: 0 100%; --sh-mid: 50%;
   opacity: 0; pointer-events: none; transition: ${slide}, opacity .15s; }
 /* The selected card and those after it. Cards before it have left. */
 .sh-tile[data-selected=true], .sh-tile[data-selected=true] ~ .sh-tile { opacity: 1; pointer-events: auto; }
@@ -152,14 +172,6 @@ export const CINEMA_CSS = `
   background: rgba(var(--sh-shade), .45); font-size: ${u(19)}; font-weight: 600; }
 
 .cn-note { position: absolute; left: ${u(69)}; top: ${u(124)}; font-size: ${u(20)}; ${shadow} }
-
-.cn-progress { position: absolute; left: ${u(CARD.left)}; right: ${u(69)}; bottom: var(--cn-base); height: ${u(46)}; display: flex; align-items: center; gap: ${u(12)}; }
-.cn-arrow { flex: none; width: ${u(46)}; height: ${u(46)}; border-radius: 50%; display: grid; place-items: center; border: ${u(2)} solid rgba(255,255,255,.4); background: rgba(var(--sh-shade), .45); }
-.cn-arrow[data-off=true] { opacity: .35; }
-.cn-arrow svg { width: ${u(22)}; height: ${u(22)}; }
-.cn-line { flex: 1; height: ${u(3)}; margin: 0 ${u(12)}; border-radius: ${u(2)}; background: rgba(255,255,255,.28); overflow: hidden; }
-.cn-line i { display: block; height: 100%; background: var(--sh-fill, var(--sh-focus)); transform-origin: 0 0; transition: ${slide}; }
-.cn-progress b { min-width: ${u(52)}; text-align: right; font-size: ${u(38)}; font-weight: 700; font-variant-numeric: tabular-nums; ${shadow} }
 
 /* What the newer styles share: the game's logo, and a filled Play button. */
 .cn-info .sh-logo { height: ${u(130)}; }

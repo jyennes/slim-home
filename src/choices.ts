@@ -8,10 +8,15 @@ export const XBOX_BARS: { data: Settings["xboxBar"]; label: string }[] = [
 export const CINEMA_STYLES: { data: Settings["cinemaStyle"]; label: string }[] = [
   { data: "classic", label: "Classic" },
   { data: "noir", label: "Noir" },
+  { data: "shelf", label: "Shelf" },
+  { data: "banner", label: "Banner" },
   { data: "premiere", label: "Premiere" },
-  { data: "chapter", label: "Chapter" },
-  { data: "logos", label: "Logos" },
   { data: "slant", label: "Slant" },
+  { data: "logos", label: "Logos" },
+];
+export const LIST_STYLES: { data: Settings["listStyle"]; label: string }[] = [
+  { data: "frame", label: "Frame" },
+  { data: "chapter", label: "Chapter" },
 ];
 export const MOSAIC_STYLES: { data: Settings["mosaicStyle"]; label: string }[] = [
   { data: "mosaic", label: "iiSU" },
@@ -29,9 +34,11 @@ export const MOSAIC_FINISHES: { data: Settings["mosaicFinish"]; label: string }[
   { data: "paper", label: "Paper" },
   { data: "soft", label: "Soft" },
 ];
+/** Also for the List look, as are the two below. */
 export const CINEMA_BARS: { data: Settings["cinemaBar"]; label: string }[] = [
   ...XBOX_BARS,
   { data: "ps5", label: "PS5" },
+  { data: "simple", label: "Simple" },
   { data: "none", label: "None" },
 ];
 export const CURTAIN_STYLES: { data: Settings["curtainStyle"]; label: string }[] = [
@@ -39,7 +46,6 @@ export const CURTAIN_STYLES: { data: Settings["curtainStyle"]; label: string }[]
   { data: "stack", label: "Stack" },
   { data: "tilt", label: "Tilt" },
   { data: "reel", label: "Reel" },
-  { data: "edge", label: "Edge" },
 ];
 export const CURTAIN_BARS: { data: Settings["curtainBar"]; label: string }[] = [
   ...XBOX_BARS,
@@ -51,6 +57,16 @@ export const XBOX_BOTTOMS: { data: Settings["xboxBottom"]; label: string }[] = [
   { data: "stats", label: "Stats under games" },
   { data: "none", label: "None" },
 ];
+export const CINEMA_BACKGROUNDS: { data: Settings["cinemaBackground"]; label: string }[] = [
+  { data: "sharp", label: "Sharp art" },
+  { data: "blurred", label: "Blurred art" },
+];
+/** What only some styles have, for the settings and Home alike. */
+export const hasBackground = (style: string) => style !== "noir" && style !== "frame";
+export const hasAngle = (style: string) => ["classic", "noir", "shelf", "banner"].includes(style);
+/** The selected cover is so tall in Shelf that nothing fits under its name. */
+export const hasBottom = (style: string) => style !== "shelf" && style !== "frame";
+
 export const CINEMA_BOTTOMS: { data: Settings["cinemaBottom"]; label: string }[] = [
   { data: "progress", label: "Progress bar" },
   { data: "none", label: "None" },
@@ -75,16 +91,6 @@ export const THEMES: { data: Settings["dockTheme"]; label: string }[] = [
 ];
 export const BACKGROUNDS: { data: Settings["dockBackground"]; label: string }[] = [
   { data: "plain", label: "Plain" },
-  { data: "blurred", label: "Blurred art" },
-  { data: "sharp", label: "Sharp art" },
-];
-
-export const GALLERY_LAYOUTS: { data: Settings["galleryLayout"]; label: string }[] = [
-  { data: "shelf", label: "Shelf" },
-  { data: "banner", label: "Banner" },
-];
-
-export const GALLERY_BACKGROUNDS: { data: Settings["galleryBackground"]; label: string }[] = [
   { data: "blurred", label: "Blurred art" },
   { data: "sharp", label: "Sharp art" },
 ];

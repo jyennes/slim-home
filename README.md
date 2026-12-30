@@ -14,8 +14,8 @@
 
 ## ✨ Features
 
-- 🎮 **Eight looks:** PS5, Xbox, Cinema, Switch Dock, Tiile U, Spotlight, Panorama and Frame, each with its own layout and 16 colors, half of them gradients that move. Switch Dock and Tiile U also have light, dark and OLED themes.
-- 🎨 **More styles inside them:** Panorama comes as Curtain, Stack, Tilt, Reel or Edge, Cinema as Classic, Noir, Premiere, Chapter, Logos or Slant, Tiile U as iiSU, Showcase, Five or Grid, and Spotlight as Shelf or Banner.
+- 🎮 **Seven looks:** PS5, Xbox, Cinema, Switch Dock, Tiile U, Panorama and List, each with its own layout and 16 colors, half of them gradients that move. Switch Dock and Tiile U also have light, dark and OLED themes.
+- 🎨 **More styles inside them:** Panorama comes as Curtain, Stack, Tilt or Reel, Cinema as Classic, Noir, Shelf, Banner, Premiere, Slant or Logos, Tiile U as iiSU, Showcase, Five or Grid, and List as Frame or Chapter. Cinema and List also let you pick the top bar and, in most styles, sharp or blurred art.
 - 🔍 **A grid that zooms:** in Tiile U's Grid style, L2 shows more games and R2 makes them larger, from 10 to 36 on a page. Tiile U also has a Soft finish, with a smooth background and raised bars.
 - 🚀 **Full-screen launch art:** the game's art and logo stay up while it starts, in place of Steam's loading screen. It works for **non-Steam games** too, and wherever you press Play.
 - 📚 **Slim Home library (optional):** all your games in place of Steam's Library, Steam and non-Steam together. Choose a Wall of covers, pages of Tiles that match Tiile U, or a List with big art. Left on Match look, it is Tiles with Tiile U and the Wall with every other look. It has tabs for Great on Deck, Favorites, Collections, Non-Steam and All games.
@@ -48,11 +48,11 @@ All taken on a Steam Deck.
   </tr>
   <tr>
     <td align="center"><img src="docs/home-tiile-u.jpg" alt="Home in the Tiile U look, with its light theme"><br><b>Tiile U</b></td>
-    <td align="center"><img src="docs/home-spotlight.jpg" alt="Home in the Spotlight look"><br><b>Spotlight</b></td>
+    <td align="center"><img src="docs/home-spotlight.jpg" alt="Cinema look, Shelf style, with large covers"><br><b>Cinema: Shelf</b></td>
   </tr>
   <tr>
     <td width="50%" align="center"><img src="docs/home-panorama-curtain.jpg" alt="Home in the Panorama look, Curtain style, with slanted slices of game art"><br><b>Panorama: Curtain</b></td>
-    <td width="50%" align="center"><img src="docs/home-frame.jpg" alt="Home in the Frame look, with art in a rounded window and games down the left"><br><b>Frame</b></td>
+    <td width="50%" align="center"><img src="docs/home-frame.jpg" alt="List look, Frame style, with art in a rounded window and games down the left"><br><b>List: Frame</b></td>
   </tr>
   <tr>
     <td align="center"><img src="docs/library.jpg" alt="The Wall library, on its Favorites tab"><br><b>Library: Wall</b></td>
@@ -145,7 +145,7 @@ Slim Home is its own code, but these projects gave it ideas:
 
 - [ThemeHub](https://github.com/Kaal31/benderthemes) by Kaal31, a Decky plugin: the PS5 look.
 - [iiSU](https://github.com/iisu-network/iiSU), a launcher for Android handhelds: the Tiile U look and its iiSU style.
-- [Float](https://github.com/andrefgneves/float) by andrefgneves, a CSS Loader theme: the Spotlight look and the floating menus.
+- [Float](https://github.com/andrefgneves/float) by andrefgneves, a CSS Loader theme: Cinema's Shelf and Banner styles, and the floating menus.
 - [Spindeck](https://github.com/justinca92/spindeck) by justinca92, a Decky plugin: the trackpad wheel.
 
 ## 📄 License

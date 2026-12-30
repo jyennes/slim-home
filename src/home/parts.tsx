@@ -20,6 +20,9 @@ export interface TileItem {
 export interface TopItem {
   icon: IconName;
   label: string;
+  /** For buttons that change a setting, whose label is long: what it is, and what it is on now. A bar of words shows the second only while it is selected. */
+  name?: string;
+  value?: string;
   open: () => void;
 }
 
@@ -119,8 +122,8 @@ interface TileProps extends TileSpot {
 export const Ring = () => <i className="sh-ring"><b /></i>;
 
 export const Tile = memo(function Tile({ item, x, y = 0, w, h, turn, art, scale, selected, caption, badge, focused, onPress }: TileProps) {
-  // Around the tile's middle, wherever its transform-origin is. Flat tiles list the same steps, or the turn could not be animated.
-  const turned = turn === undefined ? "" : ` translateX(50%) perspective(calc(var(--u) * 900)) rotateY(${turn}deg) translateX(-50%)`;
+  // Around the tile's middle, wherever its transform-origin is: --sh-mid is how far up that is from there. Flat tiles list the same steps, or the turn could not be animated.
+  const turned = turn === undefined ? "" : ` translate(50%, calc(var(--sh-mid, 0%) * -1)) perspective(calc(var(--u) * 900)) rotateY(${turn}deg) translate(-50%, var(--sh-mid, 0%))`;
   return (
     <div
       className="sh-tile"

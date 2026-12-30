@@ -40,9 +40,9 @@ export function XboxTop({ profile, items, text, focused, children }: TopProps) {
         {profile?.avatar && <img className="xb-avatar" src={profile.avatar} alt="" />}
         {profile && <span className="xb-name">{profile.name}</span>}
       </div>
-      {items.map(({ icon, label, open }, i) => (
+      {items.map(({ icon, label, name, value, open }, i) => (
         <div key={icon} className={text ? "xb-word" : "xb-button"} role="button" aria-label={label} data-focus={focused === i} onClick={open}>
-          {text ? label : <><Icon name={icon} /><span>{label}</span></>}
+          {text ? <>{name ?? label}{value && <span>{value}</span>}</> : <><Icon name={icon} /><span>{label}</span></>}
         </div>
       ))}
       <div className="xb-side" data-end="true">{children}</div>
@@ -78,8 +78,11 @@ export const TOP_CSS = `
 /* As words: at the right, beside the battery and clock. */
 .sh-top[data-text=true] { gap: ${u(4)}; }
 .sh-top[data-text=true] .xb-side[data-end=true] { flex: none; margin-left: ${u(20)}; }
-.xb-word { flex: none; padding: 0 ${u(22)}; border-radius: ${u(17)}; font-size: ${u(19)}; line-height: ${u(34)}; color: var(--sh-dim); text-shadow: 0 ${u(1)} ${u(4)} #000; }
-.xb-word[data-focus=true] { background: rgba(128, 132, 142, .5); color: var(--sh-text); }`;
+.xb-word { position: relative; flex: none; padding: 0 ${u(22)}; border-radius: ${u(17)}; font-size: ${u(19)}; line-height: ${u(34)}; color: var(--sh-dim); text-shadow: 0 ${u(1)} ${u(4)} #000; }
+.xb-word[data-focus=true] { background: rgba(128, 132, 142, .5); color: var(--sh-text); }
+/* What a button that changes the look is on now. Under it, so that the bar never gets wider. */
+.xb-word span { position: absolute; top: ${u(42)}; left: 50%; transform: translateX(-50%); font-size: ${u(18)}; line-height: ${u(22)}; white-space: nowrap; opacity: 0; }
+.xb-word[data-focus=true] span { opacity: 1; }`;
 
 export const XBOX_CSS = `
 .sh-shade { background: linear-gradient(180deg, rgba(var(--sh-shade), .78), transparent 26%, transparent 48%, rgba(var(--sh-shade), .82)); }

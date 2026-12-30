@@ -72,7 +72,7 @@ export const DOCK_ICONS = [["#1779ba", "#7cc8ff"], ["#c2410c", "#ffab7a"], ["#0f
 export const paletteOf = (id: string): Palette => PALETTES.find((p) => p.id === id) ?? PALETTES[0];
 
 /** Each look remembers its own colour. */
-export const paletteKey = (look: Settings["look"]) => (({ ps5: "palette", xbox: "xboxPalette", cinema: "cinemaPalette", dock: "dockPalette", mosaic: "mosaicPalette", gallery: "galleryPalette", curtain: "curtainPalette", frame: "framePalette" }) as const)[look] ?? "palette";
+export const paletteKey = (look: Settings["look"]) => (({ ps5: "palette", xbox: "xboxPalette", cinema: "cinemaPalette", dock: "dockPalette", mosaic: "mosaicPalette", curtain: "curtainPalette", list: "listPalette" }) as const)[look] ?? "palette";
 
 export const paletteVars = (p: Palette) =>
   ({

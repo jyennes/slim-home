@@ -1,7 +1,7 @@
-// The Gallery look: portrait covers and little else. "shelf" keeps the selected game in the middle, over its art, and goes round
+// Two styles of the Cinema look, with large portrait covers and little else (they were a look of their own, Gallery), and the simple
+// top bar, which every style can have. "shelf" keeps the selected game in the middle, over its art, and goes round
 // so that there are games at both sides.
 // "banner" has the art sharp, with the covers along the bottom. Home.tsx does the work; this is only layout. Sizes are in u() units.
-import type { Settings } from "../settings";
 import type { Battery } from "../steam/hooks";
 import type { Game } from "../steam/library";
 import type { Profile } from "../steam/profile";
@@ -10,7 +10,8 @@ import { Icon } from "./icons";
 import type { TileSpot, TopItem } from "./parts";
 import { u } from "./styles";
 
-type Layout = Settings["galleryLayout"];
+type Layout = "shelf" | "banner";
+export const isGallery = (style: string): style is Layout => style === "shelf" || style === "banner";
 
 const SHELF = { big: 224, small: 208, gap: 18 };
 const BANNER = { big: 164, small: 152, gap: 13, left: 48 };
@@ -27,11 +28,13 @@ export const SHELF_REACH = 4;
 
 /** Degrees. The outer edge of a cover is the near one. */
 const TURN = 20;
+/** How far a cover is turned towards the selected one, in every style with upright covers. */
+export const turnOf = (index: number, selected: number, angled: boolean) => (angled ? Math.sign(selected - index) * TURN : undefined);
 
 export function gallerySpot(layout: Layout, index: number, selected: number, first: number, angled: boolean): TileSpot {
   const { big, small } = SIZES[layout];
   const start = layout === "shelf" ? 640 - big / 2 + (index - selected) * galleryPitch(layout) : BANNER.left + (index - first) * galleryPitch(layout);
-  return { x: start + (index > selected ? big - small : 0), scale: index === selected ? 1 : small / big, turn: angled ? Math.sign(selected - index) * TURN : undefined };
+  return { x: start + (index > selected ? big - small : 0), scale: index === selected ? 1 : small / big, turn: turnOf(index, selected, angled) };
 }
 
 interface BarProps {
@@ -86,10 +89,11 @@ export function GalleryInfo({ game, title, note }: { game?: Game; title: string;
   );
 }
 
-const shelf = ".sh-stage[data-layout=shelf]";
-const banner = ".sh-stage[data-layout=banner]";
+const shelf = ".sh-stage[data-style=shelf]";
+const banner = ".sh-stage[data-style=banner]";
 
-export const GALLERY_CSS = `
+/** The simple top bar. */
+export const SIMPLE_CSS = `
 .sh-top { top: ${u(18)}; left: ${u(24)}; right: ${u(24)}; height: ${u(52)}; gap: ${u(8)}; font-size: ${u(24)}; font-weight: 600; font-variant-numeric: tabular-nums; text-shadow: 0 ${u(1)} ${u(5)} rgba(0,0,0,.6); }
 .gl-me { flex: none; width: ${u(48)}; height: ${u(48)}; margin: 0 ${u(18)} 0 ${u(3)}; border-radius: ${u(6)}; object-fit: cover; box-shadow: 0 0 0 ${u(3)} var(--sh-focus), 0 ${u(3)} ${u(12)} rgba(0,0,0,.5); }
 .gl-button { position: relative; flex: none; width: ${u(44)}; height: ${u(44)}; border-radius: 50%; display: grid; place-items: center; }
@@ -102,20 +106,23 @@ export const GALLERY_CSS = `
 .gl-button:last-child span { left: auto; right: 0; transform: none; }
 .gl-battery { flex: none; display: flex; align-items: center; gap: ${u(8)}; margin-left: ${u(12)}; }
 .gl-battery svg { width: ${u(34)}; height: ${u(18)}; }
+`;
 
+export const GALLERY_CSS = `
 .sh-shade { background: linear-gradient(180deg, rgba(var(--sh-shade), .5), transparent 20%, transparent 40%, rgba(var(--sh-shade), .88) 68%, rgb(var(--sh-shade))); }
 /* Sharp art on the shelf: darker behind the row, so that the covers stand out. */
 ${shelf} .sh-shade { background: linear-gradient(180deg, rgba(var(--sh-shade), .5), rgba(var(--sh-shade), .3) 25%, rgba(var(--sh-shade), .4) 55%, rgba(var(--sh-shade), .9) 80%, rgb(var(--sh-shade))); }
-/* The blurred art is over the sharp art, and fades to show it when a game starts. */
-.gl-soft { position: absolute; inset: 0; transition: opacity .3s; }
-.gl-soft canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; animation: sh-in .25s ease-out both; }
-.gl-soft::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(var(--sh-shade), .6), rgba(var(--sh-shade), .42) 45%, rgba(var(--sh-shade), .78)); }
-.sh-stage[data-launching=true] .gl-soft { opacity: 0; }
+/* Blurred art has a lighter shade of its own on the shelf, where nothing is written at the left. */
+${shelf} .cn-soft::after { background: linear-gradient(180deg, rgba(var(--sh-shade), .6), rgba(var(--sh-shade), .42) 45%, rgba(var(--sh-shade), .78)); }
+${shelf} .sh-shade { transition: opacity .3s; }
+${shelf}[data-covered=true][data-launching=false] .sh-shade { opacity: 0; }
 
 /* Measured up from the bottom of the screen. Steam's footer covers the last 60 units. */
 ${shelf} { --gl-tiles: calc(50cqh - ${u(160)}); --gl-width: ${u(SHELF.big)}; --gl-height: ${u(tall(SHELF.big))}; }
 ${banner} { --gl-tiles: ${u(78)}; --gl-width: ${u(BANNER.big)}; --gl-height: ${u(tall(BANNER.big))}; }
 ${banner}[data-footer=false] { --gl-tiles: ${u(36)}; }
+${banner}[data-bottom=progress] { --gl-tiles: var(--cn-low); }
+${banner} .cn-progress { left: ${u(BANNER.left)}; right: ${u(BANNER.left)}; }
 .sh-tile { top: auto; bottom: var(--gl-tiles); width: var(--gl-width); height: var(--gl-height); border-radius: ${u(16)}; transform-origin: 0 50%; }
 ${banner} .sh-tile { border-radius: ${u(12)}; }
 .sh-tile::before { inset: ${u(-3)}; border-radius: ${u(19)}; z-index: 1; }

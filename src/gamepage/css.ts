@@ -24,7 +24,7 @@ export interface MenuWords {
 }
 
 /** Returns no styles at all if Steam renamed anything used here: its normal page beats half a layout. */
-export function gamePageCSS(classes: SteamClasses, palette: Palette, look: Settings["look"], menu?: MenuWords): string {
+export function gamePageCSS(classes: SteamClasses, palette: Palette, look: Settings["look"], menu?: MenuWords, low = look === "xbox" || look === "curtain"): string {
   let missing = false;
   const c = (group: keyof SteamClasses, name: string) => {
     const value = classes[group]?.[name];
@@ -32,8 +32,8 @@ export function gamePageCSS(classes: SteamClasses, palette: Palette, look: Setti
     return `.${value}`;
   };
   const page = c("page", "InnerContainer");
-  // Home's art is dark at the side in the PS5 look, and only at the bottom in the Xbox, Gallery and Panorama looks.
-  const side = look === "xbox" || look === "gallery" || look === "curtain" ? "" : `linear-gradient(90deg, rgba(${palette.shade}, .7), rgba(${palette.shade}, .1) 60%),`;
+  // Home's art is dark at the side in the PS5 look, and only at the bottom (`low`) in Xbox, Panorama and Cinema's Shelf and Banner.
+  const side = low ? "" : `linear-gradient(90deg, rgba(${palette.shade}, .7), rgba(${palette.shade}, .1) 60%),`;
   const play = `${page} ${c("action", "Green")} ${c("action", "PlayButton")}`;
   const round = `${page} ${c("basic", "AppButtons")} ${c("play", "MenuButton")}`;
   const child = `${page} ${c("basic", "AppActionButton")} ${c("action", "ButtonChild")}`;

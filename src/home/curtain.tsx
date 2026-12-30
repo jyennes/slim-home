@@ -82,8 +82,8 @@ export const Slice = memo(function Slice({ item, x, width, first, selected, near
   );
 });
 
-/** The name and facts, in every style of the Panorama look. On a `plate` they are one line, for covers that fill the screen. A note takes the place of the facts. Not memoised, because Steam can load achievements after the library. */
-export function CurtainInfo({ game, status, title, note, plate }: { game?: Game; status?: string; title: string; note: string; plate: boolean }) {
+/** The name and facts, in every style of the Panorama look. A note takes the place of the facts. Not memoised, because Steam can load achievements after the library. */
+export function CurtainInfo({ game, status, title, note }: { game?: Game; status?: string; title: string; note: string }) {
   const earned = game && achievementsOf(game);
   const facts = note || !game ? note
     : [
@@ -95,8 +95,8 @@ export function CurtainInfo({ game, status, title, note, plate }: { game?: Game;
       ].filter(Boolean).join("  ·  ");
   return (
     <div className="cu-info">
-      <div key={game?.appid ?? title} className={plate ? "cu-plate" : undefined}>
-        {plate ? <b>{title}</b> : <div className="sh-logo">{game ? <Logo game={game} /> : <div className="sh-title">{title}</div>}</div>}
+      <div key={game?.appid ?? title}>
+        <div className="sh-logo">{game ? <Logo game={game} /> : <div className="sh-title">{title}</div>}</div>
         <div className="sh-meta" data-note={!!note}>{facts}</div>
       </div>
     </div>

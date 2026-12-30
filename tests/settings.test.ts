@@ -37,12 +37,34 @@ test("Dock's old background becomes a theme and a background that look the same"
   assert.deepEqual(upgrade({ dockTheme: "light", dockBackground: "blurred" }), { ...DEFAULTS, dockTheme: "light", dockBackground: "blurred" });
 });
 
-test("Logos and Edge stay on Home in the looks they moved to", () => {
+test("Logos stays on Home in the look it moved to, and Edge gives way to Curtain", () => {
   assert.deepEqual(upgrade({ look: "gallery", galleryLayout: "logos", cinemaStyle: "noir" }), { ...DEFAULTS, look: "cinema", cinemaStyle: "logos" });
-  assert.deepEqual(upgrade({ look: "mosaic", mosaicStyle: "edge" }), { ...DEFAULTS, look: "curtain", curtainStyle: "edge" });
+  assert.deepEqual(upgrade({ look: "mosaic", mosaicStyle: "edge" }), { ...DEFAULTS, look: "curtain" });
+  assert.deepEqual(upgrade({ look: "curtain", curtainStyle: "edge", curtainPalette: "rose" }), { ...DEFAULTS, look: "curtain", curtainPalette: "rose" });
   // In a look that is not on, the style only goes back to the first one.
   assert.deepEqual(upgrade({ look: "ps5", galleryLayout: "logos", mosaicStyle: "edge", cinemaStyle: "noir" }), { ...DEFAULTS, cinemaStyle: "noir" });
-  assert.equal(upgrade({ look: "gallery", galleryLayout: "banner" }).galleryLayout, "banner");
+});
+
+test("Spotlight becomes a style of Cinema that looks the same", () => {
+  const moved = { ...DEFAULTS, look: "cinema", cinemaBar: "simple", cinemaPalette: "rose" };
+  assert.deepEqual(upgrade({ look: "gallery", galleryPalette: "rose", cinemaPalette: "ice", cinemaBar: "text", cinemaBottom: "progress" }), { ...moved, cinemaStyle: "shelf", cinemaBackground: "blurred", cinemaAngled: true });
+  assert.deepEqual(upgrade({ look: "gallery", galleryPalette: "rose", galleryLayout: "shelf", galleryBackground: "sharp", galleryAngled: false }), { ...moved, cinemaStyle: "shelf", cinemaBackground: "sharp", cinemaAngled: false });
+  // The banner's art was always sharp.
+  assert.deepEqual(upgrade({ look: "gallery", galleryPalette: "rose", galleryLayout: "banner", galleryBackground: "blurred", galleryAngled: true }), { ...moved, cinemaStyle: "banner", cinemaBackground: "sharp", cinemaAngled: true });
+  // Not on Home, so what is there does not change.
+  assert.deepEqual(upgrade({ look: "cinema", cinemaStyle: "noir", galleryLayout: "banner", galleryPalette: "rose", galleryAngled: true }), { ...DEFAULTS, look: "cinema", cinemaStyle: "noir" });
+});
+
+test("Frame and Chapter become the List look, and keep their colour, bar and bottom", () => {
+  assert.deepEqual(upgrade({ look: "frame", framePalette: "rose", frameBorder: "color" }), { ...DEFAULTS, look: "list", listPalette: "rose", frameBorder: "color" });
+  assert.deepEqual(upgrade({ look: "cinema", cinemaStyle: "chapter", cinemaPalette: "ice", cinemaBar: "none", cinemaBottom: "progress", framePalette: "rose" }), { ...DEFAULTS, look: "list", listStyle: "chapter", listPalette: "ice", listBar: "none", listBottom: "progress", cinemaPalette: "ice", cinemaBar: "none", cinemaBottom: "progress" });
+  const plain = upgrade({ look: "cinema", cinemaStyle: "chapter" });
+  assert.deepEqual([plain.listPalette, plain.listBar], ["amber", "xbox"]);
+  assert.deepEqual(upgrade({ look: "ps5", cinemaStyle: "chapter" }), DEFAULTS);
+});
+
+test("upgrading twice changes nothing more", () => {
+  for (const saved of [{ look: "gallery" }, { look: "frame", framePalette: "rose" }, { look: "cinema", cinemaStyle: "chapter" }]) assert.deepEqual(upgrade(upgrade(saved)), upgrade(saved));
 });
 
 test("one switch turns every floating menu on or off", () => {
@@ -68,7 +90,7 @@ test("restoring a look resets its colour and options, and nothing else", () => {
 });
 
 test("restoring everything keeps only the choice about test versions", () => {
-  const changed = upgrade({ look: "gallery", librarySort: "name", palette: "rose", testVersions: true });
+  const changed = upgrade({ look: "list", librarySort: "name", palette: "rose", testVersions: true });
   assert.deepEqual(JSON.parse(JSON.stringify({ ...changed, ...allDefaults() })), { ...DEFAULTS, testVersions: true });
 });
 

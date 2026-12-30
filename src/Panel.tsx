@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Icon } from "./home/icons";
 import { fill } from "./home/gradient";
 import { type Palette, paletteKey, PALETTES, paletteOf } from "./home/palettes";
-import { BACKGROUNDS, CINEMA_BARS, CINEMA_BOTTOMS, CINEMA_STYLES, CURTAIN_BARS, CURTAIN_STYLES, FRAME_BORDERS, GALLERY_BACKGROUNDS, GALLERY_LAYOUTS, GAME_PAGE_STYLES, LIBRARY_STYLES, MOSAIC_FINISHES, MOSAIC_STYLES, MOSAIC_ZOOMS, THEMES, XBOX_BARS, XBOX_BOTTOMS } from "./choices";
+import { BACKGROUNDS, CINEMA_BACKGROUNDS, CINEMA_BARS, CINEMA_BOTTOMS, CINEMA_STYLES, CURTAIN_BARS, CURTAIN_STYLES, FRAME_BORDERS, GAME_PAGE_STYLES, hasAngle, hasBackground, hasBottom, LIBRARY_STYLES, LIST_STYLES, MOSAIC_FINISHES, MOSAIC_STYLES, MOSAIC_ZOOMS, THEMES, XBOX_BARS, XBOX_BOTTOMS } from "./choices";
 import { lastError } from "./HomeSwitch";
 import { libraryStyleOf, allDefaults, lookDefaults, Settings, SORTS, updateSettings, useSettings } from "./settings";
 import { Support } from "./Support";
@@ -21,9 +21,8 @@ const LOOKS: { data: Settings["look"]; label: string }[] = [
   { data: "cinema", label: "Cinema" },
   { data: "dock", label: "Switch Dock" },
   { data: "mosaic", label: "Tiile U" },
-  { data: "gallery", label: "Spotlight" },
   { data: "curtain", label: "Panorama" },
-  { data: "frame", label: "Frame" },
+  { data: "list", label: "List" },
 ];
 
 const colour = (p: Palette): DropdownOption => ({
@@ -87,19 +86,19 @@ export function Panel() {
   const cinema = settings.look === "cinema";
   const dock = settings.look === "dock";
   const mosaic = settings.look === "mosaic";
-  const gallery = settings.look === "gallery";
   const curtain = settings.look === "curtain";
+  const list = settings.look === "list";
   const lookName = LOOKS.find((look) => look.data === settings.look)?.label;
   // Decided when the panel opens, so nothing above moves while the controller is on it.
   const { update } = useUpdate();
   const [updateFirst] = useState(!!update);
-  const toggle = (key: "enabled" | "library" | "libraryWide" | "instantLaunch" | "clock24" | "cards" | "media" | "shortcuts" | "buttons" | "footer" | "thinBars" | "floatMenus" | "floatSides" | "floatOptions" | "gamePage" | "galleryAngled" | "lookButtons" | "movingBackground" | "trackpadWheel" | "autoUpdate", label: string, description?: string) => (
+  const toggle = (key: "enabled" | "library" | "libraryWide" | "instantLaunch" | "clock24" | "cards" | "media" | "shortcuts" | "buttons" | "footer" | "thinBars" | "floatMenus" | "floatSides" | "floatOptions" | "gamePage" | "cinemaAngled" | "lookButtons" | "movingBackground" | "trackpadWheel" | "autoUpdate", label: string, description?: string) => (
     <PanelSectionRow>
       <ToggleField label={label} description={description} checked={settings[key]} onChange={(on: boolean) => updateSettings({ [key]: on })} />
     </PanelSectionRow>
   );
   // Every dropdown is under its label, as wide as the buttons. Inline, Steam fits each to its text, so no two match.
-  const choice = (key: "libraryStyle" | "xboxBar" | "xboxBottom" | "cinemaStyle" | "cinemaBar" | "cinemaBottom" | "dockTheme" | "dockBackground" | "mosaicStyle" | "mosaicZoom" | "mosaicFinish" | "mosaicTheme" | "mosaicBackground" | "galleryLayout" | "galleryBackground" | "curtainStyle" | "curtainBar" | "frameBorder" | "gamePageStyle", label: string, choices: { data: string; label: string }[]) => (
+  const choice = (key: "libraryStyle" | "xboxBar" | "xboxBottom" | "cinemaStyle" | "cinemaBar" | "cinemaBackground" | "cinemaBottom" | "dockTheme" | "dockBackground" | "mosaicStyle" | "mosaicZoom" | "mosaicFinish" | "mosaicTheme" | "mosaicBackground" | "listStyle" | "listBar" | "listBackground" | "listBottom" | "curtainStyle" | "curtainBar" | "frameBorder" | "gamePageStyle", label: string, choices: { data: string; label: string }[]) => (
     <PanelSectionRow>
       <DropdownItem layout="below" label={label} rgOptions={choices} selectedOption={settings[key]} onChange={(o) => updateSettings({ [key]: o.data })} />
     </PanelSectionRow>
@@ -128,18 +127,21 @@ export function Panel() {
       {xbox && choice("xboxBottom", "Bottom", XBOX_BOTTOMS)}
       {cinema && choice("cinemaStyle", "Style", CINEMA_STYLES)}
       {cinema && choice("cinemaBar", "Top bar", CINEMA_BARS)}
-      {cinema && choice("cinemaBottom", "Bottom", CINEMA_BOTTOMS)}
+      {cinema && hasBackground(settings.cinemaStyle) && choice("cinemaBackground", "Background", CINEMA_BACKGROUNDS)}
+      {cinema && hasBottom(settings.cinemaStyle) && choice("cinemaBottom", "Bottom", CINEMA_BOTTOMS)}
+      {cinema && hasAngle(settings.cinemaStyle) && toggle("cinemaAngled", "Angled covers")}
       {dock && choice("dockBackground", "Background", BACKGROUNDS)}
       {mosaic && choice("mosaicStyle", "Style", MOSAIC_STYLES)}
       {mosaic && settings.mosaicStyle === "grid" && choice("mosaicZoom", "Tile size", MOSAIC_ZOOMS)}
       {mosaic && choice("mosaicBackground", "Background", BACKGROUNDS)}
       {mosaic && choice("mosaicFinish", "Finish", MOSAIC_FINISHES)}
-      {gallery && choice("galleryLayout", "Layout", GALLERY_LAYOUTS)}
-      {gallery && settings.galleryLayout === "shelf" && choice("galleryBackground", "Background", GALLERY_BACKGROUNDS)}
-      {gallery && toggle("galleryAngled", "Angled covers")}
       {curtain && choice("curtainStyle", "Style", CURTAIN_STYLES)}
       {curtain && choice("curtainBar", "Top bar", CURTAIN_BARS)}
-      {settings.look === "frame" && choice("frameBorder", "Border", FRAME_BORDERS)}
+      {list && choice("listStyle", "Style", LIST_STYLES)}
+      {list && choice("listBar", "Top bar", CINEMA_BARS)}
+      {list && settings.listStyle === "frame" && choice("frameBorder", "Border", FRAME_BORDERS)}
+      {list && hasBackground(settings.listStyle) && choice("listBackground", "Background", CINEMA_BACKGROUNDS)}
+      {list && hasBottom(settings.listStyle) && choice("listBottom", "Bottom", CINEMA_BOTTOMS)}
       {ps5 && toggle("media", "Media tab")}
       {ps5 && toggle("shortcuts", "Library and Store buttons")}
       {ps5 && toggle("buttons", "Play and options buttons")}
