@@ -1,7 +1,7 @@
 import { ButtonItem, ConfirmModal, DropdownItem, type DropdownOption, PanelSection, PanelSectionRow, showModal, ToggleField } from "@decky/ui";
 import { useState } from "react";
 import { Icon } from "./home/icons";
-import { fill } from "./home/gradient";
+import { sample } from "./home/gradient";
 import { type Palette, paletteKey, PALETTES, paletteOf } from "./home/palettes";
 import { BACKGROUNDS, CINEMA_BACKGROUNDS, CINEMA_BARS, CINEMA_BOTTOMS, CINEMA_STYLES, CURTAIN_BARS, CURTAIN_STYLES, DOCK_BACKGROUNDS, DOCK_BARS, DOCK_STYLES, FRAME_BORDERS, GAME_PAGE_STYLES, hasAngle, hasBackground, hasBottom, LIBRARY_STYLES, LIST_STYLES, MOSAIC_FINISHES, MOSAIC_STYLES, MOSAIC_ZOOMS, THEMES, XBOX_BARS, XBOX_BOTTOMS } from "./choices";
 import { lastError } from "./HomeSwitch";
@@ -29,7 +29,7 @@ const colour = (p: Palette): DropdownOption => ({
   data: p.id,
   label: (
     <span style={{ display: "inline-flex", alignItems: "center", gap: 10 }}>
-      <span style={{ flex: "none", boxSizing: "border-box", width: 28, height: 16, borderRadius: 8, border: "1px solid rgba(128, 128, 128, .6)", background: p.swatch ? `rgb(${p.swatch})` : fill(p) }} />
+      <span style={{ flex: "none", boxSizing: "border-box", width: 28, height: 16, borderRadius: 8, border: "1px solid rgba(128, 128, 128, .6)", background: sample(p) }} />
       {p.name}
     </span>
   ),

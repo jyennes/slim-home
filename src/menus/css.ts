@@ -173,7 +173,7 @@ export function controlsCSS(classes: MenuClasses, palette: Palette, side: boolea
   // Steam's colour pickers draw tracks of their own.
   const track = `:is(.SliderTrack, ${from(classes.slider)("SliderTrack")}):not([style*="--left-track-color"])`;
   const rail = `:is([role="checkbox"]:has(> :first-child:empty + :empty) > :first-child, ${c("Toggle")} > ${c("ToggleRail")})`;
-  if (!stops) return `
+  if (!stops || palette.ringOnly) return `
 ${track} { --left-track-color: rgb(${colour}) !important; }
 ${rail}::before { background: rgb(${colour}) !important; }
 `;

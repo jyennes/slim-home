@@ -57,7 +57,7 @@ test("switches and sliders take the colour without any of Steam's class names", 
 });
 
 test("a gradient moves in a side menu only while that is open", () => {
-  const css = (side: boolean) => controlsCSS(classes(), PALETTES.find((p) => p.stops)!, side).split("\n").filter((line) => line.includes("infinite"));
+  const css = (side: boolean) => controlsCSS(classes(), PALETTES.find((p) => p.stops && !p.ringOnly)!, side).split("\n").filter((line) => line.includes("infinite"));
   assert.equal(css(true).length, 2);
   for (const rule of css(true)) assert.ok(rule.trim().startsWith(`html[${MOVING}] `));
   for (const rule of css(false)) assert.ok(!rule.includes(MOVING));

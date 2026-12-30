@@ -192,8 +192,8 @@ ${light} .dk-dock { background: #fff; box-shadow: 0 ${u(4)} ${u(18)} rgba(28,34,
 ${DOCK_ICONS.map(([onLight, onDark], i) => `${solid} .dk-icon:nth-child(${i + 1}) { color: ${onDark}; } ${light} .dk-icon:nth-child(${i + 1}) { color: ${onLight}; }`).join("\n")}
 .sh-stage:not([data-style=switch2]) .dk-dock .dk-icon[data-focus=true] { background: var(--sh-fill, var(--sh-focus)); color: var(--sh-on-fill, var(--sh-on-focus)); }
 .dk-icon[data-focus=true] span { color: var(--sh-text); opacity: 1; }
-/* Each place a button of its own. */
-.sh-stage[data-bar=separate] .dk-dock { gap: ${u(24)}; padding: ${u(7)} 0; border-radius: 0; background: none; box-shadow: none; }
+/* Each place a button of its own. The bar goes in every theme, over the rules above for each theme and background. */
+.sh-stage[data-theme][data-background][data-bar=separate] .dk-dock { gap: ${u(24)}; padding: ${u(7)} 0; border-radius: 0; background: none; box-shadow: none; }
 .sh-stage[data-bar=separate] .dk-icon { background: rgba(var(--sh-shade), .66); }
 ${dark}[data-background=plain][data-bar=separate] .dk-icon { background: rgba(255,255,255,.1); }
 ${oled}[data-bar=separate] .dk-icon { background: #000; box-shadow: inset 0 0 0 ${u(1.5)} rgba(255,255,255,.24); }

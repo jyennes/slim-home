@@ -17,13 +17,15 @@ const line = (angle: number, stops: string[]) => `linear-gradient(${angle}deg, $
 const disc = (stops: string[]) => `conic-gradient(${[...stops, stops[0]].map((stop) => `rgb(${stop})`).join(", ")})`;
 
 /** What something filled with the colour set gets as its background. */
-export const fill = ({ stops, accent }: Palette) => (stops ? line(90, stops) : `rgb(${accent})`);
+export const fill = ({ stops, accent, ringOnly }: Palette) => (stops && !ringOnly ? line(90, stops) : `rgb(${accent})`);
+/** What stands for the set in the settings: all of its colours, even if only rings show them. */
+export const sample = (palette: Palette) => (palette.swatch ? `rgb(${palette.swatch})` : fill({ ...palette, ringOnly: false }));
 
-export const gradientVars = ({ stops, lightStops = stops, onAccent }: Palette): Record<string, string> => {
+export const gradientVars = ({ stops, lightStops = stops, onAccent, ringOnly }: Palette): Record<string, string> => {
   if (!stops || !lightStops) return {};
   const dark = lightStops.map(deep);
   return {
-    "--sh-fill": line(90, stops), "--sh-on-fill": `rgb(${onAccent})`, "--sh-fill-deep": line(90, dark),
+    ...(!ringOnly && { "--sh-fill": line(90, stops), "--sh-on-fill": `rgb(${onAccent})`, "--sh-fill-deep": line(90, dark), "--sh-on-fill-deep": "#fff" }),
     "--sh-ring": line(135, stops), "--sh-ring-deep": line(135, dark),
     "--sh-disc": disc(stops), "--sh-disc-deep": disc(dark),
   };
@@ -42,9 +44,9 @@ const ringed = `${root} .sh-stage[data-style=switch2] .dk-icon`;
 export const GRADIENT_CSS = `
 .sh-ring { display: none; }
 ${root} .sh-stage { --ms-ring: var(--sh-ring); }
-${root} .sh-stage[data-theme=light] { --sh-fill: var(--sh-fill-deep); --sh-on-fill: #fff; --sh-ring: var(--sh-ring-deep); --sh-disc: var(--sh-disc-deep); }
-${root} .sh-stage:not([data-style=switch2]) .dk-icon[data-focus=true], ${root} .ms-pages i[data-on=true] { background: var(--sh-fill) !important; }
-${root} .sh-stage:not([data-style=switch2]) .dk-icon[data-focus=true] { color: var(--sh-on-fill) !important; }
+${root} .sh-stage[data-theme=light] { --sh-fill: var(--sh-fill-deep); --sh-on-fill: var(--sh-on-fill-deep); --sh-ring: var(--sh-ring-deep); --sh-disc: var(--sh-disc-deep); }
+${root} .sh-stage:not([data-style=switch2]) .dk-icon[data-focus=true], ${root} .ms-pages i[data-on=true] { background: var(--sh-fill, var(--sh-focus)) !important; }
+${root} .sh-stage:not([data-style=switch2]) .dk-icon[data-focus=true] { color: var(--sh-on-fill, var(--sh-on-focus)) !important; }
 /* A border can't be both round and a gradient, so the middle is cut out of a filled box. */
 ${outlined} .sh-tile::before, ${outlined} .sh-tile > .sh-ring, ${ringed}::before, ${ringed} > .sh-ring, ${root} :is(.lb-card, .lb-open)::before {
   border-color: transparent; background: var(--sh-ring) border-box; box-shadow: none;
