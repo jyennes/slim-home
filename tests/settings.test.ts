@@ -82,7 +82,7 @@ test("one switch turns every floating menu on or off", () => {
 
 test("restoring a look resets its colour and options, and nothing else", () => {
   const looks = Object.keys(LOOK_SETTINGS) as Settings["look"][];
-  for (const look of looks) assert.ok(LOOK_SETTINGS[look].includes(paletteKey(look)));
+  for (const look of looks) assert.ok(LOOK_SETTINGS[look].includes(paletteKey({ ...DEFAULTS, look })));
   // A new option of a look must be added to its list.
   for (const look of looks) for (const key of Object.keys(DEFAULTS)) if (key.startsWith(look)) assert.ok(LOOK_SETTINGS[look].includes(key as keyof Settings), key);
   const changed = upgrade({ look: "xbox", xboxPalette: "rose", xboxBottom: "none", cinemaPalette: "rose", thinBars: true });

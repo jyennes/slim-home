@@ -19,9 +19,9 @@ const disc = (stops: string[]) => `conic-gradient(${[...stops, stops[0]].map((st
 /** What something filled with the colour set gets as its background. */
 export const fill = ({ stops, accent }: Palette) => (stops ? line(90, stops) : `rgb(${accent})`);
 
-export const gradientVars = ({ stops, onAccent }: Palette): Record<string, string> => {
-  if (!stops) return {};
-  const dark = stops.map(deep);
+export const gradientVars = ({ stops, lightStops = stops, onAccent }: Palette): Record<string, string> => {
+  if (!stops || !lightStops) return {};
+  const dark = lightStops.map(deep);
   return {
     "--sh-fill": line(90, stops), "--sh-on-fill": `rgb(${onAccent})`, "--sh-fill-deep": line(90, dark),
     "--sh-ring": line(135, stops), "--sh-ring-deep": line(135, dark),
@@ -35,16 +35,18 @@ export const movingRing = (css: string) => css.split("\n").filter((rule) => rule
 /** Mosaic's ring is a plate behind the art. It has no border, and neither does the bar under a logo in Cinema's Logos, which stands still. */
 const root = ".sh-root[data-gradient]", outlined = ".sh-root[data-gradient]:not([data-gradient=mosaic], [data-gradient=library])";
 const logos = `${outlined} .sh-stage[data-style=logos]`, moving = `${root} .sh-stage[data-color]:not([data-style=logos])`;
+/** The Switch 2 style has the same ring around the buttons in its dock. */
+const ringed = `${root} .sh-stage[data-style=switch2] .dk-icon`;
 
 /** After every look's own styles. */
 export const GRADIENT_CSS = `
 .sh-ring { display: none; }
 ${root} .sh-stage { --ms-ring: var(--sh-ring); }
 ${root} .sh-stage[data-theme=light] { --sh-fill: var(--sh-fill-deep); --sh-on-fill: #fff; --sh-ring: var(--sh-ring-deep); --sh-disc: var(--sh-disc-deep); }
-${root} :is(.dk-icon[data-focus=true], .ms-pages i[data-on=true]) { background: var(--sh-fill) !important; }
-${root} .dk-icon[data-focus=true] { color: var(--sh-on-fill) !important; }
+${root} .sh-stage:not([data-style=switch2]) .dk-icon[data-focus=true], ${root} .ms-pages i[data-on=true] { background: var(--sh-fill) !important; }
+${root} .sh-stage:not([data-style=switch2]) .dk-icon[data-focus=true] { color: var(--sh-on-fill) !important; }
 /* A border can't be both round and a gradient, so the middle is cut out of a filled box. */
-${outlined} .sh-tile::before, ${outlined} .sh-tile > .sh-ring, ${root} :is(.lb-card, .lb-open)::before {
+${outlined} .sh-tile::before, ${outlined} .sh-tile > .sh-ring, ${ringed}::before, ${ringed} > .sh-ring, ${root} :is(.lb-card, .lb-open)::before {
   border-color: transparent; background: var(--sh-ring) border-box; box-shadow: none;
   -webkit-mask: linear-gradient(#000 0 0) padding-box, linear-gradient(#000 0 0) border-box; -webkit-mask-composite: xor; mask-composite: exclude; }
 ${logos} .sh-tile::before { background: var(--sh-ring); -webkit-mask: none; mask: none; }
@@ -52,9 +54,9 @@ ${logos} .sh-tile::before { background: var(--sh-ring); -webkit-mask: none; mask
 .sh-root[data-gradient=xbox] .sh-tile[data-focus=true] { box-shadow: 0 0 calc(var(--u) * 14) calc(var(--u) * 5) rgba(var(--sh-accent), .5); }
 
 /* The moving ring, in place of the still one. The disc covers it at every angle, whatever the tile's shape. */
-${moving} .sh-tile > .sh-ring { display: block; opacity: 1; pointer-events: none; animation: sh-in .15s ease-out; }
+${moving} :is(.sh-tile, .dk-icon) > .sh-ring { display: block; opacity: 1; pointer-events: none; animation: sh-in .15s ease-out; }
 .sh-root[data-gradient=mosaic] .sh-ring { overflow: hidden; }
-${moving} .sh-tile[data-focus=true]::before { opacity: 0; transition: none; }
+${moving} :is(.sh-tile, .dk-icon)[data-focus=true]::before { opacity: 0; transition: none; }
 .sh-ring b { position: absolute; left: 50%; top: 50%; width: 300%; aspect-ratio: 1; background: var(--sh-disc); transform: translate(-50%, -50%); animation: sh-turn 6s linear infinite; }
 .sh-stage[data-color=paused] .sh-ring b { animation-play-state: paused; }
 @keyframes sh-turn { to { transform: translate(-50%, -50%) rotate(360deg); } }

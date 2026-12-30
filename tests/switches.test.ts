@@ -8,14 +8,14 @@ const names = (patch: Partial<Settings>) => switchesOf({ ...DEFAULTS, ...patch }
 
 test("each look has buttons only for what it can change", () => {
   const counts = Object.fromEntries(looks.map((look) => [look, names({ look }).length]));
-  assert.deepEqual(counts, { ps5: 0, xbox: 0, cinema: 2, dock: 2, mosaic: 3, curtain: 1, list: 2 });
+  assert.deepEqual(counts, { ps5: 0, xbox: 0, cinema: 2, dock: 3, mosaic: 3, curtain: 1, list: 2 });
 });
 
 test("one setting hides them in every look", () => {
   for (const look of looks) assert.deepEqual(names({ look, lookButtons: false }), []);
 });
 
-test("a button says what it is on", () => assert.deepEqual(names({ look: "dock", dockTheme: "oled", dockBackground: "plain" }), ["Theme: OLED black", "Background: Plain"]));
+test("a button says what it is on", () => assert.deepEqual(names({ look: "dock", dockTheme: "oled", dockBackground: "plain" }), ["Theme: OLED black", "Style: Switch", "Background: Plain"]));
 
 test("a bar of words has short names, with the choice apart", () => {
   const [, background] = switchesOf({ ...DEFAULTS, look: "cinema", cinemaBackground: "blurred" });

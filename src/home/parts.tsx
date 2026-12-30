@@ -146,7 +146,7 @@ export const Tile = memo(function Tile({ item, x, y = 0, w, h, turn, art, scale,
 });
 
 /** The art, blurred, or as `tone`: one colour, the average of all of it. Nothing is read back from the canvas, which art from another site would not allow. Drawn once at a tiny size and stretched, because a CSS blur of the whole screen would be worked out again on every frame. */
-function SoftArt({ url, tone, flow }: { url: string; tone: boolean; flow: boolean }) {
+function SoftArt({ url, tone, edges, flow }: { url: string; tone: boolean; edges: boolean; flow: boolean }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const second = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
@@ -173,6 +173,24 @@ function SoftArt({ url, tone, flow }: { url: string; tone: boolean; flow: boolea
         if (copy) copy.width = copy.height = 128, copy.getContext("2d")?.drawImage(el, 0, 0);
         return;
       }
+      if (edges) {
+        // Only for the edges: nothing in the middle, where the sharp art under it shows. Cut here, as a CSS mask would be worked out again
+        // whenever that art moves. So it has the shape of the screen, with the art placed in it as .sh-back img is.
+        const width = (el.width = 128), height = (el.height = Math.round((128 * el.clientHeight) / (el.clientWidth || 1)) || 80);
+        const size = Math.max(width / image.naturalWidth, height / image.naturalHeight), w = image.naturalWidth * size, h = image.naturalHeight * size;
+        const draw = () => brush.drawImage(image, (width - w) / 2, (height - h) / 5, w, h);
+        draw(); // or the blur would fade out at the very edge
+        brush.filter = "blur(4px)";
+        draw();
+        brush.filter = "none";
+        brush.globalCompositeOperation = "destination-in";
+        const clear = brush.createRadialGradient(0, 0, 0.42, 0, 0, 1);
+        clear.addColorStop(0, "transparent");
+        clear.addColorStop(1, "#000");
+        brush.setTransform(width * 0.5, 0, 0, height * 0.56, width * 0.53, height * 0.35);
+        brush.fillStyle = clear;
+        return brush.fillRect(-2, -2, 4, 4);
+      }
       el.width = 128;
       el.height = Math.max(1, Math.round((128 * image.naturalHeight) / image.naturalWidth));
       brush.filter = "blur(4px)";
@@ -181,14 +199,14 @@ function SoftArt({ url, tone, flow }: { url: string; tone: boolean; flow: boolea
     };
     image.src = url;
     return () => void (image.onload = null);
-  }, [url, tone, flow]);
+  }, [url, tone, edges, flow]);
   return flow ? <div className="sh-flow"><canvas ref={canvas} /><canvas ref={second} /></div> : <canvas ref={canvas} />;
 }
 
 const READY_MS = 50;
 
 /** Waits for the selection to settle, less so for art that is ready, then fades the new art over the old once it is decoded. */
-export const Backdrop = memo(function Backdrop({ game, soft, flow = false, wait = 150 }: { game?: Game; soft?: boolean | "tone"; flow?: boolean; wait?: number }) {
+export const Backdrop = memo(function Backdrop({ game, soft, flow = false, wait = 150 }: { game?: Game; soft?: boolean | "tone" | "edges"; flow?: boolean; wait?: number }) {
   const [layers, setLayers] = useState<{ key: number; id?: number; url?: string }[]>([]);
   const id = game?.appid;
   useEffect(() => {
@@ -212,7 +230,7 @@ export const Backdrop = memo(function Backdrop({ game, soft, flow = false, wait 
   }, [id]);
   return (
     <div className="sh-back">
-      {layers.map(({ key, url }) => (url ? soft ? <SoftArt key={key} url={url} tone={soft === "tone"} flow={flow} /> : <img key={key} src={url} alt="" /> : <div key={key} className="sh-blank" />))}
+      {layers.map(({ key, url }) => (url ? soft ? <SoftArt key={key} url={url} tone={soft === "tone"} edges={soft === "edges"} flow={flow} /> : <img key={key} src={url} alt="" /> : <div key={key} className="sh-blank" />))}
     </div>
   );
 });

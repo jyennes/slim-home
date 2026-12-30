@@ -21,9 +21,9 @@ const classes = {
 /** Styles over Steam's own menus. Decky keeps this in Steam's main window. */
 export function MenuStyles() {
   const settings = useSettings();
-  const { enabled, look, thinBars } = settings;
+  const { enabled, thinBars } = settings;
   const { floatSides, floatOptions } = floating(settings);
-  const palette = paletteOf(settings[paletteKey(look)]);
+  const palette = paletteOf(settings[paletteKey(settings)]);
   const [style, setStyle] = useState<HTMLStyleElement | null>(null);
   const main = style?.ownerDocument;
   const css = useMemo(() => (enabled ? (thinBars ? thinBarsCSS(classes) : "") + (floatOptions ? optionsCSS(classes, palette) : "") + (floatSides ? settingsCSS(classes, palette) : "") + controlsCSS(classes, palette, false) : ""), [enabled, thinBars, floatOptions, floatSides, palette]);

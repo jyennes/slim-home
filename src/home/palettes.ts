@@ -21,6 +21,8 @@ export interface Palette {
   onAccent: string;
   /** Only in sets that are a gradient (gradient.ts): its colours, each light enough for `onAccent` on it. */
   stops?: string[];
+  /** What takes their place on light themes, if darker ones of the same would be dull: a dark white is only grey. */
+  lightStops?: string[];
 }
 
 const dark = { panelText: "255, 255, 255", panelDim: "205, 212, 224" };
@@ -34,6 +36,9 @@ export const PALETTES: Palette[] = [
   { id: "violet", name: "Violet", shade: "12, 6, 25", glow: "78, 48, 146", panel: "48, 29, 88", accent: "200, 174, 255", onAccent: "20, 7, 46", ...dark },
   { id: "green", name: "Green", shade: "4, 11, 6", glow: "22, 84, 34", panel: "14, 50, 22", accent: "84, 198, 84", onAccent: "3, 18, 5", ...dark },
   { id: "amber", name: "Amber", shade: "12, 9, 4", glow: "104, 72, 20", panel: "58, 41, 14", accent: "240, 178, 50", onAccent: "28, 18, 2", ...dark },
+  // The Switch 2 style's own: blue, white and pink light going round.
+  { id: "halo", name: "Halo", shade: "5, 8, 18", glow: "38, 72, 146", panel: "26, 36, 68", accent: "156, 208, 255", onAccent: "6, 12, 30", ...dark,
+    stops: ["84, 172, 255", "255, 255, 255", "255, 132, 200"], lightStops: ["26, 112, 226", "136, 88, 220", "214, 44, 136"] },
   { id: "sunset", name: "Sunset", shade: "20, 7, 12", glow: "128, 44, 56", panel: "76, 26, 38", accent: "255, 158, 122", onAccent: "36, 8, 8", ...dark,
     stops: ["255, 206, 96", "255, 146, 96", "255, 128, 160", "214, 146, 255"] },
   { id: "ember", name: "Ember", shade: "18, 7, 4", glow: "124, 46, 22", panel: "72, 28, 14", accent: "255, 166, 84", onAccent: "30, 8, 4", ...dark,
@@ -71,8 +76,8 @@ export const DOCK_ICONS = [["#1779ba", "#7cc8ff"], ["#c2410c", "#ffab7a"], ["#0f
 
 export const paletteOf = (id: string): Palette => PALETTES.find((p) => p.id === id) ?? PALETTES[0];
 
-/** Each look remembers its own colour. */
-export const paletteKey = (look: Settings["look"]) => (({ ps5: "palette", xbox: "xboxPalette", cinema: "cinemaPalette", dock: "dockPalette", mosaic: "mosaicPalette", curtain: "curtainPalette", list: "listPalette" }) as const)[look] ?? "palette";
+/** Each look remembers its own colour, and so does the Switch 2 style of the Dock look. */
+export const paletteKey = ({ look, dockStyle }: Pick<Settings, "look" | "dockStyle">) => look === "dock" && dockStyle === "switch2" ? "dockTwoPalette" : (({ ps5: "palette", xbox: "xboxPalette", cinema: "cinemaPalette", dock: "dockPalette", mosaic: "mosaicPalette", curtain: "curtainPalette", list: "listPalette" }) as const)[look] ?? "palette";
 
 export const paletteVars = (p: Palette) =>
   ({

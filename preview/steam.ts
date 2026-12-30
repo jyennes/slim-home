@@ -100,6 +100,9 @@ g.circle = async (turns = 1, seconds = Math.abs(turns), side = "left") => {
   }
   tell(0, 0);
 };
+// ?wifi=1, 2 or 3 (bars), =wired, =off, or =unknown for a Steam that does not say.
+const wifi = new URLSearchParams(location.search).get("wifi") ?? "3";
+if (wifi !== "unknown") g.SystemNetworkStore = { isAwaitingInitialNetworkState: false, hasNetworkConnection: wifi !== "off", wirelessNetworkDevice: Number(wifi) ? { estate: 5, wireless: { aps: [{ is_active: false, estrength: 4 }, { is_active: true, estrength: Number(wifi) }] } } : null };
 g.SteamClient = {
   Input: {
     RegisterForControllerAnalogInputMessages: register("Analog"),

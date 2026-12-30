@@ -37,10 +37,14 @@ export interface Settings {
   cinemaAngled: boolean;
   /** Under the cards in the Cinema look: arrows, a bar and the game's number, or nothing. */
   cinemaBottom: "progress" | "none";
+  /** The Dock look's row: the selected game is larger ("switch"), or every game is large, with the dock close under them and a ring around the selected one ("switch2"). */
+  dockStyle: "switch" | "switch2";
   /** Colours of everything but the games in the Dock look. OLED is black, so those pixels are off. */
   dockTheme: "light" | "dark" | "oled";
-  /** Behind the games in the Dock look, in any theme: a plain colour, or the selected game's art. */
-  dockBackground: "plain" | "blurred" | "sharp";
+  /** Behind the games in the Dock look, in any theme: a plain colour, or the selected game's art. "edges" is clear in the middle, and goes soft and into the theme's colour towards the edges. */
+  dockBackground: "plain" | "blurred" | "edges" | "sharp";
+  /** Steam's places in the Dock look: on one bar, or each a button of its own. */
+  dockBar: "joined" | "separate";
   /** The Mosaic look's tiles: different sizes, small ones beside a large preview, or five large ones. */
   mosaicStyle: "mosaic" | "showcase" | "five" | "grid";
   /** How large the tiles of the Grid style are. L2 and R2 change it too. */
@@ -88,6 +92,8 @@ export interface Settings {
   xboxPalette: string;
   cinemaPalette: string;
   dockPalette: string;
+  /** The Switch 2 style of the Dock look has a colour of its own. */
+  dockTwoPalette: string;
   mosaicPalette: string;
   curtainPalette: string;
   listPalette: string;
@@ -123,8 +129,10 @@ export const DEFAULTS: Settings = {
   cinemaBackground: "sharp",
   cinemaAngled: true,
   cinemaBottom: "none",
+  dockStyle: "switch",
   dockTheme: "dark",
   dockBackground: "sharp",
+  dockBar: "joined",
   mosaicStyle: "mosaic",
   mosaicZoom: "medium",
   mosaicFinish: "paper",
@@ -151,6 +159,7 @@ export const DEFAULTS: Settings = {
   xboxPalette: "green",
   cinemaPalette: "amber",
   dockPalette: "midnight",
+  dockTwoPalette: "halo",
   mosaicPalette: "violet",
   curtainPalette: "midnight",
   listPalette: "midnight",
@@ -162,7 +171,7 @@ export const LOOK_SETTINGS: Record<Settings["look"], (keyof Settings)[]> = {
   ps5: ["palette", "media", "shortcuts", "buttons", "cards"],
   xbox: ["xboxPalette", "xboxBar", "xboxBottom"],
   cinema: ["cinemaPalette", "cinemaStyle", "cinemaBar", "cinemaBackground", "cinemaAngled", "cinemaBottom"],
-  dock: ["dockPalette", "dockTheme", "dockBackground"],
+  dock: ["dockPalette", "dockTwoPalette", "dockStyle", "dockTheme", "dockBackground", "dockBar"],
   mosaic: ["mosaicPalette", "mosaicStyle", "mosaicZoom", "mosaicFinish", "mosaicTheme", "mosaicBackground"],
   curtain: ["curtainPalette", "curtainStyle", "curtainBar"],
   list: ["listPalette", "listStyle", "listBar", "listBackground", "listBottom", "frameBorder"],

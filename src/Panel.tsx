@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Icon } from "./home/icons";
 import { fill } from "./home/gradient";
 import { type Palette, paletteKey, PALETTES, paletteOf } from "./home/palettes";
-import { BACKGROUNDS, CINEMA_BACKGROUNDS, CINEMA_BARS, CINEMA_BOTTOMS, CINEMA_STYLES, CURTAIN_BARS, CURTAIN_STYLES, FRAME_BORDERS, GAME_PAGE_STYLES, hasAngle, hasBackground, hasBottom, LIBRARY_STYLES, LIST_STYLES, MOSAIC_FINISHES, MOSAIC_STYLES, MOSAIC_ZOOMS, THEMES, XBOX_BARS, XBOX_BOTTOMS } from "./choices";
+import { BACKGROUNDS, CINEMA_BACKGROUNDS, CINEMA_BARS, CINEMA_BOTTOMS, CINEMA_STYLES, CURTAIN_BARS, CURTAIN_STYLES, DOCK_BACKGROUNDS, DOCK_BARS, DOCK_STYLES, FRAME_BORDERS, GAME_PAGE_STYLES, hasAngle, hasBackground, hasBottom, LIBRARY_STYLES, LIST_STYLES, MOSAIC_FINISHES, MOSAIC_STYLES, MOSAIC_ZOOMS, THEMES, XBOX_BARS, XBOX_BOTTOMS } from "./choices";
 import { lastError } from "./HomeSwitch";
 import { libraryStyleOf, allDefaults, lookDefaults, Settings, SORTS, updateSettings, useSettings } from "./settings";
 import { Support } from "./Support";
@@ -98,7 +98,7 @@ export function Panel() {
     </PanelSectionRow>
   );
   // Every dropdown is under its label, as wide as the buttons. Inline, Steam fits each to its text, so no two match.
-  const choice = (key: "libraryStyle" | "xboxBar" | "xboxBottom" | "cinemaStyle" | "cinemaBar" | "cinemaBackground" | "cinemaBottom" | "dockTheme" | "dockBackground" | "mosaicStyle" | "mosaicZoom" | "mosaicFinish" | "mosaicTheme" | "mosaicBackground" | "listStyle" | "listBar" | "listBackground" | "listBottom" | "curtainStyle" | "curtainBar" | "frameBorder" | "gamePageStyle", label: string, choices: { data: string; label: string }[]) => (
+  const choice = (key: "libraryStyle" | "xboxBar" | "xboxBottom" | "cinemaStyle" | "cinemaBar" | "cinemaBackground" | "cinemaBottom" | "dockStyle" | "dockTheme" | "dockBackground" | "dockBar" | "mosaicStyle" | "mosaicZoom" | "mosaicFinish" | "mosaicTheme" | "mosaicBackground" | "listStyle" | "listBar" | "listBackground" | "listBottom" | "curtainStyle" | "curtainBar" | "frameBorder" | "gamePageStyle", label: string, choices: { data: string; label: string }[]) => (
     <PanelSectionRow>
       <DropdownItem layout="below" label={label} rgOptions={choices} selectedOption={settings[key]} onChange={(o) => updateSettings({ [key]: o.data })} />
     </PanelSectionRow>
@@ -120,7 +120,7 @@ export function Panel() {
       {dock && choice("dockTheme", "Theme", THEMES)}
       {mosaic && choice("mosaicTheme", "Theme", THEMES)}
       <PanelSectionRow>
-        <DropdownItem layout="below" label="Color" rgOptions={COLOURS} selectedOption={paletteOf(settings[paletteKey(settings.look)]).id} onChange={(o) => updateSettings({ [paletteKey(settings.look)]: o.data })} />
+        <DropdownItem layout="below" label="Color" rgOptions={COLOURS} selectedOption={paletteOf(settings[paletteKey(settings)]).id} onChange={(o) => updateSettings({ [paletteKey(settings)]: o.data })} />
       </PanelSectionRow>
       {/* Options for this look only. Each look has just a few, so they are always shown. */}
       {xbox && choice("xboxBar", "Top bar", XBOX_BARS)}
@@ -130,7 +130,9 @@ export function Panel() {
       {cinema && hasBackground(settings.cinemaStyle) && choice("cinemaBackground", "Background", CINEMA_BACKGROUNDS)}
       {cinema && hasBottom(settings.cinemaStyle) && choice("cinemaBottom", "Bottom", CINEMA_BOTTOMS)}
       {cinema && hasAngle(settings.cinemaStyle) && toggle("cinemaAngled", "Angled covers")}
-      {dock && choice("dockBackground", "Background", BACKGROUNDS)}
+      {dock && choice("dockStyle", "Style", DOCK_STYLES)}
+      {dock && choice("dockBackground", "Background", DOCK_BACKGROUNDS)}
+      {dock && choice("dockBar", "Bottom bar", DOCK_BARS)}
       {mosaic && choice("mosaicStyle", "Style", MOSAIC_STYLES)}
       {mosaic && settings.mosaicStyle === "grid" && choice("mosaicZoom", "Tile size", MOSAIC_ZOOMS)}
       {mosaic && choice("mosaicBackground", "Background", BACKGROUNDS)}

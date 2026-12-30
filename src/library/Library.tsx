@@ -118,7 +118,7 @@ const WallGroup = memo(function WallGroup({ group, x, y, gone, selected, onPress
 export function Library({ onShowSteamLibrary }: { onShowSteamLibrary: () => void }) {
   const settings = useSettings();
   const { look } = settings;
-  const palette = paletteOf(settings[paletteKey(look)]);
+  const palette = paletteOf(settings[paletteKey(settings)]);
   const libraryStyle = libraryStyleOf(settings), listed = libraryStyle === "list", tiled = libraryStyle === "tiles";
   /** The looks that have themes keep them here. The Dock look's dark theme over art is like the looks without any. */
   const theme = look === "mosaic" ? settings.mosaicTheme : look === "dock" && (settings.dockBackground === "plain" || settings.dockTheme !== "dark") ? settings.dockTheme : undefined;

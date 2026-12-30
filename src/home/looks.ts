@@ -18,7 +18,7 @@ const STYLES: Record<string, string> = { shelf: CINEMA_BASE_CSS + GALLERY_CSS, b
 const BARS: Record<string, string> = { xbox: TOP_CSS, text: TOP_CSS, simple: SIMPLE_CSS };
 
 /** Which of its styles a look is in. "" in looks that have none. */
-export const styleOf = (settings: Settings) => ({ ps5: "", xbox: "", dock: "", cinema: settings.cinemaStyle, mosaic: settings.mosaicStyle, curtain: settings.curtainStyle, list: settings.listStyle })[settings.look] ?? "";
+export const styleOf = (settings: Settings) => ({ ps5: "", xbox: "", dock: settings.dockStyle, cinema: settings.cinemaStyle, mosaic: settings.mosaicStyle, curtain: settings.curtainStyle, list: settings.listStyle })[settings.look] ?? "";
 
 /** `bar`: the top bar that is on screen, if any. `turning`: colours travel round the ring. */
 export const lookCSS = (settings: Settings, bar = "none", turning = false) => {

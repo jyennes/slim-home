@@ -12,6 +12,7 @@ export const steam = {
   get friends(): Loose { return root.friendStore; },
   get downloads(): Loose { return root.downloadsStore; },
   get words(): Loose { return root.LocalizationManager; },
+  get network(): Loose { return root.SystemNetworkStore; },
   get achievements(): Loose { return root.appAchievementProgressCache; },
 };
 

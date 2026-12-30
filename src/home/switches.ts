@@ -1,6 +1,6 @@
 // The buttons on Home that change the look's own style and background. Each press goes to the next choice, and round again.
 // They change the same options as the settings panel, so the choices come from the same lists.
-import { BACKGROUNDS, CINEMA_BACKGROUNDS, CINEMA_STYLES, CURTAIN_STYLES, FRAME_BORDERS, hasBackground, LIST_STYLES, MOSAIC_STYLES, THEMES } from "../choices.ts";
+import { BACKGROUNDS, CINEMA_BACKGROUNDS, CINEMA_STYLES, CURTAIN_STYLES, DOCK_BACKGROUNDS, DOCK_STYLES, FRAME_BORDERS, hasBackground, LIST_STYLES, MOSAIC_STYLES, THEMES } from "../choices.ts";
 import { getSettings, type Settings, updateSettings } from "../settings.ts";
 import type { TopItem } from "./parts";
 
@@ -21,7 +21,8 @@ const SWITCHES: Partial<Record<Settings["look"], Switch[]>> = {
   ],
   dock: [
     { key: "dockTheme", icon: "theme", name: "Theme", choices: THEMES },
-    { key: "dockBackground", icon: "background", name: "Background", choices: BACKGROUNDS },
+    { key: "dockStyle", icon: "style", name: "Style", choices: DOCK_STYLES },
+    { key: "dockBackground", icon: "background", name: "Background", choices: DOCK_BACKGROUNDS },
   ],
   mosaic: [
     { key: "mosaicTheme", icon: "theme", name: "Theme", choices: THEMES },

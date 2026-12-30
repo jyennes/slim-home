@@ -89,10 +89,26 @@ export const THEMES: { data: Settings["dockTheme"]; label: string }[] = [
   { data: "dark", label: "Dark" },
   { data: "oled", label: "OLED black" },
 ];
-export const BACKGROUNDS: { data: Settings["dockBackground"]; label: string }[] = [
+export const BACKGROUNDS: { data: Settings["mosaicBackground"]; label: string }[] = [
   { data: "plain", label: "Plain" },
   { data: "blurred", label: "Blurred art" },
   { data: "sharp", label: "Sharp art" },
+];
+
+/** Only for Switch Dock, as are the two below. */
+export const DOCK_STYLES: { data: Settings["dockStyle"]; label: string }[] = [
+  { data: "switch", label: "Switch" },
+  { data: "switch2", label: "Switch 2" },
+];
+export const DOCK_BACKGROUNDS: { data: Settings["dockBackground"]; label: string }[] = [
+  { data: "plain", label: "Plain" },
+  { data: "blurred", label: "Blurred art" },
+  { data: "edges", label: "Soft edges" },
+  { data: "sharp", label: "Sharp art" },
+];
+export const DOCK_BARS: { data: Settings["dockBar"]; label: string }[] = [
+  { data: "joined", label: "One bar" },
+  { data: "separate", label: "Separate buttons" },
 ];
 
 export const LIBRARY_STYLES: { data: Settings["libraryStyle"]; label: string }[] = [

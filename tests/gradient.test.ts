@@ -12,6 +12,8 @@ test("text is readable all along a gradient, on light themes too", () => {
   for (const p of gradients) for (const stop of p.stops!) {
     assert.ok(contrast(p.onAccent, stop) >= 7, `${p.id} button at ${stop}: ${contrast(p.onAccent, stop)}`);
     assert.ok(contrast(stop, p.shade) >= 4.5, `${p.id} ring at ${stop}`);
+  }
+  for (const p of gradients) for (const stop of p.lightStops ?? p.stops!) {
     assert.ok(contrast("255, 255, 255", deep(stop)) >= 4.5, `${p.id} button on light at ${stop}`);
     assert.ok(contrast(deep(stop), PLAIN_COLOURS.light.back) >= 3, `${p.id} ring on light at ${stop}`);
   }

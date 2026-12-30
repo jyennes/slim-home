@@ -39,7 +39,7 @@ export function SteamLaunch() {
   }, [launch]);
   if (!launch) return null;
   return (
-    <div className="sh-root" ref={root} style={paletteVars(paletteOf(settings[paletteKey(look)]))}>
+    <div className="sh-root" ref={root} style={paletteVars(paletteOf(settings[paletteKey(settings)]))}>
       <style>{lookCSS(settings)}</style>
       <div className="sh-stage" data-footer={settings.footer} data-background="art" data-style={styleOf(settings) || undefined} data-launching="true">
         <div className="sh-back">{launch.art && <img src={launch.art} alt="" />}</div>

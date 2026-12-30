@@ -13,7 +13,7 @@ const classes = { page: appDetailsClasses, header: appDetailsHeaderClasses, play
 export function GamePageStyle() {
   const settings = useSettings();
   const { enabled, gamePage, gamePageStyle, look } = settings;
-  const palette = settings[paletteKey(look)];
+  const palette = settings[paletteKey(settings)];
   const low = (look === "cinema" && ["shelf", "banner"].includes(settings.cinemaStyle)) || undefined;
   const css = useMemo(() => {
     const words = gamePageStyle === "menu" ? { controller: word("#AppDetails_SectionTitle_Controller", "Controller"), manage: word("#GameAction_Manage", "Manage") } : undefined;
