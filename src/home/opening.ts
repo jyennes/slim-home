@@ -1,11 +1,13 @@
 // From Home to a game's page and back, in three steps that never overlap, as Game Glance does it (by michpalm, MIT; the idea and the
 // order are theirs, the code is ours):
-//   1. Home itself becomes the page. What is on it fades, its art comes to rest, and the logo glides to its place on the page. Then a
-//      picture of the page takes over. The logo and the picture take the Deck up to 100 ms to prepare, so both are put in place first,
-//      where nobody sees a difference, and the movement starts once frames come quickly again.
-//   2. Steam changes the page under that picture, and holds up everything while it does. Nothing moves then.
-//   3. Once the page is complete, with the controller on it, the picture fades away.
-// Only with our own game page, whose art fills the screen as Home's does, and not from our Library.
+//   1. Home itself becomes the page. Its row sinks away, the game's logo glides from its tile (or its name) to its place on the page, and
+//      a copy of the page's play bar (playbar.ts) rises into place. A picture of the page's art takes over from Home. All of it takes
+//      the Deck up to 100 ms to prepare, so it is put in place first, where nobody sees a difference, and the movement starts once
+//      frames come quickly again.
+//   2. Steam changes the page under that, and holds up everything while it does. Nothing moves then, and Play is already on screen.
+//   3. Once the page is complete, with the controller on it, the copy fades away, over the same thing.
+// Coming back is the same the other way round. Only for the Deck style of the Cinema look, whose Home is made to fit this, and with our
+// own game page.
 //
 // Steam's page that leaves is only ever made see-through: Steam waits for its animation to end before it lets go of the controller, so
 // turning that off leaves the new page's buttons dead. Judge changes by the frames on a real Deck, not by when things are called.
@@ -15,14 +17,18 @@ import { lowShade, missingNames, pageShade } from "../gamepage/css";
 import { type Box, logoBox, onto } from "../gamepage/logo";
 import { getSettings } from "../settings";
 import { go } from "../steam/actions";
-import { artworkOf, firstLoadable, readyImage } from "../steam/artwork";
+import { artworkOf, firstLoadable, readyImage, readyPicture } from "../steam/artwork";
 import { hasFocus, takeFocus } from "../steam/focus";
 import { attempt } from "../steam/globals";
 import type { Game } from "../steam/library";
 import { dialogCount, gamePageId, onHomePage, sideMenuOpen, watchPage, watchSideMenus } from "../steam/shell";
 import { takeIn, whenClosing } from "./cover";
+import { barFor, keepBar } from "./playbar";
 import { paletteKey, paletteOf } from "./palettes";
 
+/** Home's row sinks this far, in CSS pixels, as it fades, and the play bar comes from as far below. */
+const SINK = 44;
+const RISE = 26;
 /** What is on Home fades. */
 const CLEAR_MS = 180;
 /** Preparing the logo and the picture may hold up the movement this long. */
@@ -62,19 +68,26 @@ const boxOf = (el: Element): Box => {
 const loaded = (img?: Element | null): img is HTMLImageElement => !!img && (img as HTMLImageElement).complete && (img as HTMLImageElement).naturalWidth > 0;
 /** The art on a game page. Steam gives its blurred copy, often a canvas, the same class, and puts that first. */
 const artOn = (doc: Document) => doc.querySelector(`.${classes.header.ImgContainer} .${classes.header.ImgSrc}`);
-/** The logo in Home's info, in looks that have one there. */
+/** The logo on Home: on the wide tile, while that is selected. */
 const logoIn = (home: Element) => {
-  const img = home.querySelector<HTMLImageElement>(".sh-logo img");
+  const img = home.querySelector<HTMLImageElement>(".sh-tile[data-selected=true] .ms-logo img");
   return loaded(img) && img.getBoundingClientRect().width > 0 ? img : undefined;
 };
+/** Where a logo of this shape goes in place of the name on Home. */
+function nameBox(home: Element, shape: number): Box | undefined {
+  const name = home.querySelector(".gl-info b");
+  if (!name) return undefined;
+  const { x, y, h } = boxOf(name);
+  return { x, y, w: h * shape, h };
+}
 
 /** A background of Home's has its art. Blurred art is drawn on a canvas, which has another size until then. */
 const drawn = ({ firstElementChild: art }: Element) => !!art && (art.tagName !== "IMG" || loaded(art)) && ![art, ...art.children].some((el) => el.tagName === "CANVAS" && (el as HTMLCanvasElement).width === 300);
 
 /** Our game page is on, Steam has all the parts it needs, and movement is welcome. */
 function wanted(doc: Document): boolean {
-  const { enabled, gamePage, gamePageMotion, gamePageStyle } = getSettings();
-  return enabled && gamePage && gamePageMotion && !missingNames(classes, gamePageStyle === "menu").length && !doc.defaultView?.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const { enabled, look, cinemaStyle, cinemaMotion, gamePage, gamePageStyle } = getSettings();
+  return enabled && look === "cinema" && cinemaStyle === "deck" && cinemaMotion && gamePage && !missingNames(classes, gamePageStyle === "menu").length && !doc.defaultView?.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
 // ───── the picture ─────
@@ -91,7 +104,7 @@ function hide(el: HTMLElement): () => void {
 }
 
 /** Puts up the picture, seen at once or not yet. `stays` is asked at every change of page. */
-function putUp(doc: Document, art: string, stays: () => boolean, seen: boolean) {
+function putUp(doc: Document, art: string, stays: () => boolean, seen: boolean, bar?: HTMLElement) {
   stop();
   const settings = getSettings();
   const palette = paletteOf(settings[paletteKey(settings)]);
@@ -110,7 +123,15 @@ function putUp(doc: Document, art: string, stays: () => boolean, seen: boolean) 
   shade.style.cssText = "position:absolute;inset:0";
   shade.style.background = pageShade(palette, lowShade(settings), settings.gamePageStyle === "menu");
   picture.append(img, shade);
-  root.append(picture);
+  // Together, so that they fade as one: two things that fade over each other would let more through on the way.
+  const sheet = doc.createElement("div");
+  sheet.style.cssText = "position:absolute;inset:0;will-change:opacity";
+  sheet.append(picture);
+  if (bar) {
+    if (!seen) bar.style.opacity = String(UNSEEN), (bar.style.transform = `translateY(${RISE}px)`);
+    sheet.append(bar);
+  }
+  root.append(sheet);
   doc.body.append(root);
 
   const undo: (() => void)[] = [];
@@ -128,10 +149,24 @@ function putUp(doc: Document, art: string, stays: () => boolean, seen: boolean) 
     undo,
     up: () => close === mine,
     end: mine,
-    fade(to: 0 | 1, ms: number) {
+    /** The picture takes over from what is on screen. */
+    cover() {
       takeIn(picture);
-      picture.style.transition = `opacity ${ms}ms ease-out`;
-      picture.style.opacity = String(to);
+      picture.style.transition = `opacity ${COVER_MS}ms ease-out`;
+      picture.style.opacity = "1";
+    },
+    /** All but the logo goes. */
+    reveal() {
+      takeIn(sheet);
+      sheet.style.transition = `opacity ${REVEAL_MS}ms ease-out`;
+      sheet.style.opacity = "0";
+    },
+    moveBar(come: boolean) {
+      if (!bar) return;
+      takeIn(bar);
+      bar.style.transition = `transform ${come ? GLIDE_MS : GLIDE_BACK_MS}ms ${EASE}, opacity ${CLEAR_MS}ms ease-out`;
+      bar.style.opacity = come ? "1" : "0";
+      bar.style.transform = come ? "none" : `translateY(${RISE}px)`;
     },
     /** Asked of the browser, not told by a clock: Steam holds up everything while it builds a page, and a fade that starts late ends late. */
     moving: () => root.getAnimations({ subtree: true }).some((one) => one.playState === "running"),
@@ -153,13 +188,17 @@ function putUp(doc: Document, art: string, stays: () => boolean, seen: boolean) 
       return {
         at,
         put: (where: Box) => void (el.style.transform = onto(at, where)),
-        glide(where: Box, ms: number) {
+        hide: () => void (el.style.opacity = String(UNSEEN)),
+        /** `to`: it also fades in or out on the way, where Home has the name in its place. */
+        glide(where: Box, ms: number, to?: 0 | 1) {
           takeIn(el);
-          el.style.transition = `transform ${ms}ms ${EASE}`;
+          el.style.transition = `transform ${ms}ms ${EASE}, opacity ${CLEAR_MS}ms ease-out`;
           el.style.transform = onto(at, where);
+          if (to !== undefined) el.style.opacity = String(to);
         },
         fade() {
-          el.style.transition = `opacity ${COVER_MS}ms ease-out`;
+          takeIn(el);
+          el.style.transition += `, opacity ${COVER_MS}ms ease-out`;
           el.style.opacity = "0";
         },
       };
@@ -221,7 +260,7 @@ function skipFade(page: Element) {
 // ───── to the page ─────
 
 /** Where Home's logo was when we left, so that it can go back there before Home is drawn. */
-let place: { appid: number; box: Box; width: number; height: number } | undefined;
+let place: { appid: number; box: Box; named: boolean; width: number; height: number } | undefined;
 
 /** From the press until Steam is told to change the page. */
 let leaving = false;
@@ -253,7 +292,9 @@ export function openPage(home: HTMLElement | null, game: Game) {
 function leave(home: HTMLElement, game: Game, art: string) {
   const doc = home.ownerDocument, view = doc.defaultView!;
   let told = false;
-  const it = putUp(doc, art, () => gamePageId() === game.appid || (!told && onHomePage()), false);
+  /** Steam shows where the controller is. It does not after a mouse was used. */
+  const pad = !!home.querySelector(".sh-stage")?.matches(".gpfocus");
+  const it = putUp(doc, art, () => gamePageId() === game.appid || (!told && onHomePage()), false, barFor(doc, game, pad));
   it.undo.push(() => (leaving = false));
 
   // Until Steam has the page, Home must not move on under the picture. B stops it all. Then A must not start a game that is not on screen yet.
@@ -270,16 +311,19 @@ function leave(home: HTMLElement, game: Game, art: string) {
   PRESSES.forEach((name) => doc.addEventListener(name, pressed, true));
   it.undo.push(() => PRESSES.forEach((name) => doc.removeEventListener(name, pressed, true)));
 
-  const from = logoIn(home);
-  // Home's logo follows the selection a moment later, so it can be another game's.
-  const own = from && artworkOf(game).logo.some((url) => new URL(url, doc.baseURI).href === from.src);
+  const from = logoIn(home), urls = artworkOf(game).logo;
+  // Home's art follows the selection a moment later, so its logo can be another game's.
+  const own = from && urls.some((url) => new URL(url, doc.baseURI).href === from.src);
+  const shape = own ? from : readyPicture(urls);
   let logo: ReturnType<typeof it.logo> | undefined;
   place = undefined;
-  if (own) {
-    place = { appid: game.appid, box: boxOf(from), width: view.innerWidth, height: view.innerHeight };
-    logo = it.logo(from.src, logoBox(getSettings().gamePageStyle === "menu", { w: from.naturalWidth, h: from.naturalHeight }, { w: view.innerWidth, h: view.innerHeight }));
-    logo.put(place.box);
-    it.undo.push(hide(from));
+  const start = shape && (own ? boxOf(from) : nameBox(home, shape.naturalWidth / shape.naturalHeight));
+  if (shape && start) {
+    place = { appid: game.appid, box: start, named: !own, width: view.innerWidth, height: view.innerHeight };
+    logo = it.logo(shape.src, logoBox(getSettings().gamePageStyle === "menu", { w: shape.naturalWidth, h: shape.naturalHeight }, { w: view.innerWidth, h: view.innerHeight }));
+    logo.put(start);
+    if (own) it.undo.push(hide(from));
+    else logo.hide();
   }
 
   const pressedAt = performance.now();
@@ -290,10 +334,11 @@ function leave(home: HTMLElement, game: Game, art: string) {
     quick = now - last > BUSY_MS ? 0 : quick + 1;
     last = now;
     if (quick < 3 && now - pressedAt < PREPARE_MS) return void view.requestAnimationFrame(begin);
-    logo?.glide(logo.at, GLIDE_MS);
+    logo?.glide(logo.at, GLIDE_MS, 1);
+    it.moveBar(true);
     const live = clearHome(home);
     it.undo.push(() => live.forEach((one) => one.cancel()));
-    setTimeout(() => it.up() && it.fade(1, COVER_MS), COVER_AT_MS);
+    setTimeout(() => it.up() && it.cover(), COVER_AT_MS);
     // The last of the glide is too slow to see, and Steam takes a moment to get to work.
     setTimeout(change, COVER_AT_MS + COVER_MS);
   };
@@ -326,13 +371,13 @@ function leave(home: HTMLElement, game: Game, art: string) {
       return again();
     }
     if (!revealed) {
-      if (now - there < REST_MS && (busy || !hasFocus(page) || (real && !loaded(real)))) return again();
+      if (now - there < REST_MS && (busy || !(pad ? hasFocus(page) : page.contains(doc.activeElement)) || (real && !loaded(real)))) return again();
       revealed = shown = true;
-      it.fade(0, REVEAL_MS);
+      it.reveal();
       return again();
     }
     if (it.moving()) return again();
-    if (!logo || corrected) return it.end();
+    if (!logo || corrected) return finish(page);
     if (real && !loaded(real)) return again();
     const to = real ? boxOf(real) : logo.at, { at } = logo;
     if (Math.abs(to.x - at.x) + Math.abs(to.y - at.y) + Math.abs(to.w - at.w) > 1) {
@@ -341,22 +386,31 @@ function leave(home: HTMLElement, game: Game, art: string) {
       logo.glide(to, COVER_MS);
       return again();
     }
+    finish(page);
+  };
+  /** The page is as it will stay, so its play bar is kept for the next time. */
+  const finish = (page: HTMLElement) => {
     it.end();
+    keepBar(doc, page, game.appid);
   };
 }
 
-/** What is behind everything on Home, in any look. */
-const BEHIND = ".sh-back, .sh-shade, .cn-soft, .dk-plain, .dk-over, .pn-soft, .fr-border";
-/** Fades what is on Home and brings its moving art to rest, where the page has it. Gives the animations, which hold until they are cancelled. */
+/** What is behind everything on Home. */
+const BEHIND = ".sh-back, .sh-shade, .cn-soft";
+/** Fades what is on Home, with the row sinking, and brings moving art to rest, where the page has it. Gives the animations, which hold until they are cancelled. */
 function clearHome(home: HTMLElement): Animation[] {
   const stage = home.querySelector<HTMLElement>(".sh-stage"), view = home.ownerDocument.defaultView!;
   if (!stage) return [];
   const live = [...stage.children].filter((el) => !el.matches(BEHIND)).map((el) => el.animate({ opacity: 0 }, { duration: CLEAR_MS, easing: "ease-out", fill: "forwards" }));
+  for (const row of stage.querySelectorAll(":scope > .sh-row")) live.push(row.animate(SUNK, { duration: GLIDE_MS, easing: EASE, fill: "forwards" }));
   if (stage.dataset.moving && stage.dataset.covered === "false")
     for (const art of stage.querySelectorAll(":scope > .sh-back img"))
       live.push(art.animate([{ transform: view.getComputedStyle(art).transform }, { transform: "none" }], { duration: GLIDE_MS, easing: EASE, fill: "forwards" }));
   return live;
 }
+
+/** Beside the row's own `transform`, which is where it has been scrolled to. */
+const SUNK = { translate: `0 ${SINK}px` };
 
 /** Puts our art over Steam's on its page, under the same shade, until that has loaded and faded in. Or the screen dips to dark in between. */
 function lendArt(doc: Document, url: string) {
@@ -402,18 +456,18 @@ function comeBack(doc: Document, appid: number) {
   const page = first(doc, classes.page.InnerContainer), art = artOn(doc);
   if (!page || !loaded(art) || Math.abs(page.getBoundingClientRect().top) > 60 || !wanted(doc)) return;
   const real = first(doc, classes.header.TitleLogo), view = doc.defaultView!;
-  const it = putUp(doc, art.src, onHomePage, true);
+  const it = putUp(doc, art.src, onHomePage, true, keepBar(doc, page, appid));
+  it.moveBar(false);
   const logo = loaded(real) ? it.logo(real.src, boxOf(real)) : undefined;
   vanish(page, onHomePage);
-  const known = logo && place?.appid === appid && place.width === view.innerWidth && place.height === view.innerHeight ? place.box : undefined;
-  if (known) logo!.glide(known, GLIDE_BACK_MS);
-  // Many looks have no logo on Home.
+  const known = logo && place?.appid === appid && place.width === view.innerWidth && place.height === view.innerHeight ? place : undefined;
+  if (known) logo!.glide(known.box, GLIDE_BACK_MS, known.named ? 0 : undefined);
   else logo?.fade();
   // Home works from the start, and a press goes to it as always.
   arrive = (home, selected) => {
     arrive = undefined;
     const started = performance.now();
-    let shown = false, landed = !known;
+    let shown = false, landed = !known || known.named;
     const look = () => {
       if (!it.up()) return;
       attempt(() => skipFade(home));
@@ -426,16 +480,21 @@ function comeBack(doc: Document, appid: number) {
           landed = true;
           it.undo.push(hide(to));
           const box = boxOf(to);
-          if (Math.abs(box.x - known!.x) + Math.abs(box.y - known!.y) + Math.abs(box.w - known!.w) > 1) logo!.glide(box, GLIDE_BACK_MS);
+          if (Math.abs(box.x - known!.box.x) + Math.abs(box.y - known!.box.y) + Math.abs(box.w - known!.box.w) > 1) logo!.glide(box, GLIDE_BACK_MS);
         }
       }
-      if (!shown && (late || [...home.querySelectorAll(".sh-back")].every(drawn))) (shown = true), it.fade(0, REVEAL_MS);
+      if (!shown && (late || [...home.querySelectorAll(".sh-back")].every(drawn))) (shown = true), it.reveal(), rise(home);
       if (shown && landed && !it.moving()) return it.end();
       view.requestAnimationFrame(look);
     };
     look();
   };
   it.undo.push(() => (arrive = undefined));
+}
+
+/** Home's row comes back up from where it went. */
+function rise(home: HTMLElement) {
+  for (const row of home.querySelectorAll(".sh-stage > .sh-row")) row.animate({ translate: [SUNK.translate, "0 0"] }, { duration: GLIDE_BACK_MS, easing: EASE });
 }
 
 /** For Home: says when it is on screen, with its games. */

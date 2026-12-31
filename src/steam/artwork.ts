@@ -84,6 +84,9 @@ export function readyImage(urls: string[]): string | null | undefined {
   return url === undefined ? null : loaded.has(url) ? url : undefined;
 }
 
+/** The same, as the image itself. */
+export const readyPicture = (urls: string[]) => loaded.get(readyImage(urls) ?? "");
+
 /** Load and decode the first working image, so showing it never flashes half-drawn. */
 export async function firstLoadable(urls: string[]): Promise<string | undefined> {
   for (const url of urls) {

@@ -20,6 +20,11 @@ test("a newer choice wins, and the old settings are dropped", () => {
   assert.ok(!("xboxCards" in settings) && !("cinemaProgress" in settings));
 });
 
+test("the game page animation is off until chosen for the Deck style, whatever test versions of 1.0.4 had saved", () => {
+  const settings = upgrade({ gamePageMotion: true });
+  assert.ok(!settings.cinemaMotion && !("gamePageMotion" in settings));
+});
+
 test("Cinema's game details, no longer offered, become the default", () => assert.equal(upgrade({ cinemaBottom: "details" }).cinemaBottom, DEFAULTS.cinemaBottom));
 
 test("Mosaic's old background becomes a theme and a background", () => {

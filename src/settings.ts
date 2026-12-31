@@ -35,6 +35,8 @@ export interface Settings {
   cinemaBackground: "sharp" | "blurred";
   /** Covers beside the selected one are turned towards it, in the styles with upright covers. */
   cinemaAngled: boolean;
+  /** Deck: Home turns into the game page, and back. */
+  cinemaMotion: boolean;
   /** Under the cards in the Cinema look: arrows, a bar and the game's number, or nothing. */
   cinemaBottom: "progress" | "none";
   /** The Dock look's row: the selected game is larger ("switch"), or every game is large, with the dock close under them and a ring around the selected one ("switch2"). */
@@ -87,8 +89,6 @@ export interface Settings {
   gamePage: boolean;
   /** On that art: a bar along the bottom, or a list at the right like a game's own menu. */
   gamePageStyle: "bar" | "menu";
-  /** Home's art and logo move to their places on that page, and back. */
-  gamePageMotion: boolean;
   /** Our games in place of the game slideshow, if that is the screensaver chosen in Steam. */
   screensaver: boolean;
   /** Colour of the PS5 look. The name is from before there were others. */
@@ -132,6 +132,7 @@ export const DEFAULTS: Settings = {
   cinemaBar: "xbox",
   cinemaBackground: "sharp",
   cinemaAngled: true,
+  cinemaMotion: false,
   cinemaBottom: "none",
   dockStyle: "switch",
   dockTheme: "dark",
@@ -159,7 +160,6 @@ export const DEFAULTS: Settings = {
   thinBars: false,
   gamePage: true,
   gamePageStyle: "bar",
-  gamePageMotion: true,
   screensaver: true,
   palette: "midnight",
   xboxPalette: "green",
@@ -176,7 +176,7 @@ export const DEFAULTS: Settings = {
 export const LOOK_SETTINGS: Record<Settings["look"], (keyof Settings)[]> = {
   ps5: ["palette", "media", "shortcuts", "buttons", "cards"],
   xbox: ["xboxPalette", "xboxBar", "xboxBottom"],
-  cinema: ["cinemaPalette", "cinemaStyle", "cinemaBar", "cinemaBackground", "cinemaAngled", "cinemaBottom"],
+  cinema: ["cinemaPalette", "cinemaStyle", "cinemaBar", "cinemaBackground", "cinemaAngled", "cinemaMotion", "cinemaBottom"],
   dock: ["dockPalette", "dockTwoPalette", "dockStyle", "dockTheme", "dockBackground", "dockBar"],
   mosaic: ["mosaicPalette", "mosaicStyle", "mosaicZoom", "mosaicFinish", "mosaicTheme", "mosaicBackground"],
   curtain: ["curtainPalette", "curtainStyle", "curtainBar"],
@@ -200,7 +200,7 @@ const listeners = new Set<() => void>();
 let current: Settings = read();
 
 /** Fills in what is missing, and keeps choices made in older versions. */
-export function upgrade({ hints, xboxCards, tileStats, cinemaProgress, galleryLayout, galleryBackground, galleryAngled, galleryPalette, framePalette, ...saved }: Record<string, any>): Settings {
+export function upgrade({ hints, xboxCards, tileStats, cinemaProgress, galleryLayout, galleryBackground, galleryAngled, galleryPalette, framePalette, gamePageMotion, ...saved }: Record<string, any>): Settings {
   // The first test versions of 0.8.0 called the Cinema look "showcase".
   if (saved.look === "showcase") saved.look = "cinema";
   if (saved.showcasePalette) saved.cinemaPalette ??= saved.showcasePalette;
