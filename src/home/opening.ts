@@ -28,8 +28,8 @@ const REVEAL_MS = 200;
 const ART_MS = 150;
 /** Whatever happens, it is gone after this. */
 const LONGEST_MS = 1800;
-/** Longer than Steam takes to fade in a page: 200 ms of waiting and 600 of fading. */
-const STEAM_FADE_MS = 1000;
+/** Well over what Steam takes to fade in a page, 200 ms of waiting and 600 of fading, which a busy Deck stretches. */
+const STEAM_FADE_MS = 2000;
 /** How long Home may take to draw its art and logo when we come back. */
 const DRAW_MS = 400;
 const EASE = "cubic-bezier(.35,.1,.15,1)";
@@ -143,18 +143,48 @@ function putUp(doc: Document, art: string, stays: () => boolean, seen: boolean) 
   };
 }
 
+/**
+ * Makes what is on the page that leaves see-through, or it shows again as the picture fades: Steam takes 200 ms to fade it out. Only its
+ * contents, with Steam's own element and its animation left alone, and never hidden, which would drop the focus.
+ * Until the page changes again, not for a set time: a busy Deck can take much longer over that fade.
+ */
+function vanish(el: HTMLElement, stays: () => boolean) {
+  el.style.setProperty("opacity", "0", "important");
+  const end = watchPage(() => {
+    if (stays()) return;
+    end();
+    el.style.removeProperty("opacity");
+  });
+}
+
 let giveBack: (() => void) | undefined;
+let skipping: { page: Element; parts: Set<Element>; undo: (() => void)[] } | undefined;
 /**
  * Steam fades a page in from black, and from 95% of its size. Under our picture it is there at once. Only for the page that comes in:
- * see the top of this file.
+ * see the top of this file. Call it on every frame, because Steam can start its fade after we first see the page. At the next change of
+ * page everything is given back at once: this page is then the one that leaves, and its animation has to run.
  */
 function skipFade(page: Element) {
-  giveBack?.();
-  const undo: (() => void)[] = [];
+  if (skipping?.page !== page) {
+    giveBack?.();
+    const undo: (() => void)[] = [];
+    skipping = { page, parts: new Set(), undo };
+    const timer = setTimeout(() => giveBack?.(), STEAM_FADE_MS);
+    const end = watchPage(() => giveBack?.());
+    giveBack = () => {
+      giveBack = skipping = undefined;
+      clearTimeout(timer);
+      end();
+      undo.forEach((run) => run());
+    };
+  }
+  const { parts, undo } = skipping!;
   const view = page.ownerDocument.defaultView!;
   for (let el = page.parentElement; el && el !== page.ownerDocument.body; el = el.parentElement) {
+    if (parts.has(el)) continue;
     const { opacity, transform } = view.getComputedStyle(el);
     if (Number(opacity) === 1 && transform === "none") continue;
+    parts.add(el);
     const { style } = el;
     for (const [name, value] of [["transition", "none"], ["opacity", "1"], ["transform", "none"]]) {
       const old = style.getPropertyValue(name), priority = style.getPropertyPriority(name);
@@ -162,12 +192,6 @@ function skipFade(page: Element) {
       style.setProperty(name, value, "important");
     }
   }
-  const timer = setTimeout(() => giveBack?.(), STEAM_FADE_MS);
-  giveBack = () => {
-    clearTimeout(timer);
-    giveBack = undefined;
-    undo.forEach((run) => run());
-  };
 }
 
 // ───── to the page ─────
@@ -236,6 +260,7 @@ function leave(home: HTMLElement, game: Game, art: string) {
     if (!it.up()) return;
     told = true;
     leaving = false;
+    it.fade(1, 0);
     go.game(game);
     view.requestAnimationFrame(look);
   }, COVER_MS);
@@ -247,7 +272,8 @@ function leave(home: HTMLElement, game: Game, art: string) {
     const now = performance.now();
     const page = gamePageId() === game.appid ? first(doc, classes.page.InnerContainer) : null;
     if (!page) return again();
-    if (!skipped) (skipped = true), attempt(() => skipFade(page)), attempt(() => lendArt(doc, art)), keepFocus(doc, page, game.appid);
+    if (!skipped) (skipped = true), vanish(home, () => !onHomePage()), attempt(() => lendArt(doc, art)), keepFocus(doc, page, game.appid);
+    attempt(() => skipFade(page));
     const real = first(doc, classes.header.TitleLogo);
     if (!revealed) {
       if (!first(doc, classes.basic.PlaySection)?.getBoundingClientRect().height) return again();
@@ -315,13 +341,16 @@ function comeBack(doc: Document, appid: number) {
   const real = first(doc, classes.header.TitleLogo), view = doc.defaultView!;
   const it = putUp(doc, art.src, onHomePage, true);
   const logo = loaded(real) ? it.logo(real.src, boxOf(real)) : undefined;
+  vanish(page, onHomePage);
   // Home works from the start, and a press goes to it as always.
   arrive = (home, selected) => {
     arrive = undefined;
     const started = performance.now();
-    attempt(() => skipFade(home));
+    let shown = false;
     const look = () => {
       if (!it.up()) return;
+      attempt(() => skipFade(home));
+      if (shown) return void view.requestAnimationFrame(look);
       const drawn = [...home.querySelectorAll(".sh-back, .sh-logo")].every((part) => part.firstElementChild);
       if (!drawn && performance.now() - started < DRAW_MS) return void view.requestAnimationFrame(look);
       const to = logo && logoIn(home);
@@ -335,6 +364,8 @@ function comeBack(doc: Document, appid: number) {
         setTimeout(it.end, REVEAL_MS);
       }
       it.fade(0, REVEAL_MS);
+      shown = true;
+      view.requestAnimationFrame(look);
     };
     view.requestAnimationFrame(look);
   };

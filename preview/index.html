@@ -19,7 +19,7 @@
   #toggle { position: fixed; z-index: 9; right: 8px; bottom: 7px; }
   #log { position: fixed; z-index: 6; right: 130px; bottom: 12px; color: #8b98a8; }
   /* Steam's change of page. */
-  .exit { opacity: 0; transform: scale(.95); pointer-events: none; transition: opacity .2s cubic-bezier(.6, 0, 1, 1), transform .2s cubic-bezier(.6, 0, 1, 1); }
+  .exit { position: relative; z-index: 5; opacity: 0; transform: scale(.95); pointer-events: none; transition: opacity .2s cubic-bezier(.6, 0, 1, 1), transform .2s cubic-bezier(.6, 0, 1, 1); }
   .gone { visibility: hidden; } .enter { opacity: 0; transform: scale(.95); }
   .entering { transition: opacity .6s cubic-bezier(0, 0, .1, 1) .2s, transform .6s cubic-bezier(0, 0, .1, 1) .2s; }
 </style>
