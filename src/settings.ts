@@ -87,6 +87,8 @@ export interface Settings {
   gamePage: boolean;
   /** On that art: a bar along the bottom, or a list at the right like a game's own menu. */
   gamePageStyle: "bar" | "menu";
+  /** Home's art and logo move to their places on that page, and back. */
+  gamePageMotion: boolean;
   /** Our games in place of the game slideshow, if that is the screensaver chosen in Steam. */
   screensaver: boolean;
   /** Colour of the PS5 look. The name is from before there were others. */
@@ -157,6 +159,7 @@ export const DEFAULTS: Settings = {
   thinBars: false,
   gamePage: true,
   gamePageStyle: "bar",
+  gamePageMotion: true,
   screensaver: true,
   palette: "midnight",
   xboxPalette: "green",

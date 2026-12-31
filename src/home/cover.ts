@@ -14,6 +14,12 @@ const FADE_MS = 200;
 const PRESSES = ["vgp_onbuttondown", "vgp_onok", "vgp_oncancel", "keydown"];
 
 let close: ((fade?: boolean) => void) | undefined;
+/**
+ * Makes the browser take in how an element is styled now, so that a change after this is animated. A call, because the plugin's build
+ * drops a bare read such as `void el.offsetWidth` as unused, which the preview's does not.
+ */
+export const takeIn = (el: Element) => void el.getBoundingClientRect();
+
 /** Takes away what opening.ts has up. */
 let closeOther: (() => void) | undefined;
 export const whenClosing = (run: () => void) => void (closeOther = run);
@@ -67,7 +73,7 @@ export function showCover(home: HTMLElement, game: Game, onPage: () => boolean, 
   stage.dataset.launching = "false";
   if (begun) cover.style.opacity = "0";
   doc.body.append(cover);
-  void stage.offsetWidth; // so that the change below is animated
+  takeIn(stage);
   stage.dataset.launching = "true";
   complete(cover, game);
   cover.style.transition = `opacity ${FADE_MS}ms`;

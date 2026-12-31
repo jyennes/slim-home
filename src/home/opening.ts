@@ -16,7 +16,7 @@ import { hasFocus, takeFocus } from "../steam/focus";
 import { attempt } from "../steam/globals";
 import type { Game } from "../steam/library";
 import { dialogCount, gamePageId, onHomePage, sideMenuOpen, watchPage, watchSideMenus } from "../steam/shell";
-import { whenClosing } from "./cover";
+import { takeIn, whenClosing } from "./cover";
 import { paletteKey, paletteOf } from "./palettes";
 
 /** The picture covers Home after this, and Steam may change the page. */
@@ -53,8 +53,8 @@ const logoIn = (home: Element) => {
 
 /** Our game page is on, Steam has all the parts it needs, and movement is welcome. */
 function wanted(doc: Document): boolean {
-  const { enabled, gamePage, gamePageStyle } = getSettings();
-  return enabled && gamePage && !missingNames(classes, gamePageStyle === "menu").length && !doc.defaultView?.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const { enabled, gamePage, gamePageMotion, gamePageStyle } = getSettings();
+  return enabled && gamePage && gamePageMotion && !missingNames(classes, gamePageStyle === "menu").length && !doc.defaultView?.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
 // ───── the picture ─────
@@ -109,10 +109,12 @@ function putUp(doc: Document, art: string, stays: () => boolean, seen: boolean) 
     up: () => close === mine,
     end: mine,
     fade(to: 0 | 1, ms: number) {
-      void picture.offsetWidth;
+      takeIn(picture);
       picture.style.transition = `opacity ${ms}ms ${to ? "ease-out" : "ease-in-out"}`;
       picture.style.opacity = String(to);
     },
+    /** Asked of the browser, not told by a clock: Steam holds up everything while it builds a page, and a fade that starts late ends late. */
+    moving: () => root.getAnimations({ subtree: true }).some((one) => one.playState === "running"),
     hidePageLogo() {
       const style = doc.createElement("style");
       style.textContent = `.${classes.header.TitleLogo} { visibility: hidden !important; }`;
@@ -130,7 +132,7 @@ function putUp(doc: Document, art: string, stays: () => boolean, seen: boolean) 
         at,
         put: (where: Box) => void (el.style.transform = onto(at, where)),
         glide(where: Box, ms: number) {
-          void el.offsetWidth;
+          takeIn(el);
           el.style.transition = `transform ${ms}ms ${EASE}`;
           el.style.transform = onto(at, where);
         },
@@ -225,7 +227,6 @@ export function openPage(home: HTMLElement | null, game: Game) {
 
 function leave(home: HTMLElement, game: Game, art: string) {
   const doc = home.ownerDocument, view = doc.defaultView!;
-  const started = performance.now();
   let told = false;
   const it = putUp(doc, art, () => gamePageId() === game.appid || (!told && onHomePage()), false);
   it.undo.push(() => (leaving = false));
@@ -265,11 +266,10 @@ function leave(home: HTMLElement, game: Game, art: string) {
     view.requestAnimationFrame(look);
   }, COVER_MS);
 
-  let skipped = false, revealed = 0;
+  let skipped = false, revealed = false, corrected = false;
   const look = () => {
     if (!it.up()) return;
     const again = () => void view.requestAnimationFrame(look);
-    const now = performance.now();
     const page = gamePageId() === game.appid ? first(doc, classes.page.InnerContainer) : null;
     if (!page) return again();
     if (!skipped) (skipped = true), vanish(home, () => !onHomePage()), attempt(() => lendArt(doc, art)), keepFocus(doc, page, game.appid);
@@ -277,21 +277,21 @@ function leave(home: HTMLElement, game: Game, art: string) {
     const real = first(doc, classes.header.TitleLogo);
     if (!revealed) {
       if (!first(doc, classes.basic.PlaySection)?.getBoundingClientRect().height) return again();
-      revealed = now;
-      shown = true;
+      revealed = shown = true;
       // The page has the same logo in the same place, but maybe not yet. Ours stays until it does.
       if (logo) it.hidePageLogo();
       it.fade(0, REVEAL_MS);
       return again();
     }
-    if (now - revealed < REVEAL_MS || now - started < GLIDE_MS) return again();
-    if (!logo) return it.end();
+    if (it.moving()) return again();
+    if (!logo || corrected) return it.end();
     if (real && !loaded(real)) return again();
     const to = real ? boxOf(real) : logo.at, { at } = logo;
     if (Math.abs(to.x - at.x) + Math.abs(to.y - at.y) + Math.abs(to.w - at.w) > 1) {
       // The page has another picture, or shows it elsewhere.
+      corrected = true;
       logo.glide(to, COVER_MS);
-      return void setTimeout(it.end, COVER_MS);
+      return again();
     }
     it.end();
   };
@@ -350,7 +350,7 @@ function comeBack(doc: Document, appid: number) {
     const look = () => {
       if (!it.up()) return;
       attempt(() => skipFade(home));
-      if (shown) return void view.requestAnimationFrame(look);
+      if (shown) return it.moving() ? void view.requestAnimationFrame(look) : it.end();
       const drawn = [...home.querySelectorAll(".sh-back, .sh-logo")].every((part) => part.firstElementChild);
       if (!drawn && performance.now() - started < DRAW_MS) return void view.requestAnimationFrame(look);
       const to = logo && logoIn(home);
@@ -358,11 +358,7 @@ function comeBack(doc: Document, appid: number) {
       if (to && selected === appid) {
         it.undo.push(hide(to));
         logo.glide(boxOf(to), GLIDE_MS);
-        setTimeout(it.end, GLIDE_MS);
-      } else {
-        logo?.fade();
-        setTimeout(it.end, REVEAL_MS);
-      }
+      } else logo?.fade();
       it.fade(0, REVEAL_MS);
       shown = true;
       view.requestAnimationFrame(look);
