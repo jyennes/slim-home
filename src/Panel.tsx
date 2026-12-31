@@ -1,10 +1,13 @@
 import { ButtonItem, ConfirmModal, DropdownItem, type DropdownOption, PanelSection, PanelSectionRow, showModal, ToggleField } from "@decky/ui";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Icon } from "./home/icons";
 import { sample } from "./home/gradient";
 import { type Palette, paletteKey, PALETTES, paletteOf } from "./home/palettes";
 import { BACKGROUNDS, CINEMA_BACKGROUNDS, CINEMA_BARS, CINEMA_BOTTOMS, CINEMA_STYLES, CURTAIN_BARS, CURTAIN_STYLES, DOCK_BACKGROUNDS, DOCK_BARS, DOCK_STYLES, FRAME_BORDERS, GAME_PAGE_STYLES, hasAngle, hasBackground, hasBottom, LIBRARY_STYLES, LIST_STYLES, MOSAIC_FINISHES, MOSAIC_STYLES, MOSAIC_ZOOMS, THEMES, XBOX_BARS, XBOX_BOTTOMS } from "./choices";
+import { classes } from "./gamepage/classes";
+import { missingNames } from "./gamepage/css";
 import { lastError } from "./HomeSwitch";
+import { showScreensaver } from "./steam/screensaver";
 import { libraryStyleOf, allDefaults, lookDefaults, Settings, SORTS, updateSettings, useSettings } from "./settings";
 import { Support } from "./Support";
 import { check, CURRENT, offer, setTestVersions, useUpdate } from "./update/updater";
@@ -89,10 +92,11 @@ export function Panel() {
   const curtain = settings.look === "curtain";
   const list = settings.look === "list";
   const lookName = LOOKS.find((look) => look.data === settings.look)?.label;
+  const missing = useMemo(() => missingNames(classes, settings.gamePageStyle === "menu"), [settings.gamePageStyle]);
   // Decided when the panel opens, so nothing above moves while the controller is on it.
   const { update } = useUpdate();
   const [updateFirst] = useState(!!update);
-  const toggle = (key: "enabled" | "library" | "libraryWide" | "instantLaunch" | "clock24" | "cards" | "media" | "shortcuts" | "buttons" | "footer" | "thinBars" | "floatMenus" | "floatSides" | "floatOptions" | "gamePage" | "cinemaAngled" | "lookButtons" | "movingBackground" | "trackpadWheel" | "autoUpdate", label: string, description?: string) => (
+  const toggle = (key: "enabled" | "library" | "libraryWide" | "instantLaunch" | "clock24" | "cards" | "media" | "shortcuts" | "buttons" | "footer" | "thinBars" | "floatMenus" | "floatSides" | "floatOptions" | "gamePage" | "screensaver" | "cinemaAngled" | "lookButtons" | "movingBackground" | "trackpadWheel" | "autoUpdate", label: string, description?: string) => (
     <PanelSectionRow>
       <ToggleField label={label} description={description} checked={settings[key]} onChange={(on: boolean) => updateSettings({ [key]: on })} />
     </PanelSectionRow>
@@ -176,6 +180,7 @@ export function Panel() {
       {toggle("instantLaunch", "Launch games instantly")}
       {toggle("gamePage", "Full-art game page")}
       {settings.gamePage && choice("gamePageStyle", "Game page style", GAME_PAGE_STYLES)}
+      {settings.gamePage && missing.length > 0 && <PanelSectionRow><div style={{ fontSize: 12, color: "#ffb4a8" }}>Showing Steam's game page because parts of it were not found: {missing.join(", ")}</div></PanelSectionRow>}
       {failure("gamePage", "Showing Steam's game page because ours failed:")}
       {failure("launch", "The launch art over Steam's pages is off because it failed:")}
     </PanelSection>
@@ -191,6 +196,11 @@ export function Panel() {
         {toggle("floatOptions", "Options menu")}
       </>}
       {failure("menus", "Showing Steam's menus because ours failed:")}
+    </PanelSection>
+    <PanelSection title="Screensaver">
+      {toggle("screensaver", "Slim Home slideshow", "Used when Game Slideshow is the screensaver in Steam's settings.")}
+      {settings.screensaver && <PanelSectionRow><ButtonItem layout="below" onClick={showScreensaver}>Preview screensaver</ButtonItem></PanelSectionRow>}
+      {failure("screensaver", "Showing Steam's slideshow because ours failed:")}
     </PanelSection>
     <PanelSection title="Defaults">
       <PanelSectionRow>

@@ -13,7 +13,7 @@ export interface Settings {
   librarySort?: Settings["sort"];
   /** The selected cover opens into wide art, in Wall. */
   libraryWide: boolean;
-  /** Choosing a game starts it. Off opens its page first. */
+  /** Choosing a game starts it. Off, as it is until chosen, opens its page first. */
   instantLaunch: boolean;
   clock24: boolean;
   cards: boolean;
@@ -87,6 +87,8 @@ export interface Settings {
   gamePage: boolean;
   /** On that art: a bar along the bottom, or a list at the right like a game's own menu. */
   gamePageStyle: "bar" | "menu";
+  /** Our games in place of the game slideshow, if that is the screensaver chosen in Steam. */
+  screensaver: boolean;
   /** Colour of the PS5 look. The name is from before there were others. */
   palette: string;
   xboxPalette: string;
@@ -116,7 +118,7 @@ export const DEFAULTS: Settings = {
   library: false,
   libraryStyle: "auto",
   libraryWide: false,
-  instantLaunch: true,
+  instantLaunch: false,
   clock24: false,
   cards: true,
   media: false,
@@ -155,6 +157,7 @@ export const DEFAULTS: Settings = {
   thinBars: false,
   gamePage: true,
   gamePageStyle: "bar",
+  screensaver: true,
   palette: "midnight",
   xboxPalette: "green",
   cinemaPalette: "amber",

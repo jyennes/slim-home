@@ -15,6 +15,7 @@ import * as format from "./format";
 import { Icon } from "./icons";
 import { type Button, focusedIndex, LOOP_LEAST, NavContext, NavState, placesAround, scrollRow, step, Tab, TABS, turnTo, wrap } from "./nav";
 import { useRest } from "./moving";
+import { openPage, useReturn } from "./opening";
 import { Backdrop, GameFacts, Logo, PS5_PITCH, ps5Spot, Starting, Tile, TileItem, TopItem } from "./parts";
 import { paletteKey, paletteOf, paletteVars } from "./palettes";
 import { ChapterName, CinemaInfo, CinemaProgress, cinemaPitch, cinemaRange, cinemaShown, cinemaSpot, type CinemaStyle } from "./cinema";
@@ -63,9 +64,8 @@ interface Card {
   open: () => void;
 }
 
-function cardsFor(game: Game, xbox: boolean): Card[] {
+function cardsFor(game: Game, xbox: boolean, page: () => void): Card[] {
   const earned = achievementsOf(game);
-  const page = () => go.game(game);
   const cards: Card[] = [
     { label: "Time played", title: format.playtime(game.playtime), detail: game.recentPlaytime ? `${format.playtime(game.recentPlaytime)} in the last 2 weeks` : "In total", open: page },
   ];
@@ -200,7 +200,7 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
   drawn = { list, at };
   const game = item.game;
   const bottom = xbox ? settings.xboxBottom : !(cinema || gallery) || !hasBottom(style) || tiles.length < 2 ? "none" : listed ? settings.listBottom : settings.cinemaBottom;
-  const cards = useMemo(() => (game && showCards ? cardsFor(game, xbox) : []), [game, showCards, xbox]);
+  const cards = useMemo(() => (game && showCards ? cardsFor(game, xbox, () => openPage(root.current, game)) : []), [game, showCards, xbox]);
 
   /** Moving in the looks that are not one row. */
   const grid: NavContext["grid"] = pages ? { move: (index, way) => neighbourOf(index, way, tiles.length, pages), page: (index, by) => turnPage(index, by, tiles.length, pages) }
@@ -211,6 +211,8 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
 
   // ───── what buttons do ─────
   const { starting, launching, launch, cancel } = useLaunch(root, game, visible, onHomePage);
+
+  useReturn(root, game, visible && !!library);
 
   const background = dock ? settings.dockBackground : mosaic ? settings.mosaicBackground : "sharp";
   const art = background !== "plain";
@@ -231,7 +233,7 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
 
   const activate = (target: TileItem) => {
     if (!target.game) return playSound("select"), target.open?.();
-    if (!settings.instantLaunch) return playSound("select"), go.game(target.game);
+    if (!settings.instantLaunch) return playSound("select"), openPage(root.current, target.game);
     launch(target.game);
   };
 
@@ -240,7 +242,7 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
     const anchor = root.current ?? undefined;
     const steamHome = { label: "Show Steam's home", run: onShowSteamHome };
     if (!game) return openMenu(item.label, [steamHome], anchor);
-    const extra = [{ label: "Game page", run: () => go.game(game) }];
+    const extra = [{ label: "Game page", run: () => openPage(root.current, game) }];
     if (achievementsOf(game)) extra.push({ label: "Achievements", run: () => go.achievements(game) });
     openGameMenu(game, { label: game.installed ? "Play" : "Install", run: () => launch(game) }, [...extra, steamHome], anchor);
   };

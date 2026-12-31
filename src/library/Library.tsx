@@ -3,6 +3,7 @@
 import { Focusable } from "@decky/ui";
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useButtons, useLaunch, useSwipe, useWheel } from "../home/controls";
+import { openPage, useReturn } from "../home/opening";
 import * as format from "../home/format";
 import { Icon } from "../home/icons";
 import { MOSAIC_CSS, MOSAIC_PITCH } from "../home/mosaic";
@@ -177,6 +178,7 @@ export function Library({ onShowSteamLibrary }: { onShowSteamLibrary: () => void
   const told = listed ? rows.findIndex(({ key }) => `${list}:${key}` === wide) : -1;
 
   const { starting, launching, launch, cancel } = useLaunch(root, game, visible, onLibraryPage);
+  useReturn(root, game, visible && !!shelves);
 
   const change = (next: Partial<Place>) => setPlace((remembered = { ...settle(remembered), ...next }));
   const select = (index: number) => {
@@ -200,14 +202,14 @@ export function Library({ onShowSteamLibrary }: { onShowSteamLibrary: () => void
   const activate = (target: Game) => {
     if (settings.instantLaunch) return launch(target);
     playSound("select");
-    go.game(target);
+    openPage(root.current, target);
   };
   const options = (target?: Game) => {
     playSound("select");
     const anchor = root.current ?? undefined;
     const steams = { label: "Show Steam's Library", run: onShowSteamLibrary };
     if (!target) return openMenu("Library", [steams], anchor);
-    const extra = [{ label: "Game page", run: () => go.game(target) }];
+    const extra = [{ label: "Game page", run: () => openPage(root.current, target) }];
     if (achievementsOf(target)) extra.push({ label: "Achievements", run: () => go.achievements(target) });
     openGameMenu(target, { label: target.installed ? "Play" : "Install", run: () => launch(target) }, [...extra, steams], anchor);
   };

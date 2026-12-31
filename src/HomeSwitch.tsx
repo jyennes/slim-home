@@ -4,7 +4,7 @@ import { useSettings } from "./settings";
 import { onHomePage, watchPage } from "./steam/shell";
 
 /** The last failure of each screen or part, shown in Quick Access so falling back to Steam's own is never a mystery. */
-export const lastError = { home: "", library: "", gamePage: "", launch: "", menus: "" };
+export const lastError = { home: "", library: "", gamePage: "", launch: "", menus: "", screensaver: "" };
 
 /** Shows the fallback if what is inside fails. A new value for `retry` tries again. */
 export class Boundary extends Component<{ of: keyof typeof lastError; fallback: ReactNode; retry?: unknown; children: ReactNode }, { failed: boolean }> {

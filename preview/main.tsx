@@ -5,6 +5,7 @@ import { createRoot } from "react-dom/client";
 import plugin from "../src/index";
 import { globals, patches } from "./decky-api";
 import { GamePage } from "./gamepage";
+import { SteamScreensaver } from "./screensaver";
 import { navigate, onNavigate, page } from "./steam";
 
 let instance = (plugin as any)();
@@ -30,6 +31,7 @@ function Steam() {
         <div className="paged-PagedSettingsDialog" style={{ position: "absolute", inset: "40px 0 60px" }}><div className="paged-PagedSettingsDialog_PageListColumn" style={{ width: 260, height: "100%", background: "#2b2d33", display: "flex", flexDirection: "column" }}><div className="paged-PagedSettingsDialog_PageList" style={{ flex: 1, padding: "16px 0", font: "15px Arial", overflow: "hidden" }}>
           {["System", "Internet", "Storage", "Bluetooth", "Display", "Power", "Audio"].map((label, i) => <div key={label} className={`paged-PagedSettingsDialog_PageListItem ${i === 1 ? "gpfocus" : i === 0 ? "paged-Active" : ""}`} style={{ padding: "10px 24px" }}>{label}</div>)}
         </div></div></div></div> : !["/library/home", "/library"].includes(page()) && <div className="page"><h2>{page()}</h2><button autoFocus onClick={() => { navigate("/library/home"); setTimeout(() => document.querySelector<HTMLElement>(".sh-stage")?.focus()); }}>Back to home</button></div>}
+      <SteamScreensaver />
       <div id="Footer"><div className="legend"><div><b>≡</b><span>Menu</span></div><div className="space" /><div id="hints" /></div></div>
     </>
   );

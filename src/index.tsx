@@ -8,6 +8,7 @@ import { guarded, HomeSwitch } from "./HomeSwitch";
 import { LibrarySwitch } from "./LibrarySwitch";
 import { Panel } from "./Panel";
 import { MenuStyles } from "./menus/Menus";
+import { Screensaver } from "./screensaver/Screensaver";
 import { getSettings, watchSettings } from "./settings";
 import { startUpdates } from "./update/updater";
 
@@ -16,6 +17,7 @@ const LIBRARY_ROUTE = "/library";
 const GAME_PAGE = "SlimHomeGamePage";
 const STEAM_LAUNCH = "SlimHomeSteamLaunch";
 const MENUS = "SlimHomeMenus";
+const SCREENSAVER = "SlimHomeScreensaver";
 
 export default definePlugin(() => {
   const giveBack = takeOver(routerHook, HOME_ROUTE, HomeSwitch, Panel);
@@ -30,6 +32,7 @@ export default definePlugin(() => {
   routerHook.addGlobalComponent(GAME_PAGE, guarded("gamePage", GamePageStyle));
   routerHook.addGlobalComponent(STEAM_LAUNCH, guarded("launch", SteamLaunch));
   routerHook.addGlobalComponent(MENUS, guarded("menus", MenuStyles));
+  routerHook.addGlobalComponent(SCREENSAVER, guarded("screensaver", Screensaver));
   const stopUpdates = startUpdates();
   return {
     name: "Slim Home",
@@ -43,6 +46,7 @@ export default definePlugin(() => {
       routerHook.removeGlobalComponent(GAME_PAGE);
       routerHook.removeGlobalComponent(STEAM_LAUNCH);
       routerHook.removeGlobalComponent(MENUS);
+      routerHook.removeGlobalComponent(SCREENSAVER);
       giveBack();
       library.giveBack();
     },

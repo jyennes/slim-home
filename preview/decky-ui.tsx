@@ -1,6 +1,7 @@
 // Stand-ins for Steam's components, driven by the keyboard. Only used by the browser preview.
 import { createRoot } from "react-dom/client";
 import { useEffect, useRef } from "react";
+import { service } from "./screensaver";
 import { log, navigate } from "./steam";
 
 export const GamepadButton = { OK: 1, CANCEL: 2, SECONDARY: 3, OPTIONS: 4, BUMPER_LEFT: 5, BUMPER_RIGHT: 6, TRIGGER_LEFT: 7, TRIGGER_RIGHT: 8, DIR_UP: 9, DIR_DOWN: 10, DIR_LEFT: 11, DIR_RIGHT: 12, START: 14, LPAD_TOUCH: 19, LPAD_CLICK: 20, RPAD_TOUCH: 21, RPAD_CLICK: 22, REAR_LEFT_UPPER: 23, REAR_LEFT_LOWER: 24, REAR_RIGHT_UPPER: 25, REAR_RIGHT_LOWER: 26 };
@@ -67,6 +68,7 @@ function FullMenu({ overview, additionalActions }: any) {
   return <Menu label={overview.display_name}><MenuItem>Play</MenuItem>{additionalActions}<MenuItem>Add to Favorites</MenuItem><MenuItem>Add to</MenuItem><MenuItem>Manage</MenuItem><MenuItem>Properties…</MenuItem></Menu>;
 }
 const SteamMenu = (props: any) => <FullMenu {...{ navigator: 0, instance: 0, ...props }} />;
+export const findModuleExport = (test: any) => [service].find(test);
 export const findVar = (test: any) => mode.has("steammenu") || mode.has("menucrash") ? [LibraryContextMenu, SteamMenu].find(test) : undefined;
 export const Router = { get MainRunningApp() { return (globalThis as any).runningGame; } };
 export const ButtonItem = ({ description, disabled, onClick, children }: any) => <div><button className="wide" disabled={disabled} onClick={onClick}>{children}</button><p>{description}</p></div>;
