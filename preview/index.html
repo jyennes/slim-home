@@ -18,6 +18,10 @@
   #side { overflow-x: auto; } button.DialogButton.DialogButton { min-width: 160px; }
   #toggle { position: fixed; z-index: 9; right: 8px; bottom: 7px; }
   #log { position: fixed; z-index: 6; right: 130px; bottom: 12px; color: #8b98a8; }
+  /* Steam's change of page. */
+  .exit { opacity: 0; transform: scale(.95); pointer-events: none; transition: opacity .2s cubic-bezier(.6, 0, 1, 1), transform .2s cubic-bezier(.6, 0, 1, 1); }
+  .gone { visibility: hidden; } .enter { opacity: 0; transform: scale(.95); }
+  .entering { transition: opacity .6s cubic-bezier(0, 0, .1, 1) .2s, transform .6s cubic-bezier(0, 0, .1, 1) .2s; }
 </style>
 <div id="screen"></div><div id="side"><div id="panel"></div>
 <p>Arrows move, Enter = A, Esc = B, Y, M = menu, Q/E = L1/R1, Z/C = L2/R2, 1/2 = back buttons.</p></div>

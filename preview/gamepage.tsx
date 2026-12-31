@@ -16,7 +16,12 @@ export function GamePage({ appid }: { appid: number }) {
   useEffect(() => { if (art) return; const a = setTimeout(setArt, 1000, true), b = setTimeout(setWords, 500, true); return () => (clearTimeout(a), clearTimeout(b)); }, []);
   const installed = !mode.has("install");
   const row = useRef<HTMLDivElement>(null);
-  useEffect(() => row.current!.querySelector("button")!.focus(), [appid]);
+  useEffect(() => {
+    const focus = () => row.current!.querySelector("button")!.focus();
+    if (g.steamArrived !== false) return focus();
+    addEventListener("steam-arrived", focus, { once: true });
+    return () => removeEventListener("steam-arrived", focus);
+  }, [appid]);
   // Like Steam: which arrows move between the buttons comes from the direction their row is drawn in.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {

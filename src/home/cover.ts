@@ -14,7 +14,7 @@ const FADE_MS = 200;
 const PRESSES = ["vgp_onbuttondown", "vgp_onok", "vgp_oncancel", "keydown"];
 
 let close: ((fade?: boolean) => void) | undefined;
-/** Takes away the picture of opening.ts, if one is up. */
+/** Takes away what opening.ts has up. */
 let closeOther: (() => void) | undefined;
 export const whenClosing = (run: () => void) => void (closeOther = run);
 export const closeCover = () => (closeOther?.(), close?.(false));
@@ -41,28 +41,6 @@ function complete(cover: HTMLElement, game: Game) {
   });
 }
 
-/** A still copy of Home or our Library, exactly as it looks now, to put above everything. Not on screen yet. */
-export function copyOf(home: HTMLElement): { cover: HTMLElement; stage: HTMLElement } | undefined {
-  const cover = home.cloneNode(true) as HTMLElement;
-  const stage = cover.querySelector<HTMLElement>(".sh-stage");
-  if (!stage) return undefined;
-  cover.setAttribute("aria-hidden", "true");
-  cover.dataset.slimHomeCover = "";
-  cover.style.zIndex = "2147483000";
-  stage.removeAttribute("tabindex");
-  // Moving art stays where it is now.
-  const art = home.querySelectorAll<HTMLElement>(".sh-back :is(img, canvas)");
-  cover.querySelectorAll<HTMLElement>(".sh-back :is(img, canvas)").forEach((copy, i) => (copy.style.transform = home.ownerDocument.defaultView?.getComputedStyle(art[i]).transform ?? ""));
-  // Only what is new fades in. The rest is already on screen, so draw it at once. The dots keep moving.
-  cover.querySelectorAll<HTMLElement>("*").forEach((el) => !el.matches(".xb-launch, .sh-dots i") && el.style?.setProperty("animation", "none"));
-  cover.querySelectorAll("img").forEach((img) => (img.decoding = "sync"));
-  // A copied canvas is empty.
-  const drawn = home.querySelectorAll("canvas");
-  cover.querySelectorAll("canvas").forEach((copy, i) => drawn[i].width && drawn[i].height && copy.getContext("2d")?.drawImage(drawn[i], 0, 0));
-  stage.dataset.launching = "false";
-  return { cover, stage };
-}
-
 /**
  * `onPage` tells whether the screen the game was started from is still the one showing. `begun` is a launch
  * that Steam has told of already. Then the cover comes in over Steam's own page, so it fades in.
@@ -70,9 +48,23 @@ export function copyOf(home: HTMLElement): { cover: HTMLElement; stage: HTMLElem
 export function showCover(home: HTMLElement, game: Game, onPage: () => boolean, begun?: Begun) {
   closeCover();
   const doc = home.ownerDocument;
-  const copy = copyOf(home);
-  if (!copy) return;
-  const { cover, stage } = copy;
+  const cover = home.cloneNode(true) as HTMLElement;
+  const stage = cover.querySelector<HTMLElement>(".sh-stage");
+  if (!stage) return;
+  cover.setAttribute("aria-hidden", "true");
+  cover.dataset.slimHomeCover = "";
+  cover.style.zIndex = "2147483000";
+  stage.removeAttribute("tabindex");
+  // Moving art stays where it is now.
+  const art = home.querySelectorAll<HTMLElement>(".sh-back :is(img, canvas)");
+  cover.querySelectorAll<HTMLElement>(".sh-back :is(img, canvas)").forEach((copy, i) => (copy.style.transform = doc.defaultView?.getComputedStyle(art[i]).transform ?? ""));
+  // Only what is new fades in. The rest is already on screen, so draw it at once. The dots keep moving.
+  cover.querySelectorAll<HTMLElement>("*").forEach((el) => !el.matches(".xb-launch, .sh-dots i") && el.style?.setProperty("animation", "none"));
+  cover.querySelectorAll("img").forEach((img) => (img.decoding = "sync"));
+  // A copied canvas is empty.
+  const drawn = home.querySelectorAll("canvas");
+  cover.querySelectorAll("canvas").forEach((copy, i) => drawn[i].width && drawn[i].height && copy.getContext("2d")?.drawImage(drawn[i], 0, 0));
+  stage.dataset.launching = "false";
   if (begun) cover.style.opacity = "0";
   doc.body.append(cover);
   void stage.offsetWidth; // so that the change below is animated

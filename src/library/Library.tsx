@@ -3,7 +3,6 @@
 import { Focusable } from "@decky/ui";
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useButtons, useLaunch, useSwipe, useWheel } from "../home/controls";
-import { openPage, useReturn } from "../home/opening";
 import * as format from "../home/format";
 import { Icon } from "../home/icons";
 import { MOSAIC_CSS, MOSAIC_PITCH } from "../home/mosaic";
@@ -178,7 +177,6 @@ export function Library({ onShowSteamLibrary }: { onShowSteamLibrary: () => void
   const told = listed ? rows.findIndex(({ key }) => `${list}:${key}` === wide) : -1;
 
   const { starting, launching, launch, cancel } = useLaunch(root, game, visible, onLibraryPage);
-  useReturn(root, game, visible && !!shelves);
   // So that the art behind changes at once, and is there when a game is opened.
   const beside = groups ? NONE : [...new Set([1, -1, grid.columns, -grid.columns])].flatMap((by) => games[selected + by] ?? []);
   useNeighbourArt(beside, true, visible && !launching && !gameRunning());
@@ -205,14 +203,14 @@ export function Library({ onShowSteamLibrary }: { onShowSteamLibrary: () => void
   const activate = (target: Game) => {
     if (settings.instantLaunch) return launch(target);
     playSound("select");
-    openPage(root.current, target);
+    go.game(target);
   };
   const options = (target?: Game) => {
     playSound("select");
     const anchor = root.current ?? undefined;
     const steams = { label: "Show Steam's Library", run: onShowSteamLibrary };
     if (!target) return openMenu("Library", [steams], anchor);
-    const extra = [{ label: "Game page", run: () => openPage(root.current, target) }];
+    const extra = [{ label: "Game page", run: () => go.game(target) }];
     if (achievementsOf(target)) extra.push({ label: "Achievements", run: () => go.achievements(target) });
     openGameMenu(target, { label: target.installed ? "Play" : "Install", run: () => launch(target) }, [...extra, steams], anchor);
   };
