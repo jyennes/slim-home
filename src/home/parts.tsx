@@ -207,8 +207,14 @@ const READY_MS = 50;
 
 /** Waits for the selection to settle, less so for art that is ready, then fades the new art over the old once it is decoded. */
 export const Backdrop = memo(function Backdrop({ game, soft, flow = false, wait = 150 }: { game?: Game; soft?: boolean | "tone" | "edges"; flow?: boolean; wait?: number }) {
-  const [layers, setLayers] = useState<{ key: number; id?: number; url?: string }[]>([]);
   const id = game?.appid;
+  const [layers, setLayers] = useState<{ key: number; id?: number; url?: string }[]>([]);
+  // Coming back to Home, the art is nearly always still in memory. Then it is there from the first frame, without fading in.
+  const empty = !layers.length;
+  useLayoutEffect(() => {
+    const url = empty && game && readyImage(artworkOf(game).hero);
+    if (url) setLayers([{ key: 0, id, url }]);
+  }, [id]);
   useEffect(() => {
     let cancelled = false;
     let cleanup: ReturnType<typeof setTimeout>;
@@ -230,7 +236,7 @@ export const Backdrop = memo(function Backdrop({ game, soft, flow = false, wait 
   }, [id]);
   return (
     <div className="sh-back">
-      {layers.map(({ key, url }) => (url ? soft ? <SoftArt key={key} url={url} tone={soft === "tone"} edges={soft === "edges"} flow={flow} /> : <img key={key} src={url} alt="" /> : <div key={key} className="sh-blank" />))}
+      {layers.map(({ key, url }) => (url ? soft ? <SoftArt key={key} url={url} tone={soft === "tone"} edges={soft === "edges"} flow={flow} /> : <img key={key} src={url} alt="" style={key ? undefined : { animationDelay: "-.25s" }} /> : <div key={key} className="sh-blank" />))}
     </div>
   );
 });

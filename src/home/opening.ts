@@ -19,11 +19,14 @@ import { dialogCount, gamePageId, onHomePage, sideMenuOpen, watchPage, watchSide
 import { takeIn, whenClosing } from "./cover";
 import { paletteKey, paletteOf } from "./palettes";
 
-/** The picture covers Home after this, and Steam may change the page. */
-const COVER_MS = 170;
-const GLIDE_MS = 340;
+/** The picture covers Home after this. */
+const COVER_MS = 120;
+/** Steam may change the page once the graphics chip has the movement, and goes on with it by itself. At the latest after this. */
+const HEAD_START_MS = 100;
+const GLIDE_MS = 300;
+const GLIDE_BACK_MS = 220;
 /** How the picture goes, and with that the page's buttons come. */
-const REVEAL_MS = 200;
+const REVEAL_MS = 120;
 /** The art is nearly always ready. If it takes longer than this, the page opens without all this. */
 const ART_MS = 150;
 /** Whatever happens, it is gone after this. */
@@ -50,6 +53,9 @@ const logoIn = (home: Element) => {
   const img = home.querySelector<HTMLImageElement>(".sh-logo img");
   return loaded(img) && img.getBoundingClientRect().width > 0 ? img : undefined;
 };
+
+/** A background of Home's has its art. Blurred art is drawn on a canvas, which has another size until then. */
+const drawn = ({ firstElementChild: art }: Element) => !!art && (art.tagName !== "IMG" || loaded(art)) && ![art, ...art.children].some((el) => el.tagName === "CANVAS" && (el as HTMLCanvasElement).width === 300);
 
 /** Our game page is on, Steam has all the parts it needs, and movement is welcome. */
 function wanted(doc: Document): boolean {
@@ -115,6 +121,17 @@ function putUp(doc: Document, art: string, stays: () => boolean, seen: boolean) 
     },
     /** Asked of the browser, not told by a clock: Steam holds up everything while it builds a page, and a fade that starts late ends late. */
     moving: () => root.getAnimations({ subtree: true }).some((one) => one.playState === "running"),
+    /** Runs when all that was set to move is moving. */
+    onceMoving(run: () => void) {
+      const once = () => {
+        clearTimeout(limit);
+        if (run) attempt(run);
+        run = undefined!;
+      };
+      const limit = setTimeout(once, HEAD_START_MS);
+      // One frame more: the start is told of before that frame is on screen.
+      void Promise.all(root.getAnimations({ subtree: true }).map((one) => one.ready)).then(() => doc.defaultView!.requestAnimationFrame(once), once);
+    },
     hidePageLogo() {
       const style = doc.createElement("style");
       style.textContent = `.${classes.header.TitleLogo} { visibility: hidden !important; }`;
@@ -198,6 +215,9 @@ function skipFade(page: Element) {
 
 // ───── to the page ─────
 
+/** Where Home's logo was when we left, so that it can go back there before Home is drawn. */
+let place: { appid: number; box: Box; width: number; height: number } | undefined;
+
 /** From the press until Steam is told to change the page. */
 let leaving = false;
 
@@ -249,22 +269,23 @@ function leave(home: HTMLElement, game: Game, art: string) {
   // Home's logo follows the selection a moment later, so it can be another game's.
   const own = from && artworkOf(game).logo.some((url) => new URL(url, doc.baseURI).href === from.src);
   let logo: ReturnType<typeof it.logo> | undefined;
+  place = undefined;
   if (own) {
+    place = { appid: game.appid, box: boxOf(from), width: view.innerWidth, height: view.innerHeight };
     logo = it.logo(from.src, logoBox(getSettings().gamePageStyle === "menu", { w: from.naturalWidth, h: from.naturalHeight }, { w: view.innerWidth, h: view.innerHeight }));
-    logo.put(boxOf(from));
+    logo.put(place.box);
     it.undo.push(hide(from));
     logo.glide(logo.at, GLIDE_MS);
   }
   it.fade(1, COVER_MS);
 
-  setTimeout(() => {
+  it.onceMoving(() => {
     if (!it.up()) return;
     told = true;
     leaving = false;
-    it.fade(1, 0);
     go.game(game);
     view.requestAnimationFrame(look);
-  }, COVER_MS);
+  });
 
   let skipped = false, revealed = false, corrected = false;
   const look = () => {
@@ -342,28 +363,35 @@ function comeBack(doc: Document, appid: number) {
   const it = putUp(doc, art.src, onHomePage, true);
   const logo = loaded(real) ? it.logo(real.src, boxOf(real)) : undefined;
   vanish(page, onHomePage);
+  const known = logo && place?.appid === appid && place.width === view.innerWidth && place.height === view.innerHeight ? place.box : undefined;
+  if (known) logo!.glide(known, GLIDE_BACK_MS);
+  // Many looks have no logo on Home.
+  else logo?.fade();
   // Home works from the start, and a press goes to it as always.
   arrive = (home, selected) => {
     arrive = undefined;
     const started = performance.now();
-    let shown = false;
+    let shown = false, landed = !known;
     const look = () => {
       if (!it.up()) return;
       attempt(() => skipFade(home));
-      if (shown) return it.moving() ? void view.requestAnimationFrame(look) : it.end();
-      const drawn = [...home.querySelectorAll(".sh-back, .sh-logo")].every((part) => part.firstElementChild);
-      if (!drawn && performance.now() - started < DRAW_MS) return void view.requestAnimationFrame(look);
-      const to = logo && logoIn(home);
-      // Home can have another game selected, after L1 or R1.
-      if (to && selected === appid) {
-        it.undo.push(hide(to));
-        logo.glide(boxOf(to), GLIDE_MS);
-      } else logo?.fade();
-      it.fade(0, REVEAL_MS);
-      shown = true;
+      const late = performance.now() - started > DRAW_MS;
+      if (!landed) {
+        const to = logoIn(home);
+        // Home can have another game selected, after L1 or R1.
+        if (selected !== appid || (late && !to)) (landed = true), logo!.fade();
+        else if (to) {
+          landed = true;
+          it.undo.push(hide(to));
+          const box = boxOf(to);
+          if (Math.abs(box.x - known!.x) + Math.abs(box.y - known!.y) + Math.abs(box.w - known!.w) > 1) logo!.glide(box, GLIDE_BACK_MS);
+        }
+      }
+      if (!shown && (late || [...home.querySelectorAll(".sh-back")].every(drawn))) (shown = true), it.fade(0, REVEAL_MS);
+      if (shown && landed && !it.moving()) return it.end();
       view.requestAnimationFrame(look);
     };
-    view.requestAnimationFrame(look);
+    look();
   };
   it.undo.push(() => (arrive = undefined));
 }

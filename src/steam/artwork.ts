@@ -67,8 +67,9 @@ const loaded = new Map<string, HTMLImageElement>();
 /** The selected game and its neighbours, art and logo each, and some more. */
 const KEPT = 16;
 
-/** Forget looked-up art, so artwork the user just changed is picked up. */
-export const clearArtwork = () => (cache.clear(), broken.clear(), loaded.clear());
+/** Forget looked-up art, so artwork the user just changed is picked up: Steam gives that a new link. So images are kept, or Home would
+ * have to load again what was on screen a moment ago. */
+export const clearArtwork = () => (cache.clear(), broken.clear());
 
 export const markBroken = (url: string) => void broken.add(url);
 /** The place of the first link that may work. Past the end when none does. */
