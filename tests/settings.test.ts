@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { paletteKey } from "../src/home/palettes.ts";
-import { libraryStyleOf, allDefaults, DEFAULTS, floating, LOOK_SETTINGS, lookDefaults, type Settings, upgrade } from "../src/settings.ts";
+import { libraryStyleOf, allDefaults, DEFAULTS, floating, LOOK_SETTINGS, lookDefaults, pageMotionOf, type Settings, upgrade } from "../src/settings.ts";
 
 test("a new install gets the defaults", () => assert.deepEqual(upgrade({}), DEFAULTS));
 
@@ -22,8 +22,8 @@ test("a newer choice wins, and the old settings are dropped", () => {
 
 test("the game page animation is off until chosen, and stays on for who chose it for the Deck style", () => {
   const settings = upgrade({ gamePageMotion: true });
-  assert.ok(!settings.pageMotion && !("gamePageMotion" in settings));
-  assert.ok(upgrade({ cinemaMotion: true }).pageMotion && !upgrade({ cinemaMotion: false }).pageMotion);
+  assert.ok(settings.pageMotion === undefined && !("gamePageMotion" in settings));
+  assert.ok(upgrade({ cinemaMotion: true }).pageMotion && upgrade({ cinemaMotion: false }).pageMotion === undefined);
 });
 
 test("Cinema's game details, no longer offered, become the default", () => assert.equal(upgrade({ cinemaBottom: "details" }).cinemaBottom, DEFAULTS.cinemaBottom));
@@ -111,4 +111,12 @@ test("the Grid style and the Soft finish are extra: nothing changes until they a
   const { mosaicStyle, mosaicFinish } = upgrade({ look: "mosaic" });
   assert.deepEqual([mosaicStyle, mosaicFinish], ["mosaic", "paper"]);
   assert.equal(upgrade({ look: "mosaic", mosaicStyle: "five" }).mosaicStyle, "five");
+});
+
+test("the game page animation is on where Home shows the game's logo, until it is chosen", () => {
+  for (const saved of [{}, { look: "list" }, { look: "curtain" }, { look: "cinema", cinemaStyle: "deck" }, { look: "cinema", cinemaStyle: "logos" }]) assert.equal(pageMotionOf(upgrade(saved)), true);
+  for (const saved of [{ look: "xbox" }, { look: "cinema" }, { look: "cinema", cinemaStyle: "shelf" }, { look: "cinema", cinemaStyle: "banner" }]) assert.equal(pageMotionOf(upgrade(saved)), false);
+  assert.equal(pageMotionOf(upgrade({ look: "xbox", pageMotion: true })), true);
+  assert.equal(pageMotionOf(upgrade({ pageMotion: false })), false);
+  assert.equal(pageMotionOf({ ...upgrade({ pageMotion: false }), ...allDefaults() } as Settings), true);
 });

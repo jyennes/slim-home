@@ -16,7 +16,7 @@ import { classes } from "../gamepage/classes";
 import { lowShade, missingNames, pageShade } from "../gamepage/css";
 import { type Box, logoBox, onto } from "../gamepage/logo";
 import { hasMotion } from "../choices";
-import { getSettings } from "../settings";
+import { getSettings, pageMotionOf } from "../settings";
 import { go } from "../steam/actions";
 import { artworkOf, firstLoadable, readyImage, readyPicture } from "../steam/artwork";
 import { hasFocus, takeFocus } from "../steam/focus";
@@ -96,8 +96,8 @@ const drawn = ({ firstElementChild: art }: Element) => !!art && (art.tagName !==
 
 /** Our game page is on, Steam has all the parts it needs, and movement is welcome. */
 function wanted(doc: Document): boolean {
-  const { enabled, look, pageMotion, gamePage, gamePageStyle } = getSettings();
-  return enabled && hasMotion(look) && pageMotion && gamePage && !missingNames(classes, gamePageStyle === "menu").length && !doc.defaultView?.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const settings = getSettings(), { enabled, look, gamePage, gamePageStyle } = settings;
+  return enabled && hasMotion(look) && pageMotionOf(settings) && gamePage && !missingNames(classes, gamePageStyle === "menu").length && !doc.defaultView?.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
 // ───── the picture ─────

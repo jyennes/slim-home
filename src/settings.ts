@@ -87,8 +87,8 @@ export interface Settings {
   gamePage: boolean;
   /** On that art: a bar along the bottom, or a list at the right like a game's own menu. */
   gamePageStyle: "bar" | "menu";
-  /** Home turns into that page, and back, in the looks where it can (`hasMotion`). */
-  pageMotion: boolean;
+  /** Home turns into that page, and back, in the looks where it can (`hasMotion`). Read it with `pageMotionOf`. Unset until chosen: it goes with the look. */
+  pageMotion?: boolean;
   /** Our games in place of the game slideshow, if that is the screensaver chosen in Steam. */
   screensaver: boolean;
   /** Colour of the PS5 look. The name is from before there were others. */
@@ -159,7 +159,6 @@ export const DEFAULTS: Settings = {
   thinBars: false,
   gamePage: true,
   gamePageStyle: "bar",
-  pageMotion: false,
   screensaver: true,
   palette: "midnight",
   xboxPalette: "green",
@@ -185,10 +184,14 @@ export const LOOK_SETTINGS: Record<Settings["look"], (keyof Settings)[]> = {
 
 export const lookDefaults = (look: Settings["look"]): Partial<Settings> => Object.fromEntries(LOOK_SETTINGS[look].map((key) => [key, DEFAULTS[key]]));
 /** Everything, for every look. Test versions stay as chosen: they are about which version is installed. */
-export const allDefaults = (): Partial<Settings> => ({ ...DEFAULTS, librarySort: undefined });
+export const allDefaults = (): Partial<Settings> => ({ ...DEFAULTS, librarySort: undefined, pageMotion: undefined });
 
 /** The style our Library is in: unless one is chosen, Tiles with the Mosaic look, which it is made for, and Wall with the others. */
 export const libraryStyleOf = ({ libraryStyle, look }: Settings) => (libraryStyle !== "auto" ? libraryStyle : look === "mosaic" ? "tiles" : "wall");
+
+/** Whether Home turns into the game page: unless chosen, where Home shows the game's logo, which then glides to its place there. The others have its name as text. */
+export const pageMotionOf = ({ pageMotion, look, cinemaStyle }: Settings) =>
+  pageMotion ?? !(look === "xbox" || (look === "cinema" && ["classic", "shelf", "banner"].includes(cinemaStyle)));
 
 const FLOATS = ["floatSides", "floatOptions"] as const;
 /** Which menus float now. */
@@ -201,8 +204,8 @@ let current: Settings = read();
 
 /** Fills in what is missing, and keeps choices made in older versions. */
 export function upgrade({ hints, xboxCards, tileStats, cinemaProgress, galleryLayout, galleryBackground, galleryAngled, galleryPalette, framePalette, gamePageMotion, cinemaMotion, ...saved }: Record<string, any>): Settings {
-  // 1.0.4-beta.12 had it for the Deck style only. What came before that was another one, which nobody chose this for.
-  if (typeof cinemaMotion === "boolean") saved.pageMotion ??= cinemaMotion;
+  // 1.0.4-beta.12 had it for the Deck style only, and off unless chosen. What came before that was another one, which nobody chose this for.
+  if (cinemaMotion === true) saved.pageMotion ??= true;
   // The first test versions of 0.8.0 called the Cinema look "showcase".
   if (saved.look === "showcase") saved.look = "cinema";
   if (saved.showcasePalette) saved.cinemaPalette ??= saved.showcasePalette;

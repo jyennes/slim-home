@@ -21,7 +21,7 @@ https://github.com/user-attachments/assets/0f62fc24-df62-4227-b07f-e47457c2aec9
 - 🔍 **A grid that zooms:** in Tiile U's Grid style, L2 shows more games and R2 makes them larger, from 10 to 36 on a page. Tiile U also has a Soft finish, with a smooth background and raised bars.
 - 🚀 **Full-screen launch art:** the game's art and logo stay up while it starts, in place of Steam's loading screen. It works for **non-Steam games** too, and wherever you press Play.
 - 📚 **Slim Home library (optional):** all your games in place of Steam's Library, Steam and non-Steam together. Choose a Wall of covers, pages of Tiles that match Tiile U, or a List with big art. Left on Match look, it is Tiles with Tiile U and the Wall with every other look. It has tabs for Great on Deck, Favorites, Collections, Non-Steam and All games.
-- 🖼️ **Full-screen art** on Home and on Steam's game page, with a play bar or a list like a game's own menu. Press L1 / R1 there to switch games. Turn on "Game page animation" and Home turns into that page and back, in every look but Switch Dock and Tiile U.
+- 🖼️ **Full-screen art** on Home and on Steam's game page, with a play bar or a list like a game's own menu. Press L1 / R1 there to switch games. Home turns into that page and back ("Game page animation"): on by default where Home shows the game's logo, and a switch in every look but Switch Dock and Tiile U.
 - 🌙 **Screensaver** with your games' art, logos and play time, in place of Steam's Game Slideshow.
 - 🌊 **Moving background (optional):** the game's art drifts slowly behind Home, or its colors flow where the art is blurred. It rests when you do.
 - 🌈 **Your color in Steam too:** switches and sliders take it, in Quick Access and in Steam's settings.

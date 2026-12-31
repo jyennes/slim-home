@@ -8,7 +8,7 @@ import { classes } from "./gamepage/classes";
 import { missingNames } from "./gamepage/css";
 import { lastError } from "./HomeSwitch";
 import { showScreensaver } from "./steam/screensaver";
-import { libraryStyleOf, allDefaults, lookDefaults, Settings, SORTS, updateSettings, useSettings } from "./settings";
+import { libraryStyleOf, allDefaults, lookDefaults, pageMotionOf, Settings, SORTS, updateSettings, useSettings } from "./settings";
 import { Support } from "./Support";
 import { check, CURRENT, offer, setTestVersions, useUpdate } from "./update/updater";
 
@@ -98,7 +98,7 @@ export function Panel() {
   const [updateFirst] = useState(!!update);
   const toggle = (key: "enabled" | "library" | "libraryWide" | "instantLaunch" | "pageMotion" | "clock24" | "cards" | "media" | "shortcuts" | "buttons" | "footer" | "thinBars" | "floatMenus" | "floatSides" | "floatOptions" | "gamePage" | "screensaver" | "cinemaAngled" | "lookButtons" | "movingBackground" | "trackpadWheel" | "autoUpdate", label: string, description?: string) => (
     <PanelSectionRow>
-      <ToggleField label={label} description={description} checked={settings[key]} onChange={(on: boolean) => updateSettings({ [key]: on })} />
+      <ToggleField label={label} description={description} checked={key === "pageMotion" ? pageMotionOf(settings) : settings[key]} onChange={(on: boolean) => updateSettings({ [key]: on })} />
     </PanelSectionRow>
   );
   // Every dropdown is under its label, as wide as the buttons. Inline, Steam fits each to its text, so no two match.
