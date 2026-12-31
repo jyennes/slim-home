@@ -468,7 +468,7 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
         {library && mosaic && <MosaicFoot style={pageStyle(settings)} game={game} selected={selected} count={tiles.length} onPage={move} />}
         {docked && <Dock items={topItems} ring={even} focused={nav.zone === "top" ? nav.top : -1} />}
         {dock && empty && <div className="dk-note">{empty}</div>}
-        {library && gallery && <GalleryInfo game={game} title={item.label} note={empty} at={style === "deck" ? selected : undefined} />}
+        {library && gallery && <GalleryInfo game={game} title={item.label} note={empty} />}
         {tilt && <div className="pn-floor" />}
         {library && curtain && <CurtainInfo game={game} status={game && statusOf(game)} title={item.label} note={empty} />}
         {xbox && cards.length > 0 && <div className="sh-cards">{cardList}</div>}

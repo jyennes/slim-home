@@ -64,7 +64,7 @@ export const CINEMA_BACKGROUNDS: { data: Settings["cinemaBackground"]; label: st
 ];
 /** What only some styles have, for the settings and Home alike. */
 export const hasBackground = (style: string) => style !== "noir" && style !== "frame";
-export const hasAngle = (style: string) => ["classic", "noir", "shelf", "banner"].includes(style);
+export const hasAngle = (style: string) => ["classic", "deck", "noir", "shelf", "banner"].includes(style);
 /** The selected cover is so tall in Shelf that nothing fits under its name. */
 export const hasBottom = (style: string) => style !== "shelf" && style !== "frame";
 

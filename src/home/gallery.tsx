@@ -1,8 +1,8 @@
 // Three styles of the Cinema look, with large portrait covers and little else (they were a look of their own, Gallery), and the simple
 // top bar, which every style can have. "shelf" keeps the selected game in the middle, over its art, and goes round
 // so that there are games at both sides.
-// "banner" has the art sharp, with the covers along the bottom. "deck" is laid out as Steam's own home is: the first game, the last
-// one played, is a wide tile, with covers after it and the selected game's name under it. Home.tsx does the work; this is only layout. Sizes are in u() units.
+// "banner" has the art sharp, with the covers along the bottom. "deck" is the banner with larger covers, and the first game, the last
+// one played, as a wide tile, as on Steam's own home. Home.tsx does the work; this is only layout. Sizes are in u() units.
 import type { Battery } from "../steam/hooks";
 import type { Game } from "../steam/library";
 import type { Profile } from "../steam/profile";
@@ -30,8 +30,6 @@ export const galleryShown = (layout: Layout) => ({ shelf: 0, banner: 7, deck: 0 
 export const SHELF_REACH = 4;
 /** The same for Deck. The wide tile is longer, but is never further away than this when it can be seen. */
 export const DECK_REACH = 4;
-/** Where the selected game is in Deck: the wide tile at the left, and every cover in the place after it. */
-const deckLeft = (index: number) => DECK.left + (index ? DECK.wide + DECK.gap : 0);
 
 /** Degrees. The outer edge of a cover is the near one. */
 const TURN = 20;
@@ -41,8 +39,10 @@ export const turnOf = (index: number, selected: number, angled: boolean) => (ang
 export function gallerySpot(layout: Layout, index: number, selected: number, first: number, angled: boolean): TileSpot {
   if (layout === "deck") {
     // The row is still while the selection goes from the wide tile to the first cover, and moves from there on.
-    const x = deckLeft(index) + (index && index - 1) * galleryPitch(layout) - Math.max(0, selected - 1) * galleryPitch(layout);
-    return { x, scale: index === selected ? 1 : DECK.scale, ...(!index && { w: DECK.wide, h: tall(DECK.big), art: "hero" }) };
+    const width = index ? DECK.big : DECK.wide, scale = index === selected ? 1 : DECK.scale;
+    const place = DECK.left + (index && DECK.wide + DECK.gap + (index - 1) * galleryPitch(layout)) - Math.max(0, selected - 1) * galleryPitch(layout);
+    // The wide tile is never turned: it is so long that its far end would be tiny.
+    return { x: place + (width * (1 - scale)) / 2, scale, ...(index ? { turn: turnOf(index, selected, angled) } : { w: DECK.wide, h: tall(DECK.big), art: "hero" }) };
   }
   const { big, small } = SIZES[layout];
   const start = layout === "shelf" ? 640 - big / 2 + (index - selected) * galleryPitch(layout) : BANNER.left + (index - first) * galleryPitch(layout);
@@ -85,15 +85,14 @@ export function GalleryTop({ profile, items, focused, clock, battery }: BarProps
   );
 }
 
-/** Under the selected cover on the shelf and in Deck, or over the row in the banner. A note takes the place of the facts. `at`: the selected place, in Deck. */
-export function GalleryInfo({ game, title, note, at }: { game?: Game; title: string; note: string; at?: number }) {
+/** Under the selected cover on the shelf, or over the row in the other two. A note takes the place of the facts. */
+export function GalleryInfo({ game, title, note }: { game?: Game; title: string; note: string }) {
   const detail = note || !game ? note
     : !game.installed ? "Not installed"
-    : at !== undefined ? [format.lastPlayed(game.lastPlayed), game.playtime > 0 && `${format.playtime(game.playtime)} played`].filter(Boolean).join("  ·  ")
     : game.recentPlaytime ? `${format.playtime(game.recentPlaytime)} in the last 2 weeks`
     : format.lastPlayed(game.lastPlayed);
   return (
-    <div className="gl-info" style={at === undefined ? undefined : { left: u(deckLeft(at)) }}>
+    <div className="gl-info">
       <div key={game?.appid ?? title}>
         <b>{title}</b>
         <div>{detail}</div>
@@ -105,6 +104,8 @@ export function GalleryInfo({ game, title, note, at }: { game?: Game; title: str
 const shelf = ".sh-stage[data-style=shelf]";
 const banner = ".sh-stage[data-style=banner]";
 const deck = ".sh-stage[data-style=deck]";
+/** Those with the row at the bottom. */
+const low = `.sh-stage:is([data-style=banner], [data-style=deck])`;
 
 /** The simple top bar. */
 export const SIMPLE_CSS = `
@@ -133,10 +134,11 @@ ${shelf}[data-covered=true][data-launching=false] .sh-shade { opacity: 0; }
 
 /* Measured up from the bottom of the screen. Steam's footer covers the last 60 units. */
 ${shelf} { --gl-tiles: calc(50cqh - ${u(160)}); --gl-width: ${u(SHELF.big)}; --gl-height: ${u(tall(SHELF.big))}; }
-${banner} { --gl-tiles: ${u(78)}; --gl-width: ${u(BANNER.big)}; --gl-height: ${u(tall(BANNER.big))}; }
-${banner}[data-footer=false] { --gl-tiles: ${u(36)}; }
-${banner}[data-bottom=progress] { --gl-tiles: var(--cn-low); }
-${banner} .cn-progress { left: ${u(BANNER.left)}; right: ${u(BANNER.left)}; }
+${low} { --gl-tiles: ${u(78)}; }
+${banner} { --gl-width: ${u(BANNER.big)}; --gl-height: ${u(tall(BANNER.big))}; }
+${low}[data-footer=false] { --gl-tiles: ${u(36)}; }
+${low}[data-bottom=progress] { --gl-tiles: var(--cn-low); }
+${low} .cn-progress { left: ${u(BANNER.left)}; right: ${u(BANNER.left)}; }
 .sh-tile { top: auto; bottom: var(--gl-tiles); width: var(--gl-width); height: var(--gl-height); border-radius: ${u(16)}; transform-origin: 0 50%; }
 ${banner} .sh-tile { border-radius: ${u(12)}; }
 .sh-tile::before { inset: ${u(-3)}; border-radius: ${u(19)}; z-index: 1; }
@@ -154,21 +156,20 @@ ${shelf} .sh-tile { animation: sh-in .2s ease-out; }
 .gl-info > div { animation: sh-in .15s ease-out both; font-size: ${u(19)}; line-height: ${u(26)}; color: var(--sh-dim); text-shadow: 0 ${u(1)} ${u(5)} rgba(0,0,0,.8); }
 .gl-info b { display: block; color: var(--sh-text); font-size: ${u(36)}; line-height: ${u(46)}; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 ${shelf} .gl-info { left: ${u(140)}; right: ${u(140)}; bottom: calc(var(--gl-tiles) - ${u(98)}); text-align: center; }
-${banner} .gl-info { left: ${u(BANNER.left)}; right: ${u(BANNER.left)}; bottom: calc(var(--gl-tiles) + var(--gl-height) + ${u(20)}); }
+${low} .gl-info { left: ${u(BANNER.left)}; right: ${u(BANNER.left)}; bottom: calc(var(--gl-tiles) + var(--gl-height) + ${u(20)}); }
 .sh-stage[data-launching=true] .gl-info { opacity: 0; }
 
-/* Deck. The name is at the bottom with the row right above it, and the art is clear over both. */
-${deck} { --gl-tiles: calc(var(--cn-low) + ${u(92)}); --gl-width: ${u(DECK.big)}; --gl-height: ${u(tall(DECK.big))}; }
-${deck} .sh-shade { background: linear-gradient(180deg, rgba(var(--sh-shade), .5), transparent 20%, transparent 32%, rgba(var(--sh-shade), .55) 60%, rgba(var(--sh-shade), .92) 82%, rgb(var(--sh-shade))); }
-${deck} .sh-tile { border-radius: ${u(14)}; transform-origin: 50% 50%; }
+/* Deck. Its places are the banner's. */
+${deck} { --gl-width: ${u(DECK.big)}; --gl-height: ${u(tall(DECK.big))}; }
+/* The row is taller than the banner's, so the shade starts higher, to be behind the name. */
+${deck} .sh-shade { background: linear-gradient(180deg, rgba(var(--sh-shade), .5), transparent 18%, transparent 24%, rgba(var(--sh-shade), .6) 46%, rgba(var(--sh-shade), .9) 75%, rgb(var(--sh-shade))); }
+${deck} .sh-tile { border-radius: ${u(14)}; }
 ${deck} .sh-tile::before { border-radius: ${u(17)}; }
 ${deck} .sh-tile::after { background: rgba(var(--sh-shade), .28); }
 ${deck} .sh-art { position: relative; }
 ${deck} .ms-logo { position: absolute; left: ${u(26)}; bottom: ${u(24)}; width: ${u(300)}; height: ${u(110)}; display: flex; align-items: flex-end; }
 ${deck} .ms-logo img { width: auto; height: auto; max-width: 100%; max-height: 100%; object-fit: contain; object-position: 0 100%; filter: drop-shadow(0 ${u(2)} ${u(7)} rgba(0,0,0,.7)); }
 ${deck} .ms-logo .sh-title { font-size: ${u(34)}; text-align: left; }
-${deck} .gl-info { right: ${u(48)}; bottom: var(--cn-low); }
-${deck} .cn-progress { left: ${u(DECK.left)}; right: ${u(DECK.left)}; }
 
 .xb-launch { position: absolute; left: ${u(BANNER.left)}; bottom: ${u(96)}; animation: sh-in .3s .1s ease-out both; }
 .sh-stage[data-footer=false] .xb-launch { bottom: ${u(48)}; }
