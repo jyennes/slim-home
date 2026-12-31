@@ -25,7 +25,7 @@ import { FRAME_PITCH, FrameBorder, frameRange, frameSpot, FrameStats } from "./f
 import { neighbourOf, pageOf, pageRange, pageStyle, turnPage, zoomBy } from "./grid";
 import { lookCSS, styleOf } from "./looks";
 import { MOSAIC_PITCH, MosaicFoot, mosaicSpot, MosaicTop, Pages, Preview } from "./mosaic";
-import { GalleryInfo, galleryPitch, galleryShown, gallerySpot, GalleryTop, isGallery, SHELF_REACH } from "./gallery";
+import { DECK_REACH, GalleryInfo, galleryPitch, galleryShown, gallerySpot, GalleryTop, isGallery, SHELF_REACH } from "./gallery";
 import { Card, cardSpot, panoramaPitch, reelStyle, wallStyle } from "./panorama";
 import { jump, openAt, openWidth, reelMove, sliceAt, sliceRange, sliceShift, stackPlaces, wallLeap, wallMove, wallRange } from "./slices";
 import { switchesOf } from "./switches";
@@ -357,7 +357,7 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
   ));
   const empty = library && !library.games.length && nav.tab === "games" ? "No games to show. Change which games appear in Quick Access → Slim Home." : "";
   // Only tiles near the selection exist, however large the library is.
-  const [from, to] = cinema && !shown ? cinemaRange(cinema, selected) : frame ? frameRange(selected) : pages ? pageRange(pages, selected) : style === "curtain" ? sliceRange(selected, tiles.length) : tilt ? wallRange(selected, tiles.length) : reel ? [selected - 2, selected + 2] : shelf ? [selected - SHELF_REACH, selected + SHELF_REACH] : shown ? [firstShown - 2, firstShown + shown + 1] : [selected - 2, selected + 13];
+  const [from, to] = cinema && !shown ? cinemaRange(cinema, selected) : frame ? frameRange(selected) : pages ? pageRange(pages, selected) : style === "curtain" ? sliceRange(selected, tiles.length) : tilt ? wallRange(selected, tiles.length) : reel ? [selected - 2, selected + 2] : shelf ? [selected - SHELF_REACH, selected + SHELF_REACH] : style === "deck" ? [selected - DECK_REACH, selected + DECK_REACH] : shown ? [firstShown - 2, firstShown + shown + 1] : [selected - 2, selected + 13];
   const start = Math.max(0, from);
   const places = stack ? stackPlaces(at, tiles.length) : loop ? placesAround(shelfAt, tiles.length, SHELF_REACH) : Array.from({ length: Math.max(0, Math.min(tiles.length - 1, to) - start + 1) }, (_, i) => start + i);
   /** Where a tile is on the screen. */
@@ -468,7 +468,7 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
         {library && mosaic && <MosaicFoot style={pageStyle(settings)} game={game} selected={selected} count={tiles.length} onPage={move} />}
         {docked && <Dock items={topItems} ring={even} focused={nav.zone === "top" ? nav.top : -1} />}
         {dock && empty && <div className="dk-note">{empty}</div>}
-        {library && gallery && <GalleryInfo game={game} title={item.label} note={empty} />}
+        {library && gallery && <GalleryInfo game={game} title={item.label} note={empty} at={style === "deck" ? selected : undefined} />}
         {tilt && <div className="pn-floor" />}
         {library && curtain && <CurtainInfo game={game} status={game && statusOf(game)} title={item.label} note={empty} />}
         {xbox && cards.length > 0 && <div className="sh-cards">{cardList}</div>}

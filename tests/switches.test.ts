@@ -24,6 +24,7 @@ test("a bar of words has short names, with the choice apart", () => {
 
 test("the background button is only there where it does something", () => {
   assert.deepEqual(names({ look: "cinema", cinemaStyle: "noir" }), ["Style: Noir"]);
+  assert.deepEqual(names({ look: "cinema", cinemaStyle: "deck" }), ["Style: Deck", "Background: Sharp art"]);
   assert.deepEqual(names({ look: "list", listStyle: "frame" }), ["Style: Frame", "Border: From art"]);
   assert.deepEqual(names({ look: "list", listStyle: "chapter" }), ["Style: Chapter", "Background: Sharp art"]);
 });

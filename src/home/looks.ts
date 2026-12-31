@@ -13,7 +13,7 @@ import { TOP_CSS, XBOX_CSS } from "./xbox";
 
 const LOOKS: Record<Settings["look"], string> = { ps5: "", xbox: XBOX_CSS, cinema: CINEMA_BASE_CSS + CINEMA_CSS, dock: DOCK_CSS, mosaic: MOSAIC_CSS, curtain: CURTAIN_CSS + PANORAMA_CSS, list: FRAME_CSS };
 /** Styles that are not made of the same parts as the first of their look. Chapter is made as the Cinema look is. */
-const STYLES: Record<string, string> = { shelf: CINEMA_BASE_CSS + GALLERY_CSS, banner: CINEMA_BASE_CSS + GALLERY_CSS, chapter: LOOKS.cinema };
+const STYLES: Record<string, string> = { shelf: CINEMA_BASE_CSS + GALLERY_CSS, banner: CINEMA_BASE_CSS + GALLERY_CSS, deck: CINEMA_BASE_CSS + GALLERY_CSS, chapter: LOOKS.cinema };
 /** For looks that can have another's top bar. The PS5 look's is in `CSS`. */
 const BARS: Record<string, string> = { xbox: TOP_CSS, text: TOP_CSS, simple: SIMPLE_CSS };
 

@@ -7,6 +7,7 @@ export const XBOX_BARS: { data: Settings["xboxBar"]; label: string }[] = [
 ];
 export const CINEMA_STYLES: { data: Settings["cinemaStyle"]; label: string }[] = [
   { data: "classic", label: "Classic" },
+  { data: "deck", label: "Deck" },
   { data: "noir", label: "Noir" },
   { data: "shelf", label: "Shelf" },
   { data: "banner", label: "Banner" },

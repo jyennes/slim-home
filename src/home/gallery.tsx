@@ -1,7 +1,8 @@
-// Two styles of the Cinema look, with large portrait covers and little else (they were a look of their own, Gallery), and the simple
+// Three styles of the Cinema look, with large portrait covers and little else (they were a look of their own, Gallery), and the simple
 // top bar, which every style can have. "shelf" keeps the selected game in the middle, over its art, and goes round
 // so that there are games at both sides.
-// "banner" has the art sharp, with the covers along the bottom. Home.tsx does the work; this is only layout. Sizes are in u() units.
+// "banner" has the art sharp, with the covers along the bottom. "deck" is laid out as Steam's own home is: the first game, the last
+// one played, is a wide tile, with covers after it and the selected game's name under it. Home.tsx does the work; this is only layout. Sizes are in u() units.
 import type { Battery } from "../steam/hooks";
 import type { Game } from "../steam/library";
 import type { Profile } from "../steam/profile";
@@ -10,21 +11,27 @@ import { Icon } from "./icons";
 import type { TileSpot, TopItem } from "./parts";
 import { u } from "./styles";
 
-type Layout = "shelf" | "banner";
-export const isGallery = (style: string): style is Layout => style === "shelf" || style === "banner";
+type Layout = "shelf" | "banner" | "deck";
+export const isGallery = (style: string): style is Layout => style === "shelf" || style === "banner" || style === "deck";
 
 const SHELF = { big: 224, small: 208, gap: 18 };
 const BANNER = { big: 164, small: 152, gap: 13, left: 48 };
-const SIZES = { shelf: SHELF, banner: BANNER };
+/** Every tile keeps its place, and grows a little from its middle when it is selected. The wide one is 16:9. */
+const DECK = { big: 220, small: 220, gap: 16, left: 48, wide: 587, scale: 0.95 };
+const SIZES = { shelf: SHELF, banner: BANNER, deck: DECK };
 /** Covers are 2:3. */
 const tall = (width: number) => width * 1.5;
 
 /** Units from one cover to the next. */
 export const galleryPitch = (layout: Layout) => SIZES[layout].small + SIZES[layout].gap;
-/** Whole covers that fit in a row that stands still. The shelf moves instead, so it has no such number. */
-export const galleryShown = (layout: Layout) => ({ shelf: 0, banner: 7 })[layout];
+/** Whole covers that fit in a row that stands still. In the other two the row moves instead, so they have no such number. */
+export const galleryShown = (layout: Layout) => ({ shelf: 0, banner: 7, deck: 0 })[layout];
 /** Covers to draw at each side of the selected one on the shelf: those on screen, and one ready to slide in. */
 export const SHELF_REACH = 4;
+/** The same for Deck. The wide tile is longer, but is never further away than this when it can be seen. */
+export const DECK_REACH = 4;
+/** Where the selected game is in Deck: the wide tile at the left, and every cover in the place after it. */
+const deckLeft = (index: number) => DECK.left + (index ? DECK.wide + DECK.gap : 0);
 
 /** Degrees. The outer edge of a cover is the near one. */
 const TURN = 20;
@@ -32,6 +39,11 @@ const TURN = 20;
 export const turnOf = (index: number, selected: number, angled: boolean) => (angled ? Math.sign(selected - index) * TURN : undefined);
 
 export function gallerySpot(layout: Layout, index: number, selected: number, first: number, angled: boolean): TileSpot {
+  if (layout === "deck") {
+    // The row is still while the selection goes from the wide tile to the first cover, and moves from there on.
+    const x = deckLeft(index) + (index && index - 1) * galleryPitch(layout) - Math.max(0, selected - 1) * galleryPitch(layout);
+    return { x, scale: index === selected ? 1 : DECK.scale, ...(!index && { w: DECK.wide, h: tall(DECK.big), art: "hero" }) };
+  }
   const { big, small } = SIZES[layout];
   const start = layout === "shelf" ? 640 - big / 2 + (index - selected) * galleryPitch(layout) : BANNER.left + (index - first) * galleryPitch(layout);
   return { x: start + (index > selected ? big - small : 0), scale: index === selected ? 1 : small / big, turn: turnOf(index, selected, angled) };
@@ -73,14 +85,15 @@ export function GalleryTop({ profile, items, focused, clock, battery }: BarProps
   );
 }
 
-/** Under the selected cover on the shelf, or over the row in the banner. A note takes the place of the facts. */
-export function GalleryInfo({ game, title, note }: { game?: Game; title: string; note: string }) {
+/** Under the selected cover on the shelf and in Deck, or over the row in the banner. A note takes the place of the facts. `at`: the selected place, in Deck. */
+export function GalleryInfo({ game, title, note, at }: { game?: Game; title: string; note: string; at?: number }) {
   const detail = note || !game ? note
     : !game.installed ? "Not installed"
+    : at !== undefined ? [format.lastPlayed(game.lastPlayed), game.playtime > 0 && `${format.playtime(game.playtime)} played`].filter(Boolean).join("  ·  ")
     : game.recentPlaytime ? `${format.playtime(game.recentPlaytime)} in the last 2 weeks`
     : format.lastPlayed(game.lastPlayed);
   return (
-    <div className="gl-info">
+    <div className="gl-info" style={at === undefined ? undefined : { left: u(deckLeft(at)) }}>
       <div key={game?.appid ?? title}>
         <b>{title}</b>
         <div>{detail}</div>
@@ -91,6 +104,7 @@ export function GalleryInfo({ game, title, note }: { game?: Game; title: string;
 
 const shelf = ".sh-stage[data-style=shelf]";
 const banner = ".sh-stage[data-style=banner]";
+const deck = ".sh-stage[data-style=deck]";
 
 /** The simple top bar. */
 export const SIMPLE_CSS = `
@@ -142,6 +156,19 @@ ${shelf} .sh-tile { animation: sh-in .2s ease-out; }
 ${shelf} .gl-info { left: ${u(140)}; right: ${u(140)}; bottom: calc(var(--gl-tiles) - ${u(98)}); text-align: center; }
 ${banner} .gl-info { left: ${u(BANNER.left)}; right: ${u(BANNER.left)}; bottom: calc(var(--gl-tiles) + var(--gl-height) + ${u(20)}); }
 .sh-stage[data-launching=true] .gl-info { opacity: 0; }
+
+/* Deck. The name is at the bottom with the row right above it, and the art is clear over both. */
+${deck} { --gl-tiles: calc(var(--cn-low) + ${u(92)}); --gl-width: ${u(DECK.big)}; --gl-height: ${u(tall(DECK.big))}; }
+${deck} .sh-shade { background: linear-gradient(180deg, rgba(var(--sh-shade), .5), transparent 20%, transparent 32%, rgba(var(--sh-shade), .55) 60%, rgba(var(--sh-shade), .92) 82%, rgb(var(--sh-shade))); }
+${deck} .sh-tile { border-radius: ${u(14)}; transform-origin: 50% 50%; }
+${deck} .sh-tile::before { border-radius: ${u(17)}; }
+${deck} .sh-tile::after { background: rgba(var(--sh-shade), .28); }
+${deck} .sh-art { position: relative; }
+${deck} .ms-logo { position: absolute; left: ${u(26)}; bottom: ${u(24)}; width: ${u(300)}; height: ${u(110)}; display: flex; align-items: flex-end; }
+${deck} .ms-logo img { width: auto; height: auto; max-width: 100%; max-height: 100%; object-fit: contain; object-position: 0 100%; filter: drop-shadow(0 ${u(2)} ${u(7)} rgba(0,0,0,.7)); }
+${deck} .ms-logo .sh-title { font-size: ${u(34)}; text-align: left; }
+${deck} .gl-info { right: ${u(48)}; bottom: var(--cn-low); }
+${deck} .cn-progress { left: ${u(DECK.left)}; right: ${u(DECK.left)}; }
 
 .xb-launch { position: absolute; left: ${u(BANNER.left)}; bottom: ${u(96)}; animation: sh-in .3s .1s ease-out both; }
 .sh-stage[data-footer=false] .xb-launch { bottom: ${u(48)}; }

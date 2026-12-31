@@ -27,8 +27,8 @@ export interface Settings {
   xboxBar: "xbox" | "text";
   /** Under the row in the Xbox look: cards, the selected game's name and facts, or hours and achievements under each game. */
   xboxBottom: "cards" | "details" | "stats" | "none";
-  /** The Cinema look: a big title beside covers ("classic"), black with the art coming out of it ("noir"), large covers with the selected one in the middle ("shelf"), covers along the bottom ("banner"), centred ("premiere"), slanted wide tiles ("slant"), or logos in place of covers ("logos"). */
-  cinemaStyle: "classic" | "noir" | "shelf" | "banner" | "premiere" | "slant" | "logos";
+  /** The Cinema look: a big title beside covers ("classic"), Steam's own layout, with the first game as a wide tile ("deck"), black with the art coming out of it ("noir"), large covers with the selected one in the middle ("shelf"), covers along the bottom ("banner"), centred ("premiere"), slanted wide tiles ("slant"), or logos in place of covers ("logos"). */
+  cinemaStyle: "classic" | "deck" | "noir" | "shelf" | "banner" | "premiere" | "slant" | "logos";
   /** The Cinema look can use any of the other looks' top bars, a simple one of its own, or none. */
   cinemaBar: "xbox" | "text" | "ps5" | "simple" | "none";
   /** The art behind every style but Noir, which is black. */

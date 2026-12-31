@@ -1,7 +1,7 @@
 // The Cinema look: the selected game fills the screen, with a big title at the left. At the right is its card, then the games
 // after it. It has four more styles: Noir, black with the art coming out of it and small covers along the bottom, and Premiere, with
 // everything centred over wide cards. Chapter, which is in the List look, is made of the same parts: there the games are names above and below the selected one's logo,
-// and in Logos they are a row of logos. Slant has a row of slanted wide tiles, with the art clear above it. Shelf and Banner are in gallery.tsx. Home.tsx does the work; this is only layout.
+// and in Logos they are a row of logos. Slant has a row of slanted wide tiles, with the art clear above it. Shelf, Banner and Deck are in gallery.tsx. Home.tsx does the work; this is only layout.
 import { memo } from "react";
 import type { Settings } from "../settings";
 import { achievementsOf, type Game } from "../steam/library";
@@ -15,7 +15,7 @@ import { u } from "./styles";
 const CARD = { big: 210, small: 176, height: 315, gap: 20, left: 600 };
 const SMALL = CARD.small / CARD.big;
 /** Those in this file. */
-export type CinemaStyle = Exclude<Settings["cinemaStyle"], "shelf" | "banner"> | "chapter";
+export type CinemaStyle = Exclude<Settings["cinemaStyle"], "shelf" | "banner" | "deck"> | "chapter";
 type Style = CinemaStyle;
 const PITCH = CARD.small + CARD.gap;
 const NOIR = { width: 112, height: 168, scale: 0.8, left: 69, pitch: 106 };

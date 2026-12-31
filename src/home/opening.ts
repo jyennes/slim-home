@@ -1,10 +1,14 @@
-// From Home to a game's page and back. One picture, the game's art shaded as on its page, fades in over Home, and the logo
-// glides on it to its place on the page. Only then does Steam change the page, unseen, and the picture fades away again. Only with
-// our own game page, whose art fills the screen as Home's does, and not from our Library.
+// From Home to a game's page and back, in three steps that never overlap, as Game Glance does it (by michpalm, MIT; the idea and the
+// order are theirs, the code is ours):
+//   1. Home itself becomes the page. What is on it fades, its art comes to rest, and the logo glides to its place on the page. Then a
+//      picture of the page takes over. The logo and the picture take the Deck up to 100 ms to prepare, so both are put in place first,
+//      where nobody sees a difference, and the movement starts once frames come quickly again.
+//   2. Steam changes the page under that picture, and holds up everything while it does. Nothing moves then.
+//   3. Once the page is complete, with the controller on it, the picture fades away.
+// Only with our own game page, whose art fills the screen as Home's does, and not from our Library.
 //
-// Kept this small on purpose. There are two moving parts, which the graphics chip moves by itself, and they are done before Steam
-// builds its page, which holds up everything else. Home is never copied, and Steam's page that leaves is only ever hidden: Steam waits
-// for its animation to end before it lets go of the controller, so turning that off leaves the new page's buttons dead.
+// Steam's page that leaves is only ever made see-through: Steam waits for its animation to end before it lets go of the controller, so
+// turning that off leaves the new page's buttons dead. Judge changes by the frames on a real Deck, not by when things are called.
 import { type RefObject, useEffect } from "react";
 import { classes } from "../gamepage/classes";
 import { lowShade, missingNames, pageShade } from "../gamepage/css";
@@ -19,23 +23,33 @@ import { dialogCount, gamePageId, onHomePage, sideMenuOpen, watchPage, watchSide
 import { takeIn, whenClosing } from "./cover";
 import { paletteKey, paletteOf } from "./palettes";
 
-/** The picture covers Home after this. */
-const COVER_MS = 120;
-/** Steam may change the page once the graphics chip has the movement, and goes on with it by itself. At the latest after this. */
-const HEAD_START_MS = 100;
-const GLIDE_MS = 300;
-const GLIDE_BACK_MS = 220;
-/** How the picture goes, and with that the page's buttons come. */
-const REVEAL_MS = 120;
+/** What is on Home fades. */
+const CLEAR_MS = 180;
+/** Preparing the logo and the picture may hold up the movement this long. */
+const PREPARE_MS = 150;
+/** This long after the movement starts, the picture takes over from Home. */
+const COVER_AT_MS = 110;
+const COVER_MS = 180;
+const GLIDE_MS = 320;
+const GLIDE_BACK_MS = 300;
+/** How the picture goes, and with that the page's buttons or Home come. */
+const REVEAL_MS = 220;
+/** After Play is there, the page may take this long to come to rest and get the controller. */
+const REST_MS = 450;
+/** A frame that took longer than this: Steam is still at work. */
+const BUSY_MS = 26;
+/** As good as unseen, but still prepared by the graphics chip, which nothing at 0 is. */
+const UNSEEN = 0.004;
 /** The art is nearly always ready. If it takes longer than this, the page opens without all this. */
 const ART_MS = 150;
 /** Whatever happens, it is gone after this. */
-const LONGEST_MS = 1800;
+const LONGEST_MS = 2500;
 /** Well over what Steam takes to fade in a page, 200 ms of waiting and 600 of fading, which a busy Deck stretches. */
 const STEAM_FADE_MS = 2000;
 /** How long Home may take to draw its art and logo when we come back. */
 const DRAW_MS = 400;
-const EASE = "cubic-bezier(.35,.1,.15,1)";
+/** A gentle start and a long, soft landing. */
+const EASE = "cubic-bezier(.3,.55,.15,1)";
 const PRESSES = ["vgp_onbuttondown", "vgp_onok", "vgp_oncancel", "vgp_ondirection", "keydown"];
 /** Steam's numbers for A, and for B. Those above the last are its own buttons, such as Steam and Quick Access. */
 const OK = 1, CANCEL = 2, LAST = 14;
@@ -86,7 +100,7 @@ function putUp(doc: Document, art: string, stays: () => boolean, seen: boolean) 
   root.setAttribute("aria-hidden", "true");
   root.style.cssText = "position:fixed;inset:0;z-index:2147483000;overflow:hidden;pointer-events:none;contain:strict";
   const picture = doc.createElement("div");
-  picture.style.cssText = `position:absolute;inset:0;background:rgb(${palette.shade});opacity:${seen ? 1 : 0};will-change:opacity`;
+  picture.style.cssText = `position:absolute;inset:0;background:rgb(${palette.shade});opacity:${seen ? 1 : UNSEEN};will-change:opacity`;
   const img = doc.createElement("img");
   img.alt = "";
   img.decoding = "sync";
@@ -116,25 +130,16 @@ function putUp(doc: Document, art: string, stays: () => boolean, seen: boolean) 
     end: mine,
     fade(to: 0 | 1, ms: number) {
       takeIn(picture);
-      picture.style.transition = `opacity ${ms}ms ${to ? "ease-out" : "ease-in-out"}`;
+      picture.style.transition = `opacity ${ms}ms ease-out`;
       picture.style.opacity = String(to);
     },
     /** Asked of the browser, not told by a clock: Steam holds up everything while it builds a page, and a fade that starts late ends late. */
     moving: () => root.getAnimations({ subtree: true }).some((one) => one.playState === "running"),
-    /** Runs when all that was set to move is moving. */
-    onceMoving(run: () => void) {
-      const once = () => {
-        clearTimeout(limit);
-        if (run) attempt(run);
-        run = undefined!;
-      };
-      const limit = setTimeout(once, HEAD_START_MS);
-      // One frame more: the start is told of before that frame is on screen.
-      void Promise.all(root.getAnimations({ subtree: true }).map((one) => one.ready)).then(() => doc.defaultView!.requestAnimationFrame(once), once);
-    },
-    hidePageLogo() {
+    /** Its logo waits for ours to land. */
+    preparePage(logo: boolean) {
       const style = doc.createElement("style");
-      style.textContent = `.${classes.header.TitleLogo} { visibility: hidden !important; }`;
+      // And Play has its color at once, not after a moment of gray.
+      style.textContent = `${logo ? `.${classes.header.TitleLogo} { visibility: hidden !important; }` : ""} .${classes.basic.PlaySection} * { transition: none !important; }`;
       root.append(style);
     },
     /** The logo that glides, drawn at the size it has at `at`. */
@@ -275,32 +280,54 @@ function leave(home: HTMLElement, game: Game, art: string) {
     logo = it.logo(from.src, logoBox(getSettings().gamePageStyle === "menu", { w: from.naturalWidth, h: from.naturalHeight }, { w: view.innerWidth, h: view.innerHeight }));
     logo.put(place.box);
     it.undo.push(hide(from));
-    logo.glide(logo.at, GLIDE_MS);
   }
-  it.fade(1, COVER_MS);
 
-  it.onceMoving(() => {
+  const pressedAt = performance.now();
+  let last = pressedAt, quick = 0;
+  const begin = () => {
+    if (!it.up()) return;
+    const now = performance.now();
+    quick = now - last > BUSY_MS ? 0 : quick + 1;
+    last = now;
+    if (quick < 3 && now - pressedAt < PREPARE_MS) return void view.requestAnimationFrame(begin);
+    logo?.glide(logo.at, GLIDE_MS);
+    const live = clearHome(home);
+    it.undo.push(() => live.forEach((one) => one.cancel()));
+    setTimeout(() => it.up() && it.fade(1, COVER_MS), COVER_AT_MS);
+    // The last of the glide is too slow to see, and Steam takes a moment to get to work.
+    setTimeout(change, COVER_AT_MS + COVER_MS);
+  };
+  const change = () => {
     if (!it.up()) return;
     told = true;
     leaving = false;
+    it.preparePage(!!logo);
     go.game(game);
     view.requestAnimationFrame(look);
-  });
+  };
+  view.requestAnimationFrame(begin);
 
-  let skipped = false, revealed = false, corrected = false;
+  let there = 0, before = 0, revealed = false, corrected = false;
   const look = () => {
     if (!it.up()) return;
     const again = () => void view.requestAnimationFrame(look);
+    const now = performance.now(), busy = now - before > BUSY_MS;
+    before = now;
     const page = gamePageId() === game.appid ? first(doc, classes.page.InnerContainer) : null;
     if (!page) return again();
-    if (!skipped) (skipped = true), vanish(home, () => !onHomePage()), attempt(() => lendArt(doc, art)), keepFocus(doc, page, game.appid);
     attempt(() => skipFade(page));
     const real = first(doc, classes.header.TitleLogo);
-    if (!revealed) {
+    if (!there) {
       if (!first(doc, classes.basic.PlaySection)?.getBoundingClientRect().height) return again();
+      there = now;
+      vanish(home, () => !onHomePage());
+      attempt(() => lendArt(doc, art));
+      keepFocus(doc, page, game.appid);
+      return again();
+    }
+    if (!revealed) {
+      if (now - there < REST_MS && (busy || !hasFocus(page) || (real && !loaded(real)))) return again();
       revealed = shown = true;
-      // The page has the same logo in the same place, but maybe not yet. Ours stays until it does.
-      if (logo) it.hidePageLogo();
       it.fade(0, REVEAL_MS);
       return again();
     }
@@ -318,15 +345,30 @@ function leave(home: HTMLElement, game: Game, art: string) {
   };
 }
 
-/** Puts our art behind Steam's on its page, which has yet to load, and takes it away once that is there. */
+/** What is behind everything on Home, in any look. */
+const BEHIND = ".sh-back, .sh-shade, .cn-soft, .dk-plain, .dk-over, .pn-soft, .fr-border";
+/** Fades what is on Home and brings its moving art to rest, where the page has it. Gives the animations, which hold until they are cancelled. */
+function clearHome(home: HTMLElement): Animation[] {
+  const stage = home.querySelector<HTMLElement>(".sh-stage"), view = home.ownerDocument.defaultView!;
+  if (!stage) return [];
+  const live = [...stage.children].filter((el) => !el.matches(BEHIND)).map((el) => el.animate({ opacity: 0 }, { duration: CLEAR_MS, easing: "ease-out", fill: "forwards" }));
+  if (stage.dataset.moving && stage.dataset.covered === "false")
+    for (const art of stage.querySelectorAll(":scope > .sh-back img"))
+      live.push(art.animate([{ transform: view.getComputedStyle(art).transform }, { transform: "none" }], { duration: GLIDE_MS, easing: EASE, fill: "forwards" }));
+  return live;
+}
+
+/** Puts our art over Steam's on its page, under the same shade, until that has loaded and faded in. Or the screen dips to dark in between. */
 function lendArt(doc: Document, url: string) {
-  const box = first(doc, classes.header.HeaderBackgroundImage);
-  if (!box || loaded(artOn(doc))) return;
-  const old = box.style.background;
-  box.style.background = `url(${JSON.stringify(url)}) 50% 20% / cover`;
+  const settings = getSettings();
+  const style = doc.createElement("style");
+  style.textContent = `.${classes.page.InnerContainer} .${classes.header.HeaderBackgroundImage}.${classes.header.HeaderBackgroundImage}::after { background: ${pageShade(paletteOf(settings[paletteKey(settings)]), lowShade(settings), settings.gamePageStyle === "menu")}, url(${JSON.stringify(url)}) 50% 20% / cover !important; }`;
+  doc.head.append(style);
+  const appid = gamePageId();
   const giveBack = (tries: number) => {
-    if (tries && box.isConnected && !loaded(artOn(doc))) return void setTimeout(giveBack, 100, tries - 1);
-    box.style.background = old;
+    const real = artOn(doc);
+    if (tries && gamePageId() === appid && (close || !loaded(real) || Number(doc.defaultView!.getComputedStyle(real).opacity) < 1)) return void setTimeout(giveBack, 100, tries - 1);
+    style.remove();
   };
   setTimeout(giveBack, 100, 40);
 }

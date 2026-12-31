@@ -20,8 +20,8 @@ export interface MenuWords {
   manage: string;
 }
 
-/** Home's art is dark at the side in the PS5 look, and only at the bottom in Xbox, Panorama and Cinema's Shelf and Banner. */
-export const lowShade = ({ look, cinemaStyle }: Pick<Settings, "look" | "cinemaStyle">) => look === "xbox" || look === "curtain" || (look === "cinema" && ["shelf", "banner"].includes(cinemaStyle));
+/** Home's art is dark at the side in the PS5 look, and only at the bottom in Xbox, Panorama and Cinema's Shelf, Banner and Deck. */
+export const lowShade = ({ look, cinemaStyle }: Pick<Settings, "look" | "cinemaStyle">) => look === "xbox" || look === "curtain" || (look === "cinema" && ["shelf", "banner", "deck"].includes(cinemaStyle));
 
 /** What darkens the art. The way here from Home fades to the same (src/home/opening.ts). */
 export function pageShade({ shade }: Pick<Palette, "shade">, low: boolean, menu: boolean): string {
