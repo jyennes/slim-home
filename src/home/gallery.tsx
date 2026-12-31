@@ -8,7 +8,7 @@ import type { Game } from "../steam/library";
 import type { Profile } from "../steam/profile";
 import * as format from "./format";
 import { Icon } from "./icons";
-import type { TileSpot, TopItem } from "./parts";
+import { Logo, type TileSpot, type TopItem } from "./parts";
 import { u } from "./styles";
 
 type Layout = "shelf" | "banner" | "deck";
@@ -85,8 +85,9 @@ export function GalleryTop({ profile, items, focused, clock, battery }: BarProps
   );
 }
 
-/** Under the selected cover on the shelf, or over the row in the other two. A note takes the place of the facts. */
-export function GalleryInfo({ game, title, note }: { game?: Game; title: string; note: string }) {
+/** Under the selected cover on the shelf, or over the row in the other two. A note takes the place of the facts. `logo`: the game's logo
+ * in place of its name, and alone: the facts are then on the selected tile (`DeckCaption`). */
+export function GalleryInfo({ game, title, note, logo }: { game?: Game; title: string; note: string; logo: boolean }) {
   const detail = note || !game ? note
     : !game.installed ? "Not installed"
     : game.recentPlaytime ? `${format.playtime(game.recentPlaytime)} in the last 2 weeks`
@@ -94,12 +95,16 @@ export function GalleryInfo({ game, title, note }: { game?: Game; title: string;
   return (
     <div className="gl-info">
       <div key={game?.appid ?? title}>
-        <b>{title}</b>
-        <div>{detail}</div>
+        {logo && game ? <div className="sh-logo"><Logo game={game} /></div> : <b>{title}</b>}
+        <div>{logo ? note : detail}</div>
       </div>
     </div>
   );
 }
+
+/** On the selected tile in Deck. In two lines, because a cover is narrow. */
+export const DeckCaption = ({ game }: { game: Game }) =>
+  !game.installed ? <>Not installed</> : game.recentPlaytime ? <><strong>{format.playtime(game.recentPlaytime)}</strong>in the last 2 weeks</> : <>{format.lastPlayed(game.lastPlayed)}</>;
 
 const shelf = ".sh-stage[data-style=shelf]";
 const banner = ".sh-stage[data-style=banner]";
@@ -166,9 +171,17 @@ ${deck} .sh-shade { background: linear-gradient(180deg, rgba(var(--sh-shade), .5
 ${deck} .sh-tile { border-radius: ${u(14)}; }
 ${deck} .sh-tile::before { border-radius: ${u(17)}; }
 ${deck} .sh-tile::after { background: rgba(var(--sh-shade), .28); }
+${deck} .gl-info .sh-logo { width: ${u(420)}; height: ${u(112)}; margin-bottom: ${u(4)}; }
+${deck} .gl-info .sh-title { font-size: ${u(40)}; }
 ${deck} .sh-art { position: relative; }
+/* Only once the cover has turned to the front: nothing may fade inside a turned one. */
+${deck} .sh-caption { position: absolute; left: 0; right: 0; bottom: 0; padding: ${u(48)} ${u(16)} ${u(14)}; background: linear-gradient(transparent, rgba(0,0,0,.7) 50%, rgba(0,0,0,.86)); color: rgba(255,255,255,.85); font-size: ${u(17)}; line-height: ${u(22)}; text-align: left; animation: sh-in .15s .2s ease-out both; }
+${deck} .sh-caption strong { display: block; color: #fff; font-size: ${u(24)}; line-height: ${u(28)}; }
+/* While it is selected, its logo is above the row. */
+${deck} .sh-tile[data-selected=true] .ms-logo { opacity: 0; }
 ${deck} .ms-logo { position: absolute; left: ${u(26)}; bottom: ${u(24)}; width: ${u(300)}; height: ${u(110)}; display: flex; align-items: flex-end; }
 ${deck} .ms-logo img { width: auto; height: auto; max-width: 100%; max-height: 100%; object-fit: contain; object-position: 0 100%; filter: drop-shadow(0 ${u(2)} ${u(7)} rgba(0,0,0,.7)); }
+${deck} .ms-logo { transition: opacity .2s; }
 ${deck} .ms-logo .sh-title { font-size: ${u(34)}; text-align: left; }
 
 .xb-launch { position: absolute; left: ${u(BANNER.left)}; bottom: ${u(96)}; animation: sh-in .3s .1s ease-out both; }

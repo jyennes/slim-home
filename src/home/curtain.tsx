@@ -104,7 +104,9 @@ export function CurtainInfo({ game, status, title, note }: { game?: Game; status
 }
 
 const slide = ".24s cubic-bezier(.2,.7,.3,1)";
-const launching = ".sh-stage[data-launching=true]";
+/** Or turning into the game's page (opening.ts), which clears the screen the same way, but faster. */
+const opening = ".sh-stage[data-opening=true]";
+const launching = ".sh-stage:is([data-launching=true], [data-opening=true])";
 
 export const CURTAIN_CSS = `
 .sh-back { transform: translateX(var(--cu-pan, 0)); }
@@ -159,6 +161,7 @@ export const CURTAIN_CSS = `
 ${launching} .sh-row { opacity: 1; }
 ${launching} .cu-info { opacity: 0; }
 .cu-cut, .cu-name { transition: transform .45s cubic-bezier(.4,0,.6,1), opacity .2s; }
+${opening} .cu-cut { transition: transform .3s cubic-bezier(.4,0,.6,1); }
 ${launching} .sh-tile[data-selected=true] { opacity: 0; transition: opacity .3s; }
 ${launching} .cu-name { opacity: 0; }
 ${launching} .sh-tile[data-selected=false] .cu-cut { right: auto; width: ${u(SLICE + 3)}; transform: translateX(${u(-800)}) skewX(-${SLANT}deg); }

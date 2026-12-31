@@ -50,6 +50,8 @@ export function FrameStats({ game }: { game: Game }) {
   );
 }
 
+/** The window at the size of the screen. */
+export const GROWN = `translate(${u(640 - WINDOW.left - WIDTH / 2)}, var(--fr-drop)) scale(${GROW})`;
 const launching = ".sh-stage[data-launching=true]";
 
 export const FRAME_CSS = `
@@ -65,7 +67,7 @@ export const FRAME_CSS = `
 .sh-stage > .sh-back, .sh-shade { inset: ${u(WINDOW.gap)} auto auto ${u(WINDOW.left)}; width: ${u(WIDTH)}; height: calc(100cqh - ${u(WINDOW.gap)} - var(--fr-foot)); border-radius: ${u(WINDOW.radius)}; overflow: hidden; }
 .sh-shade { background: linear-gradient(180deg, rgba(var(--sh-shade), .62), transparent 25%), linear-gradient(20deg, rgba(var(--sh-shade), .88) 4%, transparent 54%), linear-gradient(0deg, rgba(var(--sh-shade), .5), transparent 34%); transition: transform .45s cubic-bezier(.3,.7,.2,1); }
 .sh-stage > .sh-back { transition: transform .45s cubic-bezier(.3,.7,.2,1); }
-${launching} > :is(.sh-back, .sh-shade) { transform: translate(${u(640 - WINDOW.left - WIDTH / 2)}, var(--fr-drop)) scale(${GROW}); transition: transform .45s cubic-bezier(.3,.7,.2,1); }
+${launching} > :is(.sh-back, .sh-shade) { transform: ${GROWN}; transition: transform .45s cubic-bezier(.3,.7,.2,1); }
 
 .sh-top { top: ${u(38)}; left: ${u(WINDOW.left + 28)}; right: ${u(WINDOW.gap + 34)}; }
 .sh-tab { opacity: .8; text-shadow: 0 ${u(1)} ${u(5)} rgba(0,0,0,.7); }

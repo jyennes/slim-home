@@ -6,8 +6,8 @@
 //      frames come quickly again.
 //   2. Steam changes the page under that, and holds up everything while it does. Nothing moves then, and Play is already on screen.
 //   3. Once the page is complete, with the controller on it, the copy fades away, over the same thing.
-// Coming back is the same the other way round. Only for the Deck style of the Cinema look, whose Home is made to fit this, and with our
-// own game page.
+// Coming back is the same the other way round. Only with our own game page, and in looks whose Home has full-screen art
+// that the page has too (`hasMotion`).
 //
 // Steam's page that leaves is only ever made see-through: Steam waits for its animation to end before it lets go of the controller, so
 // turning that off leaves the new page's buttons dead. Judge changes by the frames on a real Deck, not by when things are called.
@@ -15,6 +15,7 @@ import { type RefObject, useEffect } from "react";
 import { classes } from "../gamepage/classes";
 import { lowShade, missingNames, pageShade } from "../gamepage/css";
 import { type Box, logoBox, onto } from "../gamepage/logo";
+import { hasMotion } from "../choices";
 import { getSettings } from "../settings";
 import { go } from "../steam/actions";
 import { artworkOf, firstLoadable, readyImage, readyPicture } from "../steam/artwork";
@@ -23,10 +24,11 @@ import { attempt } from "../steam/globals";
 import type { Game } from "../steam/library";
 import { dialogCount, gamePageId, onHomePage, sideMenuOpen, watchPage, watchSideMenus } from "../steam/shell";
 import { takeIn, whenClosing } from "./cover";
+import { GROWN } from "./frame";
 import { barFor, keepBar } from "./playbar";
 import { paletteKey, paletteOf } from "./palettes";
 
-/** Home's row sinks this far, in CSS pixels, as it fades, and the play bar comes from as far below. */
+/** Home's row goes this far, in CSS pixels, as it fades, and the play bar comes from as far below. */
 const SINK = 44;
 const RISE = 26;
 /** What is on Home fades. */
@@ -61,24 +63,32 @@ const PRESSES = ["vgp_onbuttondown", "vgp_onok", "vgp_oncancel", "vgp_ondirectio
 const OK = 1, CANCEL = 2, LAST = 14;
 
 const first = (doc: Document, name?: string) => (name ? doc.querySelector<HTMLElement>(`.${name}`) : null);
-const boxOf = (el: Element): Box => {
+const boxOf = (el: Element | Range): Box => {
   const { left: x, top: y, width: w, height: h } = el.getBoundingClientRect();
   return { x, y, w, h };
 };
 const loaded = (img?: Element | null): img is HTMLImageElement => !!img && (img as HTMLImageElement).complete && (img as HTMLImageElement).naturalWidth > 0;
 /** The art on a game page. Steam gives its blurred copy, often a canvas, the same class, and puts that first. */
 const artOn = (doc: Document) => doc.querySelector(`.${classes.header.ImgContainer} .${classes.header.ImgSrc}`);
-/** The logo on Home: on the wide tile, while that is selected. */
+/** The logo in Home's info, in looks that have one there. */
 const logoIn = (home: Element) => {
-  const img = home.querySelector<HTMLImageElement>(".sh-tile[data-selected=true] .ms-logo img");
+  const img = home.querySelector<HTMLImageElement>(".sh-logo img");
   return loaded(img) && img.getBoundingClientRect().width > 0 ? img : undefined;
 };
 /** Where a logo of this shape goes in place of the name on Home. */
 function nameBox(home: Element, shape: number): Box | undefined {
-  const name = home.querySelector(".gl-info b");
+  // In the Logos style, the logo is drawn on a tile.
+  const mark = home.querySelector(".sh-tile[data-selected=true] canvas");
+  const name = mark ?? home.querySelector(".gl-info b, .cn-title, .xb-details b, .sh-tile[data-selected=true] .sh-caption b, .sh-label");
   if (!name) return undefined;
-  const { x, y, h } = boxOf(name);
-  return { x, y, w: h * shape, h };
+  const words = home.ownerDocument.createRange();
+  words.selectNodeContents(name);
+  const box = mark ? boxOf(mark) : boxOf(words);
+  if (!box.w || !box.h) return undefined;
+  // Within it, from its left, or in its middle where the words are.
+  const w = Math.min(box.w, box.h * shape), h = w / shape;
+  const middle = mark || home.ownerDocument.defaultView!.getComputedStyle(name).textAlign === "center";
+  return { x: middle ? box.x + (box.w - w) / 2 : box.x, y: box.y + (box.h - h) / 2, w, h };
 }
 
 /** A background of Home's has its art. Blurred art is drawn on a canvas, which has another size until then. */
@@ -86,8 +96,8 @@ const drawn = ({ firstElementChild: art }: Element) => !!art && (art.tagName !==
 
 /** Our game page is on, Steam has all the parts it needs, and movement is welcome. */
 function wanted(doc: Document): boolean {
-  const { enabled, look, cinemaStyle, cinemaMotion, gamePage, gamePageStyle } = getSettings();
-  return enabled && look === "cinema" && cinemaStyle === "deck" && cinemaMotion && gamePage && !missingNames(classes, gamePageStyle === "menu").length && !doc.defaultView?.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const { enabled, look, pageMotion, gamePage, gamePageStyle } = getSettings();
+  return enabled && hasMotion(look) && pageMotion && gamePage && !missingNames(classes, gamePageStyle === "menu").length && !doc.defaultView?.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
 // ───── the picture ─────
@@ -337,7 +347,7 @@ function leave(home: HTMLElement, game: Game, art: string) {
     logo?.glide(logo.at, GLIDE_MS, 1);
     it.moveBar(true);
     const live = clearHome(home);
-    it.undo.push(() => live.forEach((one) => one.cancel()));
+    it.undo.push(() => (live.forEach((one) => one.cancel()), home.querySelector("[data-opening]")?.removeAttribute("data-opening")));
     setTimeout(() => it.up() && it.cover(), COVER_AT_MS);
     // The last of the glide is too slow to see, and Steam takes a moment to get to work.
     setTimeout(change, COVER_AT_MS + COVER_MS);
@@ -396,21 +406,38 @@ function leave(home: HTMLElement, game: Game, art: string) {
 }
 
 /** What is behind everything on Home. */
-const BEHIND = ".sh-back, .sh-shade, .cn-soft";
-/** Fades what is on Home, with the row sinking, and brings moving art to rest, where the page has it. Gives the animations, which hold until they are cancelled. */
+const BEHIND = ".sh-back, .sh-shade, .cn-soft, .pn-soft, .fr-border";
+/** Which way the row goes, beside its own `transform`, which is where it has been scrolled to: to the side that it is at. */
+function awayOf(stage: HTMLElement): string {
+  const { look, curtainStyle } = getSettings();
+  if (look === "list") return `${-SINK}px 0`;
+  // Full height, or up and down already.
+  if (look === "curtain" && curtainStyle !== "stack") return "0 0";
+  const tile = stage.querySelector(".sh-tile[data-selected=true]")?.getBoundingClientRect(), all = stage.getBoundingClientRect();
+  return `0 ${tile && tile.top + tile.height / 2 < all.top + all.height / 2 ? -SINK : SINK}px`;
+}
+/** The Frame style's window, which grows to the whole screen as it does when a game starts. */
+const windowIn = (stage: HTMLElement) => (getSettings().look === "list" && getSettings().listStyle === "frame" ? stage.querySelectorAll(":scope > :is(.sh-back, .sh-shade)") : []);
+/** In the Curtain style the slices part, by curtain.tsx, and the art goes to its middle. */
+const parts = () => getSettings().look === "curtain" && getSettings().curtainStyle === "curtain";
+
+/** Fades what is on Home, with the row leaving, and brings moving art to rest, where the page has it. Gives the animations, which hold until they are cancelled. */
 function clearHome(home: HTMLElement): Animation[] {
   const stage = home.querySelector<HTMLElement>(".sh-stage"), view = home.ownerDocument.defaultView!;
   if (!stage) return [];
-  const live = [...stage.children].filter((el) => !el.matches(BEHIND)).map((el) => el.animate({ opacity: 0 }, { duration: CLEAR_MS, easing: "ease-out", fill: "forwards" }));
-  for (const row of stage.querySelectorAll(":scope > .sh-row")) live.push(row.animate(SUNK, { duration: GLIDE_MS, easing: EASE, fill: "forwards" }));
+  const live = [...stage.children].filter((el) => !el.matches(parts() ? `${BEHIND}, .sh-row` : BEHIND)).map((el) => el.animate({ opacity: 0 }, { duration: CLEAR_MS, easing: "ease-out", fill: "forwards" }));
+  const glide = { duration: GLIDE_MS, easing: EASE, fill: "forwards" } as const, away = awayOf(stage);
+  for (const row of stage.querySelectorAll(":scope > .sh-row")) live.push(row.animate({ translate: away }, glide));
+  for (const el of windowIn(stage)) live.push(el.animate({ transform: GROWN }, glide));
+  if (parts()) {
+    stage.dataset.opening = "true";
+    for (const art of stage.querySelectorAll(":scope > .sh-back")) live.push(art.animate({ transform: "none" }, glide));
+  }
   if (stage.dataset.moving && stage.dataset.covered === "false")
     for (const art of stage.querySelectorAll(":scope > .sh-back img"))
       live.push(art.animate([{ transform: view.getComputedStyle(art).transform }, { transform: "none" }], { duration: GLIDE_MS, easing: EASE, fill: "forwards" }));
   return live;
 }
-
-/** Beside the row's own `transform`, which is where it has been scrolled to. */
-const SUNK = { translate: `0 ${SINK}px` };
 
 /** Puts our art over Steam's on its page, under the same shade, until that has loaded and faded in. Or the screen dips to dark in between. */
 function lendArt(doc: Document, url: string) {
@@ -483,7 +510,7 @@ function comeBack(doc: Document, appid: number) {
           if (Math.abs(box.x - known!.box.x) + Math.abs(box.y - known!.box.y) + Math.abs(box.w - known!.box.w) > 1) logo!.glide(box, GLIDE_BACK_MS);
         }
       }
-      if (!shown && (late || [...home.querySelectorAll(".sh-back")].every(drawn))) (shown = true), it.reveal(), rise(home);
+      if (!shown && (late || ([...home.querySelectorAll(".sh-back")].every(drawn) && opened(home)))) (shown = true), it.reveal(), rise(home);
       if (shown && landed && !it.moving()) return it.end();
       view.requestAnimationFrame(look);
     };
@@ -492,9 +519,16 @@ function comeBack(doc: Document, appid: number) {
   it.undo.push(() => (arrive = undefined));
 }
 
+/** In the Curtain style the open slice has its art, and not the cover that is under it. */
+const opened = (home: HTMLElement) => !parts() || loaded(home.querySelector(".sh-tile[data-selected=true] .cu-hero"));
+
 /** Home's row comes back up from where it went. */
 function rise(home: HTMLElement) {
-  for (const row of home.querySelectorAll(".sh-stage > .sh-row")) row.animate({ translate: [SUNK.translate, "0 0"] }, { duration: GLIDE_BACK_MS, easing: EASE });
+  const stage = home.querySelector<HTMLElement>(".sh-stage"), glide = { duration: GLIDE_BACK_MS, easing: EASE };
+  if (!stage) return;
+  const away = awayOf(stage);
+  for (const row of stage.querySelectorAll(":scope > .sh-row")) row.animate({ translate: [away, "0 0"] }, glide);
+  for (const el of windowIn(stage)) el.animate({ transform: [GROWN, "none"] }, glide);
 }
 
 /** For Home: says when it is on screen, with its games. */

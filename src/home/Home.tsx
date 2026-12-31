@@ -25,7 +25,7 @@ import { FRAME_PITCH, FrameBorder, frameRange, frameSpot, FrameStats } from "./f
 import { neighbourOf, pageOf, pageRange, pageStyle, turnPage, zoomBy } from "./grid";
 import { lookCSS, styleOf } from "./looks";
 import { MOSAIC_PITCH, MosaicFoot, mosaicSpot, MosaicTop, Pages, Preview } from "./mosaic";
-import { DECK_REACH, GalleryInfo, galleryPitch, galleryShown, gallerySpot, GalleryTop, isGallery, SHELF_REACH } from "./gallery";
+import { DECK_REACH, DeckCaption, GalleryInfo, galleryPitch, galleryShown, gallerySpot, GalleryTop, isGallery, SHELF_REACH } from "./gallery";
 import { Card, cardSpot, panoramaPitch, reelStyle, wallStyle } from "./panorama";
 import { jump, openAt, openWidth, reelMove, sliceAt, sliceRange, sliceShift, stackPlaces, wallLeap, wallMove, wallRange } from "./slices";
 import { switchesOf } from "./switches";
@@ -446,7 +446,7 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
               {...spot}
               {...(frame ? { y: tidy((spot.y ?? 0) - shift) } : { x: tidy(spot.x - shift) })}
               selected={i === selected}
-              caption={i !== selected ? undefined : xbox && bottom !== "details" ? <b>{name}</b> : dock && !even && tile.game ? <DockCaption game={tile.game} verb={verb} /> : undefined}
+              caption={i !== selected ? undefined : style === "deck" && tile.game ? <DeckCaption game={tile.game} /> : xbox && bottom !== "details" ? <b>{name}</b> : dock && !even && tile.game ? <DockCaption game={tile.game} verb={verb} /> : undefined}
               badge={tile.game && !(logos && i === selected) ? statusOf(tile.game) : undefined}
               focused={i === selected && nav.zone === "row"}
               onPress={tapTile}
@@ -468,7 +468,7 @@ export function Home({ onShowSteamHome }: { onShowSteamHome: () => void }) {
         {library && mosaic && <MosaicFoot style={pageStyle(settings)} game={game} selected={selected} count={tiles.length} onPage={move} />}
         {docked && <Dock items={topItems} ring={even} focused={nav.zone === "top" ? nav.top : -1} />}
         {dock && empty && <div className="dk-note">{empty}</div>}
-        {library && gallery && <GalleryInfo game={game} title={item.label} note={empty} />}
+        {library && gallery && <GalleryInfo game={game} title={item.label} note={empty} logo={style === "deck"} />}
         {tilt && <div className="pn-floor" />}
         {library && curtain && <CurtainInfo game={game} status={game && statusOf(game)} title={item.label} note={empty} />}
         {xbox && cards.length > 0 && <div className="sh-cards">{cardList}</div>}

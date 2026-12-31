@@ -20,9 +20,10 @@ test("a newer choice wins, and the old settings are dropped", () => {
   assert.ok(!("xboxCards" in settings) && !("cinemaProgress" in settings));
 });
 
-test("the game page animation is off until chosen for the Deck style, whatever test versions of 1.0.4 had saved", () => {
+test("the game page animation is off until chosen, and stays on for who chose it for the Deck style", () => {
   const settings = upgrade({ gamePageMotion: true });
-  assert.ok(!settings.cinemaMotion && !("gamePageMotion" in settings));
+  assert.ok(!settings.pageMotion && !("gamePageMotion" in settings));
+  assert.ok(upgrade({ cinemaMotion: true }).pageMotion && !upgrade({ cinemaMotion: false }).pageMotion);
 });
 
 test("Cinema's game details, no longer offered, become the default", () => assert.equal(upgrade({ cinemaBottom: "details" }).cinemaBottom, DEFAULTS.cinemaBottom));

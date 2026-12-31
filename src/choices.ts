@@ -78,6 +78,9 @@ export const FRAME_BORDERS: { data: Settings["frameBorder"]; label: string }[] =
   { data: "color", label: "Look color" },
 ];
 
+/** Home can turn into the game page. Not in Switch Dock and Tiile U, where plain colors would have to become art. */
+export const hasMotion = (look: Settings["look"]) => look !== "dock" && look !== "mosaic";
+
 /** On Steam's game page, whatever the look. */
 export const GAME_PAGE_STYLES: { data: Settings["gamePageStyle"]; label: string }[] = [
   { data: "bar", label: "Play bar" },
