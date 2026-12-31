@@ -1,6 +1,6 @@
 // A rough copy of Steam's game page: the same nesting and class names, with Steam's usual short header.
 import { appActionButtonClasses as a, appDetailsClasses as d, appDetailsHeaderClasses as h, basicAppDetailsSectionStylerClasses as b, playSectionClasses as p } from "./decky-ui";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { navigate } from "./steam";
 
 const g = globalThis as any;
@@ -11,6 +11,9 @@ const focus = { onFocus: (e: any) => e.currentTarget.classList.add("gpfocus"), o
 export function GamePage({ appid }: { appid: number }) {
   const app = g.collectionStore.allAppsCollection.allApps.find((x: any) => x.appid === appid);
   const [hero] = g.appStore.GetCustomHeroImageURLs(app), [logo] = g.appStore.GetCustomLogoImageURLs(app);
+  const [art, setArt] = useState(!mode.has("slowart")), [words, setWords] = useState(!mode.has("slowart"));
+  // ?slowart: Steam's art takes a second, and its logo half of one.
+  useEffect(() => { if (art) return; const a = setTimeout(setArt, 1000, true), b = setTimeout(setWords, 500, true); return () => (clearTimeout(a), clearTimeout(b)); }, []);
   const installed = !mode.has("install");
   const row = useRef<HTMLDivElement>(null);
   useEffect(() => row.current!.querySelector("button")!.focus(), [appid]);
@@ -31,10 +34,10 @@ export function GamePage({ appid }: { appid: number }) {
         <div className={d.Header} style={{ position: "relative", height: 250 }}>
           <div className={h.TopCapsule} style={{ height: 250 }}>
             <div className={h.HeaderBackgroundImage} style={{ position: "relative", height: 250 }}>
-              <div className={h.ImgContainer} style={{ height: 250 }}><img className={h.ImgSrc} src={hero} style={{ width: "100%", height: 250, objectFit: "cover", display: "block" }} /></div>
+              {/* First a blurred copy with the same class, as Steam has it. */}<canvas className={`${h.ImgSrc} ${h.ImgBlur}`} width={192} height={62} style={{ position: "absolute", inset: 0 }} /><div className={h.ImgContainer} style={{ height: 250 }}><img className={h.ImgSrc} src={art ? hero : undefined} style={{ width: "100%", height: 250, objectFit: "cover", display: "block" }} /></div>
             </div>
             <div className={h.BoxSizerContainer} style={{ position: "absolute", inset: "16px 26px" }}><div className={h.BoxSizerValidRegion}><div className={h.BoxSizer}><div className={h.TitleImageContainer}>
-              {logo && <img className={h.TitleLogo} src={logo} style={{ height: 120 }} />}
+              {logo && words && <img className={h.TitleLogo} src={logo} style={{ height: 120 }} />}
             </div></div></div></div>
           </div>
         </div>

@@ -23,7 +23,7 @@ ${light} :is(.lb-bar, .lb-wall, .lb-foot, .lb-note) { --sh-dim: rgb(${PLAIN_COLO
 /* Soft art behind the wall, or a plain colour in a theme. It fades to show the sharp art when a game starts. */
 .lb-back { position: absolute; inset: 0; background: rgb(var(--lb-veil)); transition: opacity .3s; }
 .lb-back .sh-back { background: none; }
-.lb-back canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; animation: sh-in .25s ease-out both; }
+.lb-back canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; animation: sh-in .15s ease-out both; }
 .lb-back::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(var(--sh-shade), .86), rgba(var(--sh-shade), .62) 40%, rgba(var(--sh-shade), .9)); }
 .sh-stage[data-theme] .lb-back::after { display: none; }
 

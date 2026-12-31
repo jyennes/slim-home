@@ -14,12 +14,12 @@ import { CSS, u } from "../home/styles";
 import { libraryStyleOf, SORTS, updateSettings, useSettings } from "../settings";
 import { go, playSound } from "../steam/actions";
 import { openGameMenu, openMenu } from "../steam/gameMenu";
-import { useBattery, useClock, useShelves, useStatusChanges } from "../steam/hooks";
+import { useBattery, useClock, useNeighbourArt, useShelves, useStatusChanges } from "../steam/hooks";
 import { achievementsOf, type Game, type Group, type Shelves } from "../steam/library";
-import { onLibraryPage, useHiddenFooter, useHiddenTopBar, useSideMenuOpen, useVisible } from "../steam/shell";
+import { gameRunning, onLibraryPage, useHiddenFooter, useHiddenTopBar, useSideMenuOpen, useVisible } from "../steam/shell";
 import { GRADIENT_CSS } from "../home/gradient";
 import { LIBRARY_CSS } from "./css";
-import { List, LIST_CSS, ListArt, ListInfo } from "./list";
+import { ART_WAIT_MS, List, LIST_CSS, ListArt, ListInfo } from "./list";
 import { Tiles, TILES_CSS, TilesBack, tilesBackground, TilesFoot } from "./tiles";
 import { coverRange, COVERS, coverSpot, firstRow, GROUPS, leap, LIST, moveOn, moveTile, ROW_PITCH, rowOf, skip, TILES, tileRange, turnTiles, type Way } from "./wall";
 
@@ -179,6 +179,9 @@ export function Library({ onShowSteamLibrary }: { onShowSteamLibrary: () => void
 
   const { starting, launching, launch, cancel } = useLaunch(root, game, visible, onLibraryPage);
   useReturn(root, game, visible && !!shelves);
+  // So that the art behind changes at once, and is there when a game is opened.
+  const beside = groups ? NONE : [...new Set([1, -1, grid.columns, -grid.columns])].flatMap((by) => games[selected + by] ?? []);
+  useNeighbourArt(beside, true, visible && !launching && !gameRunning());
 
   const change = (next: Partial<Place>) => setPlace((remembered = { ...settle(remembered), ...next }));
   const select = (index: number) => {
@@ -315,9 +318,9 @@ export function Library({ onShowSteamLibrary }: { onShowSteamLibrary: () => void
         onSecondaryActionDescription={groups ? undefined : "Sort"}
         onOptionsActionDescription="Options"
       >
-        {(launching || (background && background !== "plain")) && <Backdrop game={shown} />}
+        {(launching || (background && background !== "plain")) && <Backdrop game={shown} wait={ART_WAIT_MS} />}
         <div className="sh-shade" />
-        {background ? <TilesBack background={background} game={shown} /> : <div className="lb-back">{listed ? <ListArt game={shown} /> : !theme && <Backdrop game={shown} soft />}</div>}
+        {background ? <TilesBack background={background} game={shown} /> : <div className="lb-back">{listed ? <ListArt game={shown} /> : !theme && <Backdrop game={shown} soft wait={ART_WAIT_MS} />}</div>}
         {tiled ? <Tiles list={list} items={items} groups={groups} selected={selected} onPress={tap} /> : listed ? <List list={list} rows={rows} selected={selected} first={first} onPress={tap} /> : <div className="lb-wall">
           {groups?.slice(from, to).map((group, i) => {
             const index = from + i;

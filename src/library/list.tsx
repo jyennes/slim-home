@@ -46,7 +46,9 @@ export function List({ list, rows, selected, first, onPress }: ListProps) {
   );
 }
 
-export const ListArt = ({ game }: { game?: Game }) => <div className="ll-art"><Backdrop game={game} /></div>;
+/** The art behind waits this long for the selection to settle, in every style. */
+export const ART_WAIT_MS = 80;
+export const ListArt = ({ game }: { game?: Game }) => <div className="ll-art"><Backdrop game={game} wait={ART_WAIT_MS} /></div>;
 
 /** About the game the selection rests on, or the collection. */
 export function ListInfo({ game, group, note }: { game?: Game; group?: Group; note?: string }) {

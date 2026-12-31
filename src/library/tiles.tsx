@@ -1,6 +1,7 @@
 // The Library's "Tiles" style, to go with the Tiile U look (mosaic.tsx): the same framed tiles, pages and paper, but every
 // tile is one size, so that a page shows more, and the tabs are where the dock is. With another look it takes that look's colours.
 // Library.tsx has the tabs' work and the buttons, and wall.ts has moving between tiles.
+import { ART_WAIT_MS } from "./list";
 import { memo, type ReactNode, useEffect, useState } from "react";
 import { PAGE_COLUMNS } from "../home/grid";
 import { CELL, LEFT, PITCH } from "../home/mosaic";
@@ -15,7 +16,7 @@ import { TILES, tilePage, tileRange } from "./wall";
 export const tilesBackground = (settings: Settings, theme?: string): Settings["mosaicBackground"] => (settings.look === "mosaic" ? settings.mosaicBackground : theme ? "plain" : "blurred");
 
 export function TilesBack({ background, game }: { background: Settings["mosaicBackground"]; game?: Game }) {
-  return background === "plain" ? <div className="dk-plain" /> : <div className="dk-over">{background === "blurred" && <Backdrop game={game} soft />}</div>;
+  return background === "plain" ? <div className="dk-plain" /> : <div className="dk-over">{background === "blurred" && <Backdrop game={game} soft wait={ART_WAIT_MS} />}</div>;
 }
 
 /** Tiles stand still, and all of them move together to turn a page. One by one, a new page's would be in place before the old ones had gone. */
@@ -104,6 +105,7 @@ export function TilesFoot({ children, order, selected, count, onOrder, onPage }:
 }
 
 export const TILES_CSS = `
+.dk-over canvas { animation-duration: .15s; }
 .tl-pages { transition: transform ${TURN_MS}ms cubic-bezier(.2,.7,.3,1), opacity .2s; will-change: transform; }
 .sh-tile[data-faint=true]:not([data-focus=true]) .sh-art img { opacity: .5; }
 .ms-foot { gap: ${u(12)}; justify-content: space-between; }
